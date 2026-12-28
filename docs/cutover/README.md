@@ -4,7 +4,7 @@
 
 [Abrir checklist interativo](./index.html) · [Autorizações](./autorizacoes.md) · [Expansão](./expansao.sql) · [Ativação](./ativacao.sql) · [Manifesto de migrations](./migrations.sha256) · [Plano de retorno](./rollback.md)
 
-[Revisão visual e aprovações da virada](./revisao-oficial.md) · [Preview revisado](https://classfy-aslhdxwgm-fabio-augustos-projects-26db7bf3.vercel.app/planos) · [Landing revisada](https://classfy-creators-n7sahbmfk-fabio-augustos-projects-26db7bf3.vercel.app/)
+[Revisão visual e aprovações da virada](./revisao-oficial.md) · [Preview revisado](https://classfy-h23vf6dw6-fabio-augustos-projects-26db7bf3.vercel.app/planos) · [Landing revisada](https://classfy-creators-n7sahbmfk-fabio-augustos-projects-26db7bf3.vercel.app/)
 
 ## 1. Revisão local
 
