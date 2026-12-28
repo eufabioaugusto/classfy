@@ -55,7 +55,7 @@
 .plans-benefit p { max-width:190px; margin:7px 0 0; color:#8a8c91; font-size:11px; line-height:1.55; }
 /* Plans */
 .plans-pricing { scroll-margin-top:65px; padding:80px 0 72px; background:#f7f6f6; border-top:1px solid #efeeee; }
-.plans-pricing__grid { width:min(830px,100%); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:0 auto; align-items:stretch; }
+.plans-pricing__grid { width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:0 auto; align-items:stretch; }
 .plans-price-card { border:1px solid #e7e5e5; border-radius:18px; padding:27px 29px 29px; background:#fff; box-shadow:0 14px 30px #201b1f0b; }
 .plans-price-card--premium { border-color:var(--brand-red); background:linear-gradient(150deg,#fff 50%,color-mix(in srgb, var(--brand-red) 4%, white)); box-shadow:0 18px 40px rgb(var(--brand-red-rgb) / 0.0706); }
 .plans-price-card__topline { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:24px; color:#85848b; font-size:9px; font-weight:800; letter-spacing:.13em; }
@@ -252,5 +252,19 @@
 .plans-launch-toggle { margin-top:14px; color:#565860; font-size:13px; text-decoration:underline; text-underline-offset:3px; }
 .plans-checkout h3 span, .plans-checkout p span { color:#855b0b; letter-spacing:0; }
 @media (min-width:701px) {
-  .plans-pricing__grid .plans-price-card--premium { grid-column:1 / -1; width:calc(50% - 8px); justify-self:center; }
+  .plans-pricing__grid .plans-price-card { display:flex; flex-direction:column; padding-inline:clamp(14px,2vw,29px); }
+  .plans-pricing__grid .plans-price-card__head h3 { flex-wrap:wrap; }
+  .plans-pricing__grid .plans-button { gap:6px; padding-inline:12px; }
+  .plans-pricing__grid .plans-price-card__divider { margin-top:auto; }
+  .plans-pricing__grid .plans-button { margin-bottom:27px; }
+  .plans-pricing__grid .plans-launch-toggle { margin:0 0 27px; text-align:left; }
+  @supports (grid-template-rows: subgrid) {
+    .plans-pricing__grid .plans-price-card { display:grid; grid-row:span 9; grid-template-rows:subgrid; row-gap:0; }
+    .plans-pricing__grid .plans-price-card__divider { grid-row:7; }
+  }
+}
+@media (min-width:701px) and (max-width:1050px) {
+  .plans-pricing__grid .plans-price-card__price strong { font-size:clamp(28px,4vw,40px); }
+  .plans-pricing__grid .plans-price-card__topline { letter-spacing:.06em; }
+  .plans-pricing__grid .plans-price-card__icon { flex-shrink:0; }
 }
