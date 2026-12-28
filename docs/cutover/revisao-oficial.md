@@ -1,8 +1,8 @@
 # Classfy | Revisão visual e autorização da virada
 
-28/12/2026 · Produto a2cd5c6 · Landing e715390 · Branch codex/oficializacao-classfy
+28/12/2026 · Produto 68e6aa5 · Landing e715390 · Branch codex/oficializacao-classfy
 
-[Preview protegido](https://classfy-h23vf6dw6-fabio-augustos-projects-26db7bf3.vercel.app/) · [Planos](https://classfy-h23vf6dw6-fabio-augustos-projects-26db7bf3.vercel.app/planos) · [Landing](https://classfy-creators-n7sahbmfk-fabio-augustos-projects-26db7bf3.vercel.app/) · [Checklist](./index.html)
+[Preview protegido](https://classfy-3v77xxe0f-fabio-augustos-projects-26db7bf3.vercel.app/) · [Planos](https://classfy-3v77xxe0f-fabio-augustos-projects-26db7bf3.vercel.app/planos) · [Landing](https://classfy-creators-n7sahbmfk-fabio-augustos-projects-26db7bf3.vercel.app/) · [Checklist](./index.html)
 
 **Estado da virada** — Aguardar autorização. O Preview usa CLASSFY-PREVIEW, a Área restrita do Stripe e mídia de teste. A referência visual foi a página pública de planos e a landing pública, além do código anterior. Produção e staging antigo ficam fora do ensaio.
 
@@ -14,33 +14,36 @@
 - Home e aula usam o nível real da assinatura e o nível mínimo do conteúdo. A oferta de upgrade recuperou o CSS na abertura direta. O player reproduziu quatro segundos de mídia Mux de teste para a conta Fundador. A aula sintética permanece no Preview para revisão. O Studio oferece os três níveis.
 - Login e cadastro usam a imagem local de apoio e texto sobre a plataforma. A contagem fictícia de alunos foi removida. Conferidos onboarding, termos, FAQ, carteira, relatório e modal Creator. O relatório foi conferido com a conta sem lançamentos. O saldo de experiência aparece separado dos Points liberados para Pix.
 - Landing recuperou Bebas Neue, Inter e Cormorant Garamond, as oito fotos da referência e o vídeo original. Atalhos Vantagens e Aplicar agora corrigidos. O formulário foi inspecionado e o transporte foi testado com adaptador local.
-- Build de Preview, 27 testes de acesso e cobrança, ensaio completo e dividido das 19 migrations e 23 verificações agregadas passaram. A compra autenticada de R$ 19,90, renovação e estornos foram testados no sandbox na revisão anterior. Nesta revisão foram conferidos os preços e a assinatura existente. O teste do checkout real continua pendente.
+- Build de Preview, 27 testes de acesso e cobrança, ensaio completo e dividido das 20 migrations e 23 verificações agregadas passaram. A compra autenticada de R$ 19,90, renovação e estornos foram testados no sandbox na revisão anterior. Nesta revisão, seis sessões de checkout confirmaram os valores da tabela. A compra autenticada do Standard anual por R$ 99,00 no sandbox ativou o acesso até 28/12/2027. A fatura de R$ 99,00 bruto e R$ 94,66 líquido tem um pagamento vinculado. As 23 verificações do Preview passaram.
 
-## Validação do Pro no sandbox
+## Validação do Pro no sandbox com a tabela anterior
 
-- Oito sessões conferidas. A compra anual autenticada do Pro por R$ 399,00 retornou à Classfy e ativou o acesso até 28/12/2027. O nome Pro aparece no perfil, na carteira e no relatório do assinante.
+- Na revisão anterior, oito sessões foram conferidas. A compra anual autenticada do Pro por R$ 399,00 retornou à Classfy e ativou o acesso até 28/12/2027. O nome Pro aparece no perfil, na carteira e no relatório do assinante.
 - Assinatura registrada com chave plus. Acesso permitido para Standard e Pro e bloqueado para Premium. A aula Standard reproduziu o vídeo de teste do Mux. A verificação das três faixas usou uma transação revertida.
-- Fatura vinculada ao pagamento. Líquido de R$ 382,69. A indicação de Perfil Creator gerou R$ 76,54 (20%) e apareceu no relatório mensal como Pro. Os 23 controles e o ensaio das 19 migrations passaram.
-- No sandbox, o anual custa 10 mensalidades. Economia de R$ 39,80 na oferta Fundador, R$ 49,80 no Standard regular, R$ 79,80 no Pro e R$ 119,80 no Premium. O preço anual é cobrado em parcela única. Os novos preços requerem aprovação antes da virada.
+- Fatura vinculada ao pagamento. Líquido de R$ 382,69. A indicação de Perfil Creator gerou R$ 76,54 (20%) e apareceu no relatório mensal como Pro. Os 23 controles e o ensaio das 20 migrations passaram.
+- No sandbox, o anual custa 10 mensalidades. Economia de R$ 19,80 no Standard, R$ 39,80 no Pro e R$ 79,80 no Premium. O preço anual é cobrado em parcela única. Os novos preços requerem aprovação antes da virada.
 
 ## Preços e contrato
 
+Os cards seguem a referência enviada por Fabio com coroa preta, amarela e vermelha. O selo Fundador aparece no Standard. O limite de dispositivos e o download offline foram representados na interface e exigem validação funcional antes da publicação oficial.
+
 | Oferta | Anual | Mensal sem fidelidade | Acesso |
 |---|---:|---:|---|
-| Standard com selo Fundador | R$ 199,00 | R$ 19,90 | Standard |
-| Standard regular | R$ 249,00 | R$ 24,90 | Standard |
-| Pro | R$ 399,00 | R$ 39,90 | Standard e Pro |
-| Premium | R$ 599,00 | R$ 59,90 | Todos os níveis |
+| Standard com selo Fundador | R$ 99,00 | R$ 9,90 | Standard |
+| Pro | R$ 199,00 | R$ 19,90 | Standard e Pro |
+| Premium | R$ 399,00 | R$ 39,90 | Todos os níveis |
 
-O anual equivale a dez mensalidades. O cadastro de preços do sandbox usa novos identificadores anuais e mantém os mensais. O Pro usa a chave interna plus. O relatório por plano mostra créditos líquidos de estornos do próprio creator.
+O anual equivale a dez mensalidades. A tabela atual usa seis preços do sandbox. Os identificadores anteriores permanecem disponíveis para conciliar renovações de contratos existentes. O Pro usa a chave interna plus. O relatório por plano mostra créditos líquidos de estornos do próprio creator.
 
 O identificador de cobrança fundador fica preservado para faturas e renovações. A migration 170000 equipara os níveis de acesso e lê classificações antigas sem alterar lançamentos. O seletor de preço é demonstrativo. Antes da abertura, definir critério, limite, encerramento e política de renovação da primeira leva. Exigir validação no servidor na geração da cotação e antes do pagamento.
+
+Antes da virada, validar os limites de 1, 2 e 4 dispositivos e o download offline do Premium exibidos na referência visual. A disponibilidade desses recursos segue pendente.
 
 ## Autorizações independentes de Fabio
 
 - [ ] **Inventário e recuperação.** Autorizar leitura do projeto oficial CLASSFY-SUPA, escopo e destino protegido da cópia. Conferir versão, schemas, Auth, RLS, funções, dados financeiros, objetos do Storage e ativos Mux. Registrar ponto UTC, checksum, contagens e tempo de recuperação. Restaurar em destino isolado e validar antes de avançar. Backup do banco e inventário dos arquivos são etapas distintas.
 - [ ] **Migrations.** Aprovar cada lote após comparar o histórico oficial com o [manifesto](./migrations.sha256). Repetir o ensaio em cópia representativa. [Expansão](./expansao.sql) primeiro, [ativação](./ativacao.sql) depois. Revisar catálogo Free, pagamentos antigos, Pix, solicitações duplicadas, permissões e os 23 controles. Parar com qualquer divergência. A ativação revoga a comissão anterior e exige webhook compatível.
-- [ ] **Cobrança e oferta.** Definir elegibilidade e renovação do Fundador. Aprovar anual à vista ou avaliar provedor com parcelamento. O Stripe recusou a configuração de parcelas para assinatura em BRL no sandbox. Validar oito preços, moeda, intervalos, correspondência da fatura, webhook assinado, duplicidade, renovação, cancelamento, estorno e disputa. Aprovar separadamente o teste financeiro real e o limite de custo.
+- [ ] **Cobrança e oferta.** Definir elegibilidade e renovação do Fundador. Aprovar anual à vista ou avaliar provedor com parcelamento. O Stripe recusou a configuração de parcelas para assinatura em BRL no sandbox. Validar seis preços, moeda, intervalos, correspondência da fatura, webhook assinado, duplicidade, renovação, cancelamento, estorno e disputa. Aprovar separadamente o teste financeiro real e o limite de custo.
 - [ ] **Assinantes atuais.** Inventariar Stripe, lojas, concessões, cancelados ainda vigentes e inadimplência. Manter o acesso contratado até migração aceita ou renovação. Aprovar mapa, comunicação, preço e lote por coorte. Verificar uma cobrança por ciclo, datas, reembolso e atribuição antes de ampliar.
 - [ ] **Mux e Pix.** Aprovar conta, limite de gasto e amostra real. Verificar webhook, processamento, acesso assinado, expiração, bloqueio por plano e mídia legada. Inventariar originais sem copiar arquivos pesados ao Storage. Aprovar verificação de identidade, Pix, reserva financeira e conferência dos fundos de Points e royalties.
 - [ ] **Domínios e publicação.** Aprovar versões, janela e destino de www.classfy.com.br, classfy.com.br e sejacreator.classfy.com.br. Registrar DNS, TLS, redirecionamentos, URLs de Auth, origens permitidas, retorno de pagamento e versão anterior. Validar links cruzados, login, candidatura e compra antes de liberar tráfego.

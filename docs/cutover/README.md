@@ -4,13 +4,13 @@
 
 [Abrir checklist interativo](./index.html) · [Autorizações](./autorizacoes.md) · [Expansão](./expansao.sql) · [Ativação](./ativacao.sql) · [Manifesto de migrations](./migrations.sha256) · [Plano de retorno](./rollback.md)
 
-[Revisão visual e aprovações da virada](./revisao-oficial.md) · [Preview revisado](https://classfy-h23vf6dw6-fabio-augustos-projects-26db7bf3.vercel.app/planos) · [Landing revisada](https://classfy-creators-n7sahbmfk-fabio-augustos-projects-26db7bf3.vercel.app/)
+[Revisão visual e aprovações da virada](./revisao-oficial.md) · [Preview revisado](https://classfy-3v77xxe0f-fabio-augustos-projects-26db7bf3.vercel.app/planos) · [Landing revisada](https://classfy-creators-n7sahbmfk-fabio-augustos-projects-26db7bf3.vercel.app/)
 
 ## 1. Revisão local
 
 - [x] Conferir [planos](http://127.0.0.1:3218/planos), [landing](http://127.0.0.1:3219/) e [amostra de vídeo](http://127.0.0.1:3218/__classfy/mock.mp4).
-- [x] Conferir o lote inicial de 17 migrations. O manifesto atualizado inclui a 18ª, que equipara a oferta Fundador ao Standard, e a 19ª, que atualiza o anual e o relatório por plano. O ensaio completo e o dividido passaram com as 19. O histórico local tem 181 versões. Foram omitidos dois imports, três duplicatas e a prospecção sem tabela inicial.
-- [x] Conferir 23 verificações agregadas com zero divergências. O catálogo contém oito preços. Conferir a saída em `staging/local/cutover-checks.txt`.
+- [x] Conferir o lote inicial de 17 migrations. O manifesto atualizado inclui a 18ª, que equipara a oferta Fundador ao Standard, a 19ª, que atualiza o anual e o relatório por plano, e a 20ª, que registra a nova tabela. O ensaio completo e o dividido passaram com as 20. O histórico local tem 181 versões. Foram omitidos dois imports, três duplicatas e a prospecção sem tabela inicial.
+- [x] Conferir 23 verificações agregadas com zero divergências. O catálogo tem seis preços e duas entradas de compatibilidade para Fundador. Conferir a saída em `staging/local/cutover-checks.txt`.
 - [x] Ensaiar restauração em PostgreSQL descartável sem rede. A cópia local de cinco schemas teve checksum validado e dez contagens iguais, incluindo 53 perfis, 36 assinaturas, 54 faturas, 54 lançamentos e 3 solicitações de Pix. Storage tinha zero objetos. O arquivo e a evidência ficam fora da raiz do servidor, em `~/.classfy-cutover-local/restore.lR8HNP/`. O arquivo de backup deve ficar fora do Git.
 - [x] Conferir a última execução do E2E local e as sete suítes SQL. Os testes web/mobile passaram em 1.303 casos. Os 18 erros globais de TypeScript já existiam no commit inicial.
 - [ ] Muse revisar as mudanças de fornecedor e os limites financeiros. Fabio registrar a autorização por etapa em [autorizações](./autorizacoes.md).
@@ -82,14 +82,13 @@ A lista abaixo é um inventário do candidato. **Nenhum lote está aprovado para
 
 ## 5. Stripe, migração de assinantes e estornos
 
-Usar somente o ambiente de teste autorizado. O código resolve os oito nomes abaixo. O ensaio local executou os handlers de checkout, webhook e cancelamento com adaptadores em memória. Isso cobre roteamento e rejeições, sem comprovar assinaturas reais, respostas de rede ou elegibilidade de cartão. Conferir preço ativo, moeda BRL, intervalo 1 ano ou 1 mês e valor em centavos. Guardar IDs e segredos exclusivamente nos serviços autorizados.
+Usar somente o ambiente de teste autorizado. O código resolve os seis preços atuais e mantém os anteriores para contratos existentes. O ensaio local executou os handlers de checkout, webhook e cancelamento com adaptadores em memória. Isso cobre roteamento e rejeições, sem comprovar assinaturas reais, respostas de rede ou elegibilidade de cartão. Conferir preço ativo, moeda BRL, intervalo 1 ano ou 1 mês e valor em centavos. Guardar IDs e segredos exclusivamente nos serviços autorizados.
 
 | Plano e oferta | Anual em parcela única no Preview | Mensal sem fidelidade |
 |---|---:|---:|
-| Standard com selo Fundador | R$ 199,00 · `STRIPE_FUNDADOR_ANNUAL_PRICE_ID` | R$ 19,90 · `STRIPE_FUNDADOR_MONTHLY_PRICE_ID` |
-| Standard | R$ 249,00 · `STRIPE_STANDARD_ANNUAL_PRICE_ID` | R$ 24,90 · `STRIPE_STANDARD_MONTHLY_PRICE_ID` |
-| Pro | R$ 399,00 · `STRIPE_PLUS_ANNUAL_PRICE_ID` | R$ 39,90 · `STRIPE_PLUS_MONTHLY_PRICE_ID` |
-| Premium | R$ 599,00 · `STRIPE_PREMIUM_ANNUAL_PRICE_ID` | R$ 59,90 · `STRIPE_PREMIUM_MONTHLY_PRICE_ID` |
+| Standard com selo Fundador | R$ 99,00 · `STRIPE_STANDARD_ANNUAL_V2_PRICE_ID` | R$ 9,90 · `STRIPE_STANDARD_MONTHLY_V2_PRICE_ID` |
+| Pro | R$ 199,00 · `STRIPE_PLUS_ANNUAL_V2_PRICE_ID` | R$ 19,90 · `STRIPE_PLUS_MONTHLY_V2_PRICE_ID` |
+| Premium | R$ 399,00 · `STRIPE_PREMIUM_ANNUAL_V2_PRICE_ID` | R$ 39,90 · `STRIPE_PREMIUM_MONTHLY_V2_PRICE_ID` |
 
 - [ ] Validar no sandbox o pagamento de cada oferta, recusa, tentativa repetida, sessão expirada e troca de usuário. Confirmar autorização do titular e mesmo valor do catálogo até o ledger. Provar que o retorno do navegador sozinho não concede acesso.
 - [ ] Validar assinatura do corpo bruto do webhook e a rejeição de assinaturas inválidas. Confirmar `checkout.session.completed`, `invoice.payment_succeeded`, `invoice.payment_failed`, `customer.subscription.updated`, `customer.subscription.deleted`, `charge.refunded` e `charge.dispute.created`. Repetir e inverter eventos. Uma invoice paga deve criar um único crédito e uma única vigência.
