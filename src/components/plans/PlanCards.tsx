@@ -108,8 +108,9 @@ export function PlanCards() {
                   {premium && <Sparkles size={26} strokeWidth={1.4} aria-hidden="true" />}
                 </div>
                 <p className="plans-price-card__intro">{period === "annual" ? <>
-                  {formatBRL(offer.monthly)}/mês sem fidelidade<br />
-                  <s>{formatBRL(offer.monthly * 12)}</s> em 12 meses · Economize {formatBRL(offer.monthly * 2)}
+                  <strong>2 meses grátis</strong><br />
+                  Equivale a {formatBRL(offer.annual / 12)}/mês no anual<br />
+                  {formatBRL(offer.monthly)}/mês no plano mensal
                 </> : formatBRL(offer.annual) + "/ano · Economize " + formatBRL(offer.monthly * 2)}</p>
                 <div className="plans-price-card__price">
                   <span>R$</span><strong>{formatBRL(offer[period]).replace(/^R\$\s*/, "")}</strong><span>/ {period === "annual" ? "ano" : "mês"}</span>

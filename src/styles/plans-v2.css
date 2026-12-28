@@ -73,6 +73,8 @@
 .plans-price-card__head p { color:#85858b; font-size:12px; margin:0; }
 .plans-price-card__head > svg { color:var(--plans-red); }
 .plans-price-card__intro { min-height:18px; color:#595c63; font-size:12px; margin:27px 0 6px; }
+.plans-pricing__grid .plans-price-card__intro { line-height:1.6; margin-bottom:12px; }
+.plans-pricing__grid .plans-price-card__intro strong { color:var(--plans-red); font-size:14px; font-weight:750; }
 .plans-price-card__price { display:flex; align-items:baseline; gap:4px; margin:0 0 22px; }
 .plans-price-card__price > span:first-child { font-size:17px; font-weight:750; }
 .plans-price-card__price strong { font-size:46px; line-height:1; letter-spacing:-.065em; }
