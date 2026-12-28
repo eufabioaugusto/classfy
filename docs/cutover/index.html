@@ -37,9 +37,9 @@
       <a href="rollback.md">Monitoramento e rollback</a>
       <a href="expansao.sql">Expansão SQL</a>
       <a href="ativacao.sql">Ativação SQL</a>
-      <a href="http://127.0.0.1:3218/planos">Planos locais</a>
-      <a href="./preview.md">Pacote para Fabio</a>
-      <a href="http://127.0.0.1:3219/">Landing local</a>
+      <a href="https://classfy-nnk6u6qvs-fabio-augustos-projects-26db7bf3.vercel.app/planos">Planos Preview</a>
+      <a href="./revisao-oficial.md">Revisão e aprovações</a>
+      <a href="https://classfy-creators-n7sahbmfk-fabio-augustos-projects-26db7bf3.vercel.app/">Landing Preview</a>
     </nav>
   </header>
   <div class="status"><b id="progress" aria-live="polite"></b><button type="button" id="toggle">Expandir tudo</button></div>
@@ -48,9 +48,16 @@
 </main>
 <script>
 const sections = [
+  ["Decisões de Fabio para a virada", [
+    "Validar três planos, oferta Fundador no Standard, critério da primeira leva e condição da renovação.",
+    "Aprovar o acesso de inventário, a cópia e a restauração em ambiente isolado.",
+    "Aprovar os lotes de expansão e ativação separadamente, com plano de retorno compatível.",
+    "Aprovar integrações reais, limite de gasto, coortes, domínios, janela e responsáveis.",
+    "Autorizar a abertura do checkout e os limites de interrupção e rollback."
+  ]],
   ["Revisão local", [
     "Planos, landing e vídeo local responderam com sucesso.",
-    "As 17 migrations conferem com os arquivos aplicados e o manifesto.",
+    "As 18 migrations conferem com o manifesto. O ensaio isolado preserva o acesso anterior.",
     "As 23 verificações agregadas retornaram zero divergências.",
     "Backup local restaurado em instância sem rede. Dez contagens idênticas.",
     "Expansão sintética aprovada em instância descartável. Seis colunas, 16 tabelas com RLS e oito preços.",
@@ -73,7 +80,7 @@ const sections = [
   ["Stripe de teste", [
     "Oito preços em BRL conferidos no sandbox, com intervalos e valores exatos.",
     "Origem e retorno por ambiente validados. Webhook assinado e repetição sem crédito duplicado.",
-    "Parcelamento confirmado no Stripe ou decisão registrada sobre indisponibilidade.",
+    "Fabio aprovou a cobrança anual à vista ou um provedor com parcelamento validado.",
     "Cancelamento, renovação, recusa e expiração conferidos no provedor.",
     "Estorno parcial, integral e disputa reconciliados no novo ledger, fundos e carteira."
   ]],
@@ -97,7 +104,7 @@ const sections = [
     "Revisões de 5 min, 1h, 4h, 24h e fechamento mensal registradas."
   ]]
 ];
-const storeKey = "classfy-review-local-v3";
+const storeKey = "classfy-review-local-v4";
 let checked = {};
 try { checked = JSON.parse(localStorage.getItem(storeKey) || "{}"); } catch {}
 const root = document.querySelector("#checklist");

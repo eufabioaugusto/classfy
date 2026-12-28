@@ -1,5 +1,7 @@
 # Classfy | Revisão de Preview para Fabio e Muse
 
+[Revisão atual e decisões pendentes](./revisao-oficial.md). O material abaixo registra a etapa anterior à publicação dos Previews.
+
 **Aguardando autorização.** Escopo proposto para a primeira decisão de Fabio: revisar o pacote e identificar os destinos de teste isolados. Limite de gasto R$ 0. Sem push, deploy, acesso remoto, transferência ou execução de SQL externo. Cada operação exige autorização própria em [autorizações](./autorizacoes.md).
 
 ## Evidência local
