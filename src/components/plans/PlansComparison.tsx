@@ -1,5 +1,5 @@
 import { Check, Minus } from "lucide-react";
-import { formatBRL, founderOffer, officialPlans } from "@/config/officialPlans";
+import { formatBRL, officialPlans } from "@/config/officialPlans";
 
 const columns = [{ title: "Free", annual: 0 }, ...officialPlans];
 const features = [
@@ -24,7 +24,6 @@ export function PlansComparison() {
               <th scope="col">Benefícios</th>
               {columns.map(plan => <th key={plan.title} scope="col">
                 {plan.title}{plan.annual > 0 && <small>{formatBRL(plan.annual)}/ano</small>}
-                {plan.title === "Standard" && <small>Fundador · {formatBRL(founderOffer.annual)}/ano</small>}
               </th>)}
             </tr></thead>
             <tbody>{features.map(feature =>

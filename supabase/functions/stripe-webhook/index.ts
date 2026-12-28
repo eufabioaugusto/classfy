@@ -327,7 +327,7 @@ serve(async (req) => {
             if (quoteError || !quote || invoice.currency !== "brl" || invoice.status !== "paid" || !invoice.status_transitions.paid_at) {
               throw new Error("Invalid official invoice");
             }
-            const price = billingPrice(quote);
+            const price = billingPrice(quote, true);
             if (subscription.items.data.length !== 1 || subscription.items.data[0].price.id !== Deno.env.get(price.stripeKey)) {
               throw new Error("Invoice price mismatch");
             }

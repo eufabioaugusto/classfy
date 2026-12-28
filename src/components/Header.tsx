@@ -154,7 +154,7 @@ export function Header({ variant = "home", title, showSearch = false, isExploreM
                 <div className="px-2 py-1.5 text-sm">
                   <div className="font-medium">{profile?.display_name || 'Usuário'}</div>
                   <div className="text-xs text-muted-foreground">
-                    Plano: {planTitle(currentPlan)} {currentPlan === "fundador" && <FounderBadge />} • Estudos: {limitText}
+                    Plano: {planTitle(currentPlan)} {["fundador", "standard"].includes(currentPlan) && <FounderBadge />} • Estudos: {limitText}
                   </div>
                 </div>
                 <DropdownMenuSeparator />

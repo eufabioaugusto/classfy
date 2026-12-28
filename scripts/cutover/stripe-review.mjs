@@ -8,9 +8,9 @@ const origin = "https://classfy-review.vercel.app";
 const env = {
   CLASSFY_ENV: "preview", CLASSFY_PREVIEW_PROJECT_ID: project, CLASSFY_PREVIEW_ORIGIN: origin,
   SUPABASE_URL: "https://" + project + ".supabase.co", STRIPE_SECRET_KEY: "sk_test_fixture",
-  STRIPE_WEBHOOK_SECRET: "fixture", STRIPE_FUNDADOR_MONTHLY_PRICE_ID: "price_fixture",
+  STRIPE_WEBHOOK_SECRET: "fixture", STRIPE_STANDARD_MONTHLY_V2_PRICE_ID: "price_fixture",
 };
-const quote = { id: "quote", subscriber_id: "owner", plan: "fundador", period: "monthly", installments: 1, price_cents: 1990 };
+const quote = { id: "quote", subscriber_id: "owner", plan: "standard", period: "monthly", installments: 1, price_cents: 990 };
 const metadata = { classfy_checkout_id: quote.id, user_id: quote.subscriber_id };
 const subscription = { id: "sub_fixture", metadata, livemode: false, cancel_at_period_end: false,
   items: { data: [{ price: { id: "price_fixture" }, current_period_end: 1800000000 }] } };
@@ -42,7 +42,7 @@ const db = {
   },
 };
 class Stripe {
-  prices={retrieve:async()=>({id:"price_fixture",active:true,livemode:false,currency:"brl",unit_amount:1990,recurring:{interval:"month",interval_count:1}})};
+  prices={retrieve:async()=>({id:"price_fixture",active:true,livemode:false,currency:"brl",unit_amount:990,recurring:{interval:"month",interval_count:1}})};
   checkout={sessions:{create:async options=>{
     const callback=env.SUPABASE_URL+"/functions/v1/classfy-checkout-return";
     assert.equal(options.success_url,callback+"?checkout=returned");
@@ -94,7 +94,7 @@ const event=(id,type,object,signature="fixture",livemode=false)=>webhook(new Req
   method:"POST",headers:{"stripe-signature":signature},body:JSON.stringify({id,type,livemode,data:{object}}),
 }));
 const invoice={id:"invoice",subscription:subscription.id,payment_intent:"payment",currency:"brl",status:"paid",
-  amount_paid:1990,status_transitions:{paid_at:1797000000},total_tax_amounts:[]};
+  amount_paid:990,status_transitions:{paid_at:1797000000},total_tax_amounts:[]};
 assert.equal((await event("invalid","invoice.payment_succeeded",invoice,"invalid")).status,400);
 assert.equal((await event("live","invoice.payment_succeeded",invoice,"fixture",true)).status,400);
 assert.equal(calls.length,0);
@@ -103,11 +103,11 @@ assert.equal((await event("paid","invoice.payment_succeeded",invoice)).status,20
 assert.equal(calls.length,1);
 assert.equal(calls[0].name,"classfy_settle_payment");
 assert.equal(calls[0].args.p_payment,"payment");
-assert.equal(calls[0].args.p_net,1900);
+assert.equal(calls[0].args.p_net,900);
 assert.equal((await checkout(request())).status,409);
 const charge={payment_intent:"payment",amount_refunded:250,invoice:"invoice"};
 assert.equal((await event("refund","charge.refunded",charge)).status,200);
-assert.equal((await event("dispute","charge.dispute.created",{charge,amount:1740})).status,200);
+assert.equal((await event("dispute","charge.dispute.created",{charge,amount:740})).status,200);
 assert.equal(calls[1].name,"classfy_reverse_invoice");
 assert.equal(calls[1].args.p_amount,250);
 assert.equal(calls[2].args.p_kind,"chargeback");

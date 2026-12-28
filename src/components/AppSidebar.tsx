@@ -314,7 +314,7 @@ export function AppSidebar() {
                       {profile?.plan === 'free' && <Circle className="h-3 w-3 text-emerald-500 fill-emerald-500" />}
                       <PlanCrown plan={profile?.membership?.plan ?? profile?.plan ?? "free"} className="h-3 w-3" />
                       {planTitle(profile?.membership?.plan ?? profile?.plan)}
-                      {profile?.membership?.plan === "fundador" && <FounderBadge />}
+                      {["fundador", "standard"].includes(profile?.membership?.plan ?? "") && <FounderBadge />}
                     </span>
                   </div>
                 </div>

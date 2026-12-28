@@ -2,7 +2,7 @@ import { ArrowRight, LockKeyhole, Sparkles } from "lucide-react";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { FounderBadge, PlanCrown } from "@/components/plans/PlanCrown";
-import { founderOffer, officialPlans, formatBRL, includesTier, minimumPlan, planTitle } from "@/config/officialPlans";
+import { officialPlans, formatBRL, includesTier, minimumPlan, planTitle } from "@/config/officialPlans";
 import type { PaidPlan } from "@/config/planOffers";
 import { useNavigate } from "react-router-dom";
 import "@/styles/plans-v2.css";
@@ -30,9 +30,9 @@ export const UpgradeModal = ({ open, onOpenChange, requiredPlan = "pro", minimum
               <span className="upgrade-sheet__requirement"><LockKeyhole size={14} /> Acesso a partir do {planTitle(tier)}</span>
             </div>
             <div className="upgrade-sheet__cards">
-              {officialPlans.filter(plan => includesTier(plan.id, tier)).map(plan => plan.id === "standard" ? founderOffer : plan).map(plan => (
-                <article className={`plans-price-card plans-price-card--${plan.id === "fundador" ? "standard" : plan.id}`} key={plan.id}>
-                  <div className="plans-price-card__head"><h3><PlanCrown plan={plan.id} size={18} /> {plan.title} {plan.id === "fundador" && <FounderBadge />}</h3></div>
+              {officialPlans.filter(plan => includesTier(plan.id, tier)).map(plan => (
+                <article className={`plans-price-card plans-price-card--${plan.id}`} key={plan.id}>
+                  <div className="plans-price-card__head"><h3><PlanCrown plan={plan.id} size={18} /> {plan.title} {plan.id === "standard" && <FounderBadge />}</h3></div>
                   <p className="plans-price-card__intro">{formatBRL(plan.annual)} por ano{import.meta.env.MODE === "preview" ? " em parcela única" : ", parcelável"}</p>
                   <p>{formatBRL(plan.monthly)} por mês, sem fidelidade</p>
                   <button type="button" className={`plans-button plans-button--${plan.id === "premium" ? "red" : plan.id === "plus" ? "yellow" : "dark"}`} onClick={() => {

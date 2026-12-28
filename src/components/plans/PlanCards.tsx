@@ -3,8 +3,8 @@ import { clearReferralClaim } from "@/lib/referrals/attribution";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowRight, Check, Sparkles } from "lucide-react";
-import { formatBRL, founderOffer, officialPlans, planTitle, type BillingPeriod, type OfficialPlan } from "@/config/officialPlans";
+import { Check, Info, Minus } from "lucide-react";
+import { formatBRL, officialPlans, planTitle, type BillingPeriod, type OfficialPlan } from "@/config/officialPlans";
 import { FounderBadge, PlanCrown } from "./PlanCrown";
 import { startOfficialCheckout } from "@/lib/billing/officialCheckout";
 
@@ -16,7 +16,7 @@ export function PlanCards() {
   const { hash } = useLocation();
   const [busy, setBusy] = useState(false);
   const [installments, setInstallments] = useState(1);
-  const [launch, setLaunch] = useState(true);
+  const [showFounder, setShowFounder] = useState(false);
   const [period, setPeriod] = useState<BillingPeriod>("annual");
   const [selected, setSelected] = useState<OfficialPlan | null>(null);
   const [code, setCode] = useState("");
@@ -52,10 +52,9 @@ export function PlanCards() {
 
   useEffect(() => {
     const [key, billing] = hash.slice(1).split("/");
-    const offer = key === "fundador" ? founderOffer : officialPlans.find(plan => plan.id === key);
+    const offer = officialPlans.find(plan => plan.id === (key === "fundador" ? "standard" : key));
     if (offer && !profile?.membership) {
       setPeriod(billing === "monthly" ? "monthly" : "annual");
-      if (offer.id === "fundador" || offer.id === "standard") setLaunch(offer.id === "fundador");
       setSelected(offer);
     }
   }, [hash, profile?.membership]);
@@ -73,67 +72,61 @@ export function PlanCards() {
     <section id="plans" className="plans-pricing" aria-labelledby="plans-pricing-title">
       <div className="plans-container">
         <div className="plans-section-heading plans-section-heading--center">
-          <span className="plans-eyebrow">ESCOLHA SEU RITMO</span>
-          <h2 id="plans-pricing-title">Um plano para cada jornada.</h2>
-          <p>Assine por 12 meses e pague o equivalente a 10. {preview ? "O anual é cobrado em parcela única." : "O anual pode ser parcelado."} O mensal é sem fidelidade.</p>
+          <h2 id="plans-pricing-title">Um plano para cada jornada<span>.</span></h2>
+          <p>Plano anual em parcela única. Plano mensal sem fidelidade.</p>
           <div className="plans-period" role="group" aria-label="Período de cobrança">
-            <button disabled={busy || !!pending} aria-pressed={period === "annual"} onClick={() => { setPeriod("annual"); setSelected(null); setSummary(""); }}>{preview ? "Anual" : "Anual parcelável"}</button>
             <button disabled={busy || !!pending} aria-pressed={period === "monthly"} onClick={() => { setPeriod("monthly"); setSelected(null); setInstallments(1); setSummary(""); }}>Mensal</button>
+            <button disabled={busy || !!pending} aria-pressed={period === "annual"} onClick={() => { setPeriod("annual"); setSelected(null); setSummary(""); }}>Anual</button>
           </div>
         </div>
         <div className="plans-pricing__grid">
           {officialPlans.map((plan, index) => {
             const standard = plan.id === "standard";
-            const founder = standard && (profile?.membership ? profile.membership.plan === "fundador" : launch);
-            const offer = founder ? founderOffer : plan;
             const premium = plan.id === "premium";
-            const current = profile?.membership?.plan === offer.id;
+            const current = profile?.membership?.plan === plan.id || (standard && profile?.membership?.plan === "fundador");
+            const devices = [1, 2, 4][index];
             const features = [
-              "Vídeos sem anúncios",
-              "Cortes, vlogs, podcasts e trailers",
-              "Primeira lição das masterclasses",
-              "Masterclasses completas até o nível " + plan.title,
+              { text: `Acesso em ${devices} ${devices === 1 ? "dispositivo" : "dispositivos"}`, included: true },
+              { text: "Vídeos sem anúncios", included: true },
+              { text: "Cortes, trailers, vlogs e podcasts", included: true },
+              { text: "Primeira aula de cada masterclass", included: true },
+              ...officialPlans.map((level, i) => ({ text: "Masterclasses " + level.title, included: i <= index })),
+              { text: "Download para assistir offline", included: premium },
             ];
             return (
               <article key={plan.id} className={`plans-price-card plans-price-card--${plan.id}`}>
-                <div className="plans-price-card__topline">
-                  <span className="plans-price-card__icon"><PlanCrown plan={plan.id} size={19} /></span>
-                  <span>{current ? "SEU PLANO" : premium ? "EXPERIÊNCIA COMPLETA" : "ACESSO ÀS MASTERCLASSES"}</span>
-                </div>
                 <div className="plans-price-card__head">
-                  <div>
-                    <h3>{plan.title} {founder && <FounderBadge />}</h3>
-                    <p>{index ? "Inclui o catálogo " + officialPlans[index - 1].title : founder ? "Preço de lançamento para a primeira leva" : "Seu primeiro plano pago"}</p>
-                  </div>
-                  {premium && <Sparkles size={26} strokeWidth={1.4} aria-hidden="true" />}
+                  <span className="plans-price-card__icon"><PlanCrown plan={plan.id} size={24} /></span>
+                  <h3>{plan.title}</h3>
+                  {standard && <button type="button" className="plans-founder" aria-expanded={showFounder}
+                    aria-controls="founder-note" onClick={() => setShowFounder(!showFounder)}>
+                    Fundador <Info size={14} />
+                  </button>}
+                  {standard && <p id="founder-note" hidden={!showFounder}>O selo Fundador identifica a oferta de lançamento do Standard.</p>}
                 </div>
-                <p className="plans-price-card__intro">{period === "annual" ? <>
-                  <strong>2 meses grátis</strong><br />
-                  Equivale a {formatBRL(offer.annual / 12)}/mês no anual<br />
-                  {formatBRL(offer.monthly)}/mês no plano mensal
-                </> : formatBRL(offer.annual) + "/ano · Economize " + formatBRL(offer.monthly * 2)}</p>
                 <div className="plans-price-card__price">
-                  <span>R$</span><strong>{formatBRL(offer[period]).replace(/^R\$\s*/, "")}</strong><span>/ {period === "annual" ? "ano" : "mês"}</span>
+                  <span>R$</span><strong>{formatBRL(plan[period]).replace(/^R\$\s*/, "")}</strong><span>/{period === "annual" ? "ano" : "mês"}</span>
                 </div>
-                <button type="button" id={"choose-" + plan.id} disabled={busy || !!pending || (!!profile?.membership && !current)}
-                  className={`plans-button plans-button--${premium ? "red" : standard ? "dark" : "yellow"}`}
-                  onClick={() => current ? document.getElementById("plan-checkout")?.scrollIntoView({ block: "center" }) : choose(offer)}>
-                  {current ? "Gerenciar assinatura" : "Escolher " + plan.title}<ArrowRight size={17} />
-                </button>
-                {standard && !profile?.membership && <button type="button" className="plans-launch-toggle" disabled={busy || !!pending}
-                  onClick={() => { setLaunch(!launch); setSelected(null); setSummary(""); }}>
-                  {founder ? "Ver preço regular" : "Ver oferta Fundador"} · {formatBRL((founder ? plan : founderOffer)[period])}/{period === "annual" ? "ano" : "mês"}
-                </button>}
+                <p className="plans-price-card__intro">{period === "annual"
+                  ? `Equivale a ${formatBRL(plan.annual / 12)} por mês`
+                  : `Anual por ${formatBRL(plan.annual)} com 2 meses grátis`}</p>
                 <div className="plans-price-card__divider" />
-                <p className="plans-price-card__includes">O que está incluído</p>
-                <ul>{features.map(feature => <li key={feature}><Check size={16} strokeWidth={2.4} /><span>{feature}</span></li>)}</ul>
+                <ul>{features.map(({ text, included }) => <li key={text} className={included ? "" : "plans-excluded"}>
+                  {included ? <Check size={18} strokeWidth={2.5} aria-label="Incluído" /> : <Minus size={18} aria-label="Não incluído" />}
+                  <span>{text}</span>
+                </li>)}</ul>
+                <button type="button" id={"choose-" + plan.id} disabled={busy || !!pending || (!!profile?.membership && !current)}
+                  className={`plans-button plans-button--${premium ? "red" : "dark"}`}
+                  onClick={() => current ? document.getElementById("plan-checkout")?.scrollIntoView({ block: "center" }) : choose(plan)}>
+                  {current ? "Gerenciar assinatura" : "Escolher " + plan.title}
+                </button>
               </article>
             );
           })}
         </div>
-        <p className="plans-pricing__note">{preview ? "Preview · Assinaturas de teste. " : ""}Confira os valores antes de confirmar a assinatura.</p>
+        <p className="plans-pricing__note">{period === "annual" && "2 meses grátis no anual. "} {preview && "Preview · Assinaturas de teste."}</p>
         {(staging || preview) && profile?.membership && <div id="plan-checkout" className="plans-checkout plans-price-card">
-          <p>Seu plano {planTitle(profile.membership.plan)} {profile.membership.plan === "fundador" && <FounderBadge />} está ativo até {new Date(profile.membership.paid_until).toLocaleDateString("pt-BR")}.</p>
+          <p>Seu plano {planTitle(profile.membership.plan)} {["fundador", "standard"].includes(profile.membership.plan) && <FounderBadge />} está ativo até {new Date(profile.membership.paid_until).toLocaleDateString("pt-BR")}.</p>
           {profile.membership.canceled_at ? <p>Renovação cancelada. O acesso continua até o vencimento.</p> :
             <button className="plans-button plans-button--dark" disabled={busy} onClick={async () => {
               setBusy(true);
@@ -166,9 +159,9 @@ export function PlanCards() {
         }}>
           {staging && <p>Homologação local · Simulação sem cobrança</p>}
           {preview && <p>Stripe em modo de teste · Pagamento em parcela única</p>}
-          <h3>{selected.title} {selected.id === "fundador" && <FounderBadge />} · {formatBRL(selected[period])} por {period === "annual" ? "ano" : "mês"}</h3>
+          <h3>{selected.title} {selected.id === "standard" && <FounderBadge />} · {formatBRL(selected[period])} por {period === "annual" ? "ano" : "mês"}</h3>
           {period === "annual" && <p>12 meses pelo preço de 10. Você economiza {formatBRL(selected.monthly * 2)}.</p>}
-          {selected.id === "fundador" && <p>Preço de lançamento da primeira leva com acesso Standard.</p>}
+          {selected.id === "standard" && <p>Preço de lançamento da primeira leva com acesso Standard.</p>}
           {period === "annual" && staging && <label>Parcelas simuladas
             <select value={installments} onChange={e => setInstallments(Number(e.target.value))}>
               {Array.from({ length: 12 }, (_, i) => <option key={i} value={i+1}>{i+1}x de {formatBRL(Math.floor(selected.annual / (i+1)))}{selected.annual % (i+1) ? " · ajuste de centavos" : ""}</option>)}

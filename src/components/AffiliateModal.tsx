@@ -141,7 +141,7 @@ export function AffiliateModal({ open, onOpenChange }: AffiliateModalProps) {
                 {report.map(row => <p key={row.year_month + row.kind}>{row.year_month} · {row.kind === "subscription" ? "Assinaturas" : row.kind === "royalty" ? "Royalties" : row.kind === "product" ? "Produtos" : "Avulsos"} · {money(row.creator_cents / 100)}</p>)}
                 {plans.length > 0 && <strong>Assinaturas por plano</strong>}
                 {plans.map(row => <p key={row.year_month + row.plan}>
-                  {row.year_month} · {planTitle(row.plan)}{row.plan === "fundador" ? " Fundador" : ""} · {money(row.creator_cents / 100)}
+                  {row.year_month} · {planTitle(row.plan)}{["fundador", "standard"].includes(row.plan) ? " Fundador" : ""} · {money(row.creator_cents / 100)}
                 </p>)}
               </details>
               <details className="cf-referral-rules"><summary>Regras do programa<ChevronDown size={14} /></summary><p>{creatorRules.attribution}</p><p>{creatorRules.rates}</p><p>{creatorRules.royalty} {creatorRules.sales}</p></details>

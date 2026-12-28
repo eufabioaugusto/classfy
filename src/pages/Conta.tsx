@@ -180,7 +180,7 @@ export default function Conta() {
   const effectivePlan = paidPlanActive && (profile?.plan === "premium" || profile?.plan === "pro") ? profile.plan : "free";
   const subscription = authProfile?.membership?.plan ?? effectivePlan;
   const planLabel = planTitle(subscription);
-  const founderBadge = subscription === "fundador" ? <FounderBadge /> : null;
+  const founderBadge = ["fundador", "standard"].includes(subscription) ? <FounderBadge /> : null;
 
   const verifyOwner = async (owner: string, epoch: number) => {
     const session = await supabase.auth.getSession();
