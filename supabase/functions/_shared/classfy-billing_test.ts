@@ -7,6 +7,7 @@ function check(condition: boolean) {
 Deno.test("the eight offers use independent price keys and exact totals", () => {
   const keys = new Set<string>();
   for (const plan of Object.keys(classfyPrices) as ClassfyPlan[]) {
+    check(classfyPrices[plan].annual === classfyPrices[plan].monthly * 10);
     for (const period of ["annual", "monthly"] as const) {
       const quote = { id: "quote", subscriber_id: "user", plan, period, installments: period === "annual" ? 12 : 1,
         price_cents: classfyPrices[plan][period] };
@@ -27,7 +28,7 @@ Deno.test("rejects overpayment, price manipulation, and installments outside the
   for (const attempt of [
     () => billingPrice({ ...quote, installments: 2 }),
     () => billingPrice({ ...quote, price_cents: 1 }),
-    () => billingPrice({ ...quote, period: "annual", price_cents: 11880, installments: 13 }),
+    () => billingPrice({ ...quote, period: "annual", price_cents: 19900, installments: 13 }),
     () => invoiceArguments(quote, { subscription: "sub", invoice: "invoice", paidAt, until, gross: 1990, net: 1991 }),
   ]) {
     let blocked = false;

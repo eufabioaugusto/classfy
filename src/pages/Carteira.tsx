@@ -17,6 +17,7 @@ import {
   XCircle,
   Zap,
 } from "lucide-react";
+import { planTitle } from "@/config/officialPlans";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
@@ -70,7 +71,7 @@ const actionLabels: Record<string, string> = {
 };
 
 export default function Carteira() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, profile, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [verified, setVerified] = useState(false);
@@ -215,7 +216,7 @@ export default function Carteira() {
             eyebrow="Carteira Classfy"
             title="Acompanhe seu saldo e seus saques."
             description="Confira o saldo disponível, os valores em análise e o histórico de saques."
-            action={<V2Badge variant="success">Conta ativa</V2Badge>}
+            action={<V2Badge variant="success">{profile?.membership ? "Plano " + planTitle(profile.membership.plan) : "Conta ativa"}</V2Badge>}
           />
         }
       >

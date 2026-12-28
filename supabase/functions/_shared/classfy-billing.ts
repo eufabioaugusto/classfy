@@ -1,8 +1,8 @@
 export const classfyPrices = {
-  fundador: { annual: 11880, monthly: 1990 },
-  standard: { annual: 17880, monthly: 2490 },
-  plus: { annual: 29880, monthly: 3990 },
-  premium: { annual: 47880, monthly: 5990 },
+  fundador: { annual: 1990 * 10, monthly: 1990 },
+  standard: { annual: 2490 * 10, monthly: 2490 },
+  plus: { annual: 3990 * 10, monthly: 3990 },
+  premium: { annual: 5990 * 10, monthly: 5990 },
 } as const;
 
 export type ClassfyPlan = keyof typeof classfyPrices;

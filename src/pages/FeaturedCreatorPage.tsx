@@ -1,3 +1,4 @@
+import { founderOffer, formatBRL } from "@/config/officialPlans";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -318,7 +319,7 @@ const FeaturedCreatorPage = () => {
                 Assinar Agora
               </Button>
               <p className="text-white/50 text-[10px] sm:text-xs mt-3">
-                Planos a partir de R$ 118,80 por ano, com parcelamento
+                Planos a partir de {formatBRL(founderOffer.annual)} por ano
               </p>
             </div>
           </div>
@@ -429,7 +430,7 @@ const FeaturedCreatorPage = () => {
                   Assinar Agora
                 </Button>
                 <p className="text-white/50 text-[10px] sm:text-xs mt-3">
-                  Planos a partir de R$ 118,80 por ano, com parcelamento
+                  Planos a partir de {formatBRL(founderOffer.annual)} por ano
                 </p>
               </div>
             </div>
@@ -523,7 +524,7 @@ const FeaturedCreatorPage = () => {
             Começar Agora
           </Button>
           <p className="text-white/50 text-[10px] sm:text-sm mt-4">
-            Planos a partir de R$ 118,80 por ano, com parcelamento
+            Planos a partir de {formatBRL(founderOffer.annual)} por ano
           </p>
         </div>
       </section>

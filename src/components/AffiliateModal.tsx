@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { creatorRules } from "@/content/legal";
+import { planTitle } from "@/config/officialPlans";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -18,7 +19,7 @@ const inviteText = (url: string) => `Encontrei conteúdos e creators interessant
 const safeUrl = (url: string | null) => { try { const parsed = new URL(url || ''); return parsed.protocol === 'https:' ? parsed.href : null; } catch { return null; } };
 
 export function AffiliateModal({ open, onOpenChange }: AffiliateModalProps) {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -27,6 +28,7 @@ export function AffiliateModal({ open, onOpenChange }: AffiliateModalProps) {
   const [materials, setMaterials] = useState<Material[]>([]);
   const [materialsError, setMaterialsError] = useState(false);
   const [report, setReport] = useState<{year_month: string; kind: string; creator_cents: number}[]>([]);
+  const [plans, setPlans] = useState<{ year_month: string; plan: string; creator_cents: number }[]>([]);
   const [terms, setTerms] = useState<{ enabled: boolean } | null>(null);
   const [artworkUrls, setArtworkUrls] = useState<Record<string, string>>({});
   const [artworkError, setArtworkError] = useState(false);
@@ -36,17 +38,18 @@ export function AffiliateModal({ open, onOpenChange }: AffiliateModalProps) {
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    setStats(null); setReport([]); setTerms(null); setMaterials([]); setCopied(null); setError(false); setMaterialsError(false); setLoading(true);
+    setStats(null); setReport([]); setPlans([]); setTerms(null); setMaterials([]); setCopied(null); setError(false); setMaterialsError(false); setLoading(true);
     if (!user) { setError(true); setLoading(false); return; }
     const load = async () => {
       try {
         const { data: code, error: rpcError } = await supabase.rpc('get_or_create_referral_link', { p_user_id: user.id });
         if (rpcError || !code) throw rpcError || new Error('Missing code');
-        const [links, program, kit, monthly] = await Promise.all([
+        const [links, program, kit, monthly, breakdown] = await Promise.all([
           supabase.from('referral_links').select('total_clicks,total_conversions').eq('user_id', user.id).single(),
           supabase.rpc('get_referral_program_terms_v1'),
           supabase.from('marketing_materials').select('id,title,description,type,file_url,thumbnail_url,category').eq('active', true).order('category'),
           supabase.from('classfy_creator_monthly_report').select('year_month,kind,creator_cents').eq('creator_id', user.id).order('year_month', { ascending: false }),
+          supabase.rpc('classfy_creator_plan_report'),
         ]);
         if (cancelled) return;
         if (links.error || monthly.error || program.error) throw links.error || monthly.error || program.error;
@@ -61,6 +64,7 @@ export function AffiliateModal({ open, onOpenChange }: AffiliateModalProps) {
         setReport((monthly.data || []).filter(row => row.year_month && row.kind).map(row => ({
           year_month: row.year_month!, kind: row.kind!, creator_cents: Number(row.creator_cents),
         })));
+        setPlans(breakdown.data ?? []);
         setTerms(program.data as unknown as { enabled: boolean });
         setMaterialsError(!!kit.error); setMaterials(kit.data || []);
       } catch { if (!cancelled) setError(true); }
@@ -131,9 +135,14 @@ export function AffiliateModal({ open, onOpenChange }: AffiliateModalProps) {
               </section>
               <details className="cf-referral-rules">
                 <summary>Relatório mensal</summary>
+                {profile?.membership && <p>Seu plano atual · {planTitle(profile.membership.plan)}</p>}
                 <p>Valores após estornos. Consulte o saldo disponível na carteira.</p>
                 {!report.length && <p>Sem lançamentos até agora.</p>}
                 {report.map(row => <p key={row.year_month + row.kind}>{row.year_month} · {row.kind === "subscription" ? "Assinaturas" : row.kind === "royalty" ? "Royalties" : row.kind === "product" ? "Produtos" : "Avulsos"} · {money(row.creator_cents / 100)}</p>)}
+                {plans.length > 0 && <strong>Assinaturas por plano</strong>}
+                {plans.map(row => <p key={row.year_month + row.plan}>
+                  {row.year_month} · {planTitle(row.plan)}{row.plan === "fundador" ? " Fundador" : ""} · {money(row.creator_cents / 100)}
+                </p>)}
               </details>
               <details className="cf-referral-rules"><summary>Regras do programa<ChevronDown size={14} /></summary><p>{creatorRules.attribution}</p><p>{creatorRules.rates}</p><p>{creatorRules.royalty} {creatorRules.sales}</p></details>
             </section>

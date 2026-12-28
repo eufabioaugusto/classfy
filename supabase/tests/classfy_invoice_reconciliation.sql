@@ -14,21 +14,21 @@ begin
  insert into public.classfy_creator_terms values(creator,'curado',paid-interval '1 day');
  insert into public.referral_links(user_id,referral_code) values(creator,'QA_REFUND');
  insert into public.classfy_checkouts(id,subscriber_id,plan,period,price_cents,installments,code,created_at)
- values(q,buyer,'fundador','annual',11880,1,'QA_REFUND',paid);
- if (public.classfy_reverse_invoice('qa-pay',null,'qa-early','refund',2970)->>'matched')::boolean
+ values(q,buyer,'fundador','annual',19900,1,'QA_REFUND',paid);
+ if (public.classfy_reverse_invoice('qa-pay',null,'qa-early','refund',4975)->>'matched')::boolean
  then raise exception 'unknown payment'; end if;
- result:=public.classfy_settle_payment(q,'qa-sub','qa-invoice',paid,paid+interval '1 year',11880,10000,'qa-pay');
+ result:=public.classfy_settle_payment(q,'qa-sub','qa-invoice',paid,paid+interval '1 year',19900,10000,'qa-pay');
  if (result->>'creator_cents')::int<>3000 or (result->>'points')::int<>1000 then raise exception 'initial credit'; end if;
- if not (public.classfy_settle_payment(q,'qa-sub','qa-invoice',paid,paid+interval '1 year',11880,10000,'qa-pay')->>'duplicate')::boolean
+ if not (public.classfy_settle_payment(q,'qa-sub','qa-invoice',paid,paid+interval '1 year',19900,10000,'qa-pay')->>'duplicate')::boolean
  then raise exception 'duplicate invoice'; end if;
  begin
-   perform public.classfy_settle_payment(q,'qa-sub','qa-invoice',paid,paid+interval '1 year',11880,10000,'another-payment');
+   perform public.classfy_settle_payment(q,'qa-sub','qa-invoice',paid,paid+interval '1 year',19900,10000,'another-payment');
    raise exception 'unbound duplicate';
  exception when raise_exception then if sqlerrm<>'payment_conflict' then raise; end if; end;
- result:=public.classfy_reverse_invoice('qa-pay','qa-invoice','qa-early','refund',2970);
+ result:=public.classfy_reverse_invoice('qa-pay','qa-invoice','qa-early','refund',4975);
  if (result->>'net_delta')::int<>2500 or (result->>'creator_delta')::int<>750 or (result->>'points_delta')::int<>250
  then raise exception 'partial refund'; end if;
- if not (public.classfy_reverse_invoice('qa-pay',null,'qa-early','refund',2970)->>'duplicate')::boolean
+ if not (public.classfy_reverse_invoice('qa-pay',null,'qa-early','refund',4975)->>'duplicate')::boolean
  then raise exception 'replay'; end if;
  if (public.classfy_reverse_invoice('qa-pay',null,'qa-late','refund',1000)->>'gross_delta')::int<>0
  then raise exception 'out of order'; end if;
@@ -48,7 +48,7 @@ begin
  result:=public.close_economic_cycle_v1('2024-03');
  if (result->>'distributed_amount')::numeric<>8.50 or (result->'royalties'->>'paid_cents')::int<>375
  then raise exception 'close after partial'; end if;
- result:=public.classfy_reverse_invoice('qa-pay',null,'qa-second','refund',5940);
+ result:=public.classfy_reverse_invoice('qa-pay',null,'qa-second','refund',9950);
  if exists(select 1 from public.classfy_fund_reconciliation where year_month='2024-03'
     and (points_net>points_cap or reserve_used<>0 or points_net<>600))
  then raise exception 'partial fund'; end if;
@@ -56,7 +56,7 @@ begin
  then raise exception 'post close adjustment'; end if;
  if (select sum(creator_cents) from public.classfy_creator_monthly_report where creator_id=creator)<>1750 then raise exception 'monthly report'; end if;
  if (select balance from public.wallets where user_id=creator)<>5 then raise exception 'wallet'; end if;
- result:=public.classfy_reverse_invoice('qa-pay',null,'qa-dispute','chargeback',11880);
+ result:=public.classfy_reverse_invoice('qa-pay',null,'qa-dispute','chargeback',19900);
  if (result->>'review_required')::boolean then raise exception 'reserve shortfall'; end if;
  if (select sum(creator_cents) from public.classfy_creator_monthly_report where creator_id=creator)<>0 then raise exception 'net zero'; end if;
  if (select sum(points) from public.classfy_wallet_points where user_id=creator)<>0 then raise exception 'points zero'; end if;
@@ -67,7 +67,7 @@ begin
  if (select balance from public.wallets where user_id=buyer)<>1 or
     (select sum(points) from public.classfy_wallet_points where user_id=buyer)<>100
  then raise exception 'mission changed'; end if;
- if not (public.classfy_reverse_invoice('qa-pay',null,'qa-dispute','chargeback',11880)->>'duplicate')::boolean
+ if not (public.classfy_reverse_invoice('qa-pay',null,'qa-dispute','chargeback',19900)->>'duplicate')::boolean
  then raise exception 'duplicate total'; end if;
  if (select count(*) from public.wallet_transactions where wallet_id=(select id from public.wallets where user_id=buyer))<>1
  then raise exception 'unexpected mission debit'; end if;

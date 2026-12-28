@@ -14,16 +14,18 @@
 - Home e aula usam o nível real da assinatura e o nível mínimo do conteúdo. A oferta de upgrade recuperou o CSS na abertura direta. O player reproduziu quatro segundos de mídia Mux de teste para a conta Fundador. A aula sintética permanece no Preview para revisão. O Studio oferece os três níveis.
 - Login e cadastro usam a imagem local de apoio e texto sobre a plataforma. A contagem fictícia de alunos foi removida. Conferidos onboarding, termos, FAQ, carteira, relatório e modal Creator. O relatório foi conferido com a conta sem lançamentos. O saldo de experiência aparece separado dos Points liberados para Pix.
 - Landing recuperou Bebas Neue, Inter e Cormorant Garamond, as oito fotos da referência e o vídeo original. Atalhos Vantagens e Aplicar agora corrigidos. O formulário foi inspecionado e o transporte foi testado com adaptador local.
-- Build de Preview, 27 testes de acesso e cobrança, ensaio completo e dividido das 18 migrations e 23 verificações agregadas passaram. A compra autenticada de R$ 19,90, renovação e estornos foram testados no sandbox na revisão anterior. Nesta revisão foram conferidos os preços e a assinatura existente. O teste do checkout real continua pendente.
+- Build de Preview, 27 testes de acesso e cobrança, ensaio completo e dividido das 19 migrations e 23 verificações agregadas passaram. A compra autenticada de R$ 19,90, renovação e estornos foram testados no sandbox na revisão anterior. Nesta revisão foram conferidos os preços e a assinatura existente. O teste do checkout real continua pendente.
 
 ## Preços e contrato
 
 | Oferta | Anual | Mensal sem fidelidade | Acesso |
 |---|---:|---:|---|
-| Standard com selo Fundador | R$ 118,80 | R$ 19,90 | Standard |
-| Standard regular | R$ 178,80 | R$ 24,90 | Standard |
-| Pro | R$ 298,80 | R$ 39,90 | Standard e Pro |
-| Premium | R$ 478,80 | R$ 59,90 | Todos os níveis |
+| Standard com selo Fundador | R$ 199,00 | R$ 19,90 | Standard |
+| Standard regular | R$ 249,00 | R$ 24,90 | Standard |
+| Pro | R$ 399,00 | R$ 39,90 | Standard e Pro |
+| Premium | R$ 599,00 | R$ 59,90 | Todos os níveis |
+
+O anual equivale a dez mensalidades. O cadastro de preços do sandbox usa novos identificadores anuais e mantém os mensais. O Pro usa a chave interna plus. O relatório por plano mostra créditos líquidos de estornos do próprio creator.
 
 O identificador de cobrança fundador fica preservado para faturas e renovações. A migration 170000 equipara os níveis de acesso e lê classificações antigas sem alterar lançamentos. O seletor de preço é demonstrativo. Antes da abertura, definir critério, limite, encerramento e política de renovação da primeira leva. Exigir validação no servidor na geração da cotação e antes do pagamento.
 

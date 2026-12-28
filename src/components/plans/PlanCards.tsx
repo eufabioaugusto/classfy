@@ -75,7 +75,7 @@ export function PlanCards() {
         <div className="plans-section-heading plans-section-heading--center">
           <span className="plans-eyebrow">ESCOLHA SEU RITMO</span>
           <h2 id="plans-pricing-title">Um plano para cada jornada.</h2>
-          <p>{preview ? "O anual é cobrado em parcela única." : "O anual pode ser parcelado."} O mensal é sem fidelidade.</p>
+          <p>Assine por 12 meses e pague o equivalente a 10. {preview ? "O anual é cobrado em parcela única." : "O anual pode ser parcelado."} O mensal é sem fidelidade.</p>
           <div className="plans-period" role="group" aria-label="Período de cobrança">
             <button disabled={busy || !!pending} aria-pressed={period === "annual"} onClick={() => { setPeriod("annual"); setSelected(null); setSummary(""); }}>{preview ? "Anual" : "Anual parcelável"}</button>
             <button disabled={busy || !!pending} aria-pressed={period === "monthly"} onClick={() => { setPeriod("monthly"); setSelected(null); setInstallments(1); setSummary(""); }}>Mensal</button>
@@ -107,7 +107,10 @@ export function PlanCards() {
                   </div>
                   {premium && <Sparkles size={26} strokeWidth={1.4} aria-hidden="true" />}
                 </div>
-                <p className="plans-price-card__intro">{period === "annual" ? formatBRL(offer.monthly) + "/mês sem fidelidade" : formatBRL(offer.annual) + "/ano"}</p>
+                <p className="plans-price-card__intro">{period === "annual" ? <>
+                  {formatBRL(offer.monthly)}/mês sem fidelidade<br />
+                  <s>{formatBRL(offer.monthly * 12)}</s> em 12 meses · Economize {formatBRL(offer.monthly * 2)}
+                </> : formatBRL(offer.annual) + "/ano · Economize " + formatBRL(offer.monthly * 2)}</p>
                 <div className="plans-price-card__price">
                   <span>R$</span><strong>{formatBRL(offer[period]).replace(/^R\$\s*/, "")}</strong><span>/ {period === "annual" ? "ano" : "mês"}</span>
                 </div>
@@ -163,6 +166,7 @@ export function PlanCards() {
           {staging && <p>Homologação local · Simulação sem cobrança</p>}
           {preview && <p>Stripe em modo de teste · Pagamento em parcela única</p>}
           <h3>{selected.title} {selected.id === "fundador" && <FounderBadge />} · {formatBRL(selected[period])} por {period === "annual" ? "ano" : "mês"}</h3>
+          {period === "annual" && <p>12 meses pelo preço de 10. Você economiza {formatBRL(selected.monthly * 2)}.</p>}
           {selected.id === "fundador" && <p>Preço de lançamento da primeira leva com acesso Standard.</p>}
           {period === "annual" && staging && <label>Parcelas simuladas
             <select value={installments} onChange={e => setInstallments(Number(e.target.value))}>

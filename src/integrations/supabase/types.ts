@@ -4712,6 +4712,10 @@ export type Database = {
     }
     Functions: {
       classfy_valid_referral: { Args: { p_code: string }; Returns: boolean }
+      classfy_creator_plan_report: {
+        Args: Record<PropertyKey, never>
+        Returns: { year_month: string; plan: string; creator_cents: number }[]
+      }
       classfy_my_access: { Args: { p_item: string }; Returns: boolean }
       classfy_base_award: { Args: Record<string, never>; Returns: number }
       classfy_prize: { Args: { p_user: string; p_reference: string }; Returns: number }

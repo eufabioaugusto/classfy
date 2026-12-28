@@ -1,4 +1,5 @@
 import { ArrowRight, Compass, Sparkles, Target } from "lucide-react";
+import { founderOffer, formatBRL } from "@/config/officialPlans";
 import { cn } from "@/lib/utils";
 
 type UserPlan = "free" | "pro" | "premium";
@@ -61,7 +62,7 @@ function getBridgeContent(
 
   if (!isLoggedIn) {
     return {
-      planLabel: "Planos a partir de R$ 118,80 por ano",
+      planLabel: `Planos a partir de ${formatBRL(founderOffer.annual)} por ano`,
       title: "Explore a vitrine de creators e conteúdos.",
       cta: "Explorar conteúdos",
       icon: Compass,

@@ -5,10 +5,10 @@ set local lock_timeout = '1s';
 with checks(label, issues) as (
   select 'catalogue_mismatch', count(*) from (
     select * from (values
-      ('fundador','annual',11880), ('fundador','monthly',1990),
-      ('standard','annual',17880), ('standard','monthly',2490),
-      ('plus','annual',29880), ('plus','monthly',3990),
-      ('premium','annual',47880), ('premium','monthly',5990)
+      ('fundador','annual',19900), ('fundador','monthly',1990),
+      ('standard','annual',24900), ('standard','monthly',2490),
+      ('plus','annual',39900), ('plus','monthly',3990),
+      ('premium','annual',59900), ('premium','monthly',5990)
     ) expected(plan,period,cents)
     full join public.classfy_prices using(plan,period,cents)
     where expected.plan is null or classfy_prices.plan is null
