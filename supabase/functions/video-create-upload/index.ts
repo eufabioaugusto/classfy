@@ -1,4 +1,5 @@
 import { corsHeaders, json, requireUser } from '../_shared/video/http.ts';
+import { isPreview, previewEdge } from '../_shared/classfy-preview.ts';
 import { getVideoProvider } from '../_shared/video/provider.ts';
 
 Deno.serve(async (req) => {
@@ -20,6 +21,12 @@ Deno.serve(async (req) => {
     if (draftId) {
       const { data: draft } = await client.from('publication_drafts').select('id').eq('id', draftId).eq('owner_id', user.id).eq('state', 'draft').maybeSingle();
       if (!draft) return json({ error: 'Draft not found' }, 404);
+    }
+    const preview = isPreview(name => Deno.env.get(name));
+    if (preview && (Deno.env.get('VIDEO_PROVIDER') !== 'mux' || Deno.env.get('MUX_TEST_ASSETS') !== 'true'
+        || req.headers.get('origin') !== previewEdge(name => Deno.env.get(name)) ||
+        corsOrigin !== req.headers.get('origin') || mediaType !== 'video')) {
+      return json({ error: 'Preview requires an authorized test video' }, 403);
     }
     const provider = getVideoProvider();
     const { data: asset, error: assetError } = await client.from('media_assets').insert({
@@ -45,7 +52,7 @@ Deno.serve(async (req) => {
         provider_upload_id: target.providerUploadId,
         status: 'uploading',
         playback_policy: provider.name === 'bunny' ? 'public' : 'signed',
-        provider_metadata: { upload_expires_at: target.expiresAt },
+        provider_metadata: { upload_expires_at: target.expiresAt, ...(preview ? { test: true } : {}) },
       }).select().single();
       if (bindingError) throw bindingError;
       await client.from('media_assets').update({ active_provider_binding_id: binding.id, status: 'uploading', updated_at: new Date().toISOString() }).eq('id', asset.id);

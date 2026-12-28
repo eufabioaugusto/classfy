@@ -1,4 +1,5 @@
-import { invoiceArguments, billingPrice } from "../_shared/classfy-billing.ts";
+import { isPreview } from "../_shared/classfy-preview.ts";
+import { invoiceArguments, billingPrice, reversalArguments } from "../_shared/classfy-billing.ts";
 import { reverseReferralPurchase } from "../_shared/referral-payments.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
@@ -90,6 +91,10 @@ serve(async (req) => {
     );
 
     if (!event) throw new Error("Invalid Stripe event payload");
+    if (isPreview(name => Deno.env.get(name)) &&
+      (event.livemode || !Deno.env.get("STRIPE_SECRET_KEY")?.startsWith("sk_test_"))) {
+      throw new Error("Preview only accepts Stripe test events");
+    }
 
     console.log(`Received event: ${event.type} (${event.id})`);
 
@@ -327,6 +332,7 @@ serve(async (req) => {
               throw new Error("Invoice price mismatch");
             }
             const paymentId = await getInvoicePaymentIntentId(stripe, invoice);
+            if (!paymentId) throw new Error("Missing official payment reference");
             const costs = await getPaymentCosts(stripe, paymentId);
             const taxes = (invoice.total_tax_amounts || []).reduce((sum, tax) => sum + tax.amount, 0);
             const args = invoiceArguments(quote, {
@@ -335,7 +341,7 @@ serve(async (req) => {
               until: new Date(subscription.items.data[0].current_period_end * 1000),
               gross: invoice.amount_paid, net: invoice.amount_paid - Math.round(costs.paymentFee * 100) - taxes,
             });
-            const { error } = await supabaseClient.rpc("classfy_settle_invoice", args);
+            const { error } = await supabaseClient.rpc("classfy_settle_payment", { ...args, p_payment: paymentId });
             if (error) throw new Error("Official settlement failed");
             break;
           }
@@ -491,6 +497,14 @@ serve(async (req) => {
           ? charge.payment_intent
           : charge.payment_intent?.id;
         if (paymentIntentId && charge.amount_refunded > 0) {
+          const { data: reversal, error: reversalError } = await supabaseClient.rpc(
+            "classfy_reverse_invoice", reversalArguments(paymentIntentId, getChargeRevenueSource(charge), event.id, "refund", charge.amount_refunded),
+          );
+          if (reversalError) throw new Error("Official invoice reconciliation failed");
+          if (reversal?.matched) {
+            if (reversal.review_required) console.warn("Classfy fund reconciliation requires review");
+            break;
+          }
           await reverseReferralPurchase(supabaseClient, paymentIntentId, "refund", charge.amount_refunded / 100, event.id);
           const { data: purchaseReversal, error } = await supabaseClient.rpc(
             "reverse_content_sale_v1",
@@ -534,6 +548,14 @@ serve(async (req) => {
           ? charge.payment_intent
           : charge?.payment_intent?.id;
         if (paymentIntentId) {
+          const { data: reversal, error: reversalError } = await supabaseClient.rpc(
+            "classfy_reverse_invoice", reversalArguments(paymentIntentId, getChargeRevenueSource(charge), event.id, "chargeback", dispute.amount),
+          );
+          if (reversalError) throw new Error("Official invoice reconciliation failed");
+          if (reversal?.matched) {
+            if (reversal.review_required) console.warn("Classfy fund reconciliation requires review");
+            break;
+          }
           await reverseReferralPurchase(supabaseClient, paymentIntentId, "chargeback", dispute.amount / 100, event.id);
           const { data: purchaseReversal, error } = await supabaseClient.rpc(
             "reverse_content_sale_v1",
@@ -581,7 +603,7 @@ serve(async (req) => {
       status: 200,
     });
   } catch (error) {
-    console.error("Webhook error:", error);
+    console.error("Webhook processing failed");
     if (eventRecorded && event?.id) {
       const { error: deleteError } = await supabaseClient
         .from("stripe_events_processed")

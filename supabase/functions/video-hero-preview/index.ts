@@ -1,3 +1,4 @@
+import { isPreview, previewEdge } from "../_shared/classfy-preview.ts";
 import { corsHeaders, json, serviceClient } from "../_shared/video/http.ts";
 import { getVideoProvider } from "../_shared/video/provider.ts";
 
@@ -18,6 +19,9 @@ Deno.serve(async (req) => {
       return json({ error: "Invalid content id" }, 400);
     }
 
+    const previewMode = isPreview(name => Deno.env.get(name));
+    if (previewMode && (req.headers.get("origin") !== previewEdge(name => Deno.env.get(name)) ||
+        Deno.env.get("MUX_TEST_ASSETS") !== "true")) return json({ error: "Forbidden" }, 403);
     const client = serviceClient();
     const { data: content, error: contentError } = await client
       .from("contents")
@@ -55,6 +59,9 @@ Deno.serve(async (req) => {
       return json({ error: "Preview is still processing" }, 409);
     }
 
+    if (previewMode && (binding.provider !== "mux" || (binding.provider_metadata as { test?: boolean })?.test !== true)) {
+      return json({ error: "Non-test binding" }, 403);
+    }
     const provider = getVideoProvider(String(binding.provider));
     if (!provider.getPreviewSource) {
       return json({ error: "Preview is not supported by this provider" }, 409);

@@ -344,6 +344,7 @@ export default function Index() {
             <nav className="flex justify-center gap-5 py-3 text-sm" aria-label="Conheça a Classfy">
               <a href="/planos">Planos</a>
               {import.meta.env.MODE === "staging" && <a href="http://127.0.0.1:3219/">Seja creator</a>}
+              {import.meta.env.MODE === "preview" && <a href={import.meta.env.VITE_CLASSFY_CREATORS_ORIGIN}>Seja creator</a>}
             </nav>
           )}
           {/* Modals */}

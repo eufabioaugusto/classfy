@@ -14,6 +14,12 @@ export async function startOfficialCheckout(plan: OfficialPlan, period: BillingP
   }
   const result = await supabase.functions.invoke("classfy-checkout", { body: { checkoutId: quote.id } });
   if (result.error || !result.data) throw new Error("Não foi possível confirmar a assinatura.");
-  if (!result.data.url) clearReferralClaim();
+  if (import.meta.env.MODE === "preview" && !result.data.url) throw new Error("O Stripe não retornou uma sessão de teste.");
+  if (result.data.url) {
+    const target = new URL(result.data.url);
+    if (target.origin !== "https://checkout.stripe.com" || !target.pathname.startsWith("/c/pay/cs_test_")) {
+      throw new Error("Destino do checkout recusado.");
+    }
+  } else clearReferralClaim();
   return result.data;
 }

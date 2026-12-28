@@ -8,6 +8,7 @@ import { startOfficialCheckout } from "@/lib/billing/officialCheckout";
 
 export function PlanCards() {
   const staging = import.meta.env.MODE === "staging";
+  const preview = import.meta.env.MODE === "preview";
   const { user, refreshProfile, profile } = useAuth();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
@@ -20,6 +21,7 @@ export function PlanCards() {
   return (
     <section id="plans" className="plans-pricing" aria-labelledby="plans-pricing-title">
       <div className="plans-container">
+        {preview && <p role="status">Preview · Assinaturas de teste</p>}
         <div className="plans-section-heading">
           <h2 id="plans-pricing-title">Escolha seu plano</h2>
           <p>O anual pode ser parcelado. O mensal é sem fidelidade.</p>
@@ -44,7 +46,7 @@ export function PlanCards() {
             </article>
           ))}
         </div>
-        {staging && profile?.membership && <div className="plans-checkout">
+        {(staging || preview) && profile?.membership && <div className="plans-checkout">
           <p>Seu plano {officialPlans.find(plan => plan.id === profile.membership?.plan)?.title} está ativo até {new Date(profile.membership.paid_until).toLocaleDateString("pt-BR")}.</p>
           {profile.membership.canceled_at ? <p>Renovação cancelada. O acesso continua até o vencimento.</p> :
             <button className="plans-button plans-button--dark" disabled={busy} onClick={async () => {
@@ -67,6 +69,7 @@ export function PlanCards() {
           }).catch(error => setSummary(error.message)).finally(() => setBusy(false));
         }}>
           {staging && <p>Homologação local · Simulação sem cobrança</p>}
+          {preview && <p>Stripe em modo de teste · Pagamento em parcela única</p>}
           <h3>{selected.title} · {formatBRL(selected[period])} por {period === "annual" ? "ano" : "mês"}</h3>
           {period === "annual" && staging && <label>Parcelas simuladas
             <select value={installments} onChange={e => setInstallments(Number(e.target.value))}>

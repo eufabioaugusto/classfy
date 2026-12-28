@@ -1,6 +1,7 @@
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };
 import { corsHeaders, json, serviceClient } from '../_shared/video/http.ts';
 import { normalizeMuxEvent, verifyMuxWebhook } from '../_shared/video/webhooks.ts';
+import { isPreview } from '../_shared/classfy-preview.ts';
 import { getMuxLiveAsset } from '../_shared/video/live-mux.ts';
 
 Deno.serve(async (req) => {
@@ -10,6 +11,15 @@ Deno.serve(async (req) => {
     const secret = Deno.env.get('MUX_WEBHOOK_SECRET');
     if (!secret || !await verifyMuxWebhook(rawBody, req.headers.get('mux-signature'), secret)) return json({ error: 'Invalid signature' }, 401);
     const payload = JSON.parse(rawBody);
+    const preview = isPreview(name => Deno.env.get(name));
+    if (preview) {
+      if (Deno.env.get('MUX_TEST_ASSETS') !== 'true') return json({ error: 'Test mode required' }, 403);
+      if (payload.type.startsWith('video.live_stream.') || payload.type === 'video.asset.live_stream_completed' ||
+          payload.type === 'video.asset.static_rendition.ready') return json({ received: true, ignored: true });
+      if (payload.type.startsWith('video.asset.') && payload.data?.test !== true) {
+        return json({ error: 'Non-test asset rejected' }, 403);
+      }
+    }
     if (payload.type === 'video.live_stream.active' || payload.type === 'video.live_stream.idle' || payload.type === 'video.asset.live_stream_completed') {
       const client = serviceClient();
       const data = payload.data ?? {};
@@ -67,6 +77,7 @@ Deno.serve(async (req) => {
     const { data: binding, error } = await query.maybeSingle();
     if (error) throw error;
     if (!binding) return json({ received: true, unmatched: true });
+    if (preview && binding.provider_metadata?.test !== true) return json({ error: 'Non-test binding' }, 403);
     if (binding.last_event_id === event.id) return json({ received: true, duplicate: true });
     if (binding.last_event_at && new Date(binding.last_event_at) > new Date(event.occurredAt)) return json({ received: true, stale: true });
 
@@ -85,7 +96,7 @@ Deno.serve(async (req) => {
     };
     const { error: assetError } = await client.from('media_assets').update(assetUpdate).eq('id', binding.media_asset_id);
     if (assetError) throw assetError;
-    if (binding.media_assets.content_id && event.status === 'ready') {
+    if (binding.media_assets.content_id && event.status === 'ready' && !preview) {
       await client.from('contents').update({ duration_seconds: event.durationSeconds ?? undefined }).eq('id', binding.media_assets.content_id);
       EdgeRuntime.waitUntil((async () => {
         const { data: content } = await client.from('contents').select('id, status, content_type').eq('id', binding.media_assets.content_id).single();
@@ -97,7 +108,7 @@ Deno.serve(async (req) => {
     }
     return json({ received: true, mediaAssetId: binding.media_asset_id, status: event.status });
   } catch (error) {
-    console.error('[mux-webhook]', error);
+    console.error('[mux-webhook] Processing failed');
     return json({ error: error instanceof Error ? error.message : 'Webhook processing failed' }, 400);
   }
 });

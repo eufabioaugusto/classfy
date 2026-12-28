@@ -23,8 +23,12 @@ export function clearReferralClaim() {
   volatileClaim = null;
   try { localStorage.removeItem('referral_code'); localStorage.removeItem('referral_expires'); } catch { /* Best effort. */ }
 }
+export function referralOrigin() {
+  if (import.meta.env.MODE === "preview") return import.meta.env.VITE_CLASSFY_PREVIEW_ORIGIN;
+  return import.meta.env.MODE === "staging" ? "http://127.0.0.1:3218" : "https://classfy.com.br";
+}
 export function referralShareUrl(code: string) {
   if (!CODE.test(code)) return '';
-  const origin = import.meta.env.MODE === "staging" ? "http://127.0.0.1:3218" : "https://classfy.com.br";
+  const origin = referralOrigin();
   return `${origin}/?ref=${encodeURIComponent(code)}`;
 }

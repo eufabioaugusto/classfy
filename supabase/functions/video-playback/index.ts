@@ -1,3 +1,4 @@
+import { isPreview, previewEdge } from "../_shared/classfy-preview.ts";
 import { corsHeaders, json, serviceClient } from "../_shared/video/http.ts";
 import { getVideoProvider } from "../_shared/video/provider.ts";
 import { getVerifiedUserId } from "../_shared/auth.ts";
@@ -7,6 +8,9 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
   try {
+    const previewMode = isPreview(name => Deno.env.get(name));
+    if (previewMode && (req.headers.get("origin") !== previewEdge(name => Deno.env.get(name)) ||
+        Deno.env.get("MUX_TEST_ASSETS") !== "true")) return json({ error: "Forbidden" }, 403);
     const client = serviceClient();
     const authorization = req.headers.get("Authorization") || "";
     const userId = await getVerifiedUserId(client, authorization);
@@ -51,6 +55,9 @@ Deno.serve(async (req) => {
         { error: "Video is still processing", status: asset.status },
         409,
       );
+    }
+    if (previewMode && (binding.provider !== "mux" || binding.provider_metadata?.test !== true)) {
+      return json({ error: "Non-test binding" }, 403);
     }
     const source = await getVideoProvider(binding.provider).getPlaybackSource(
       binding,

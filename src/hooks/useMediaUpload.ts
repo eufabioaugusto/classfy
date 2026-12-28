@@ -10,6 +10,27 @@ import {
   updateBackgroundUploadByMediaAsset,
 } from "@/lib/studio/backgroundUploads";
 
+async function checkPreviewVideo(file: File) {
+  if (!file.type.startsWith("video/") || file.size > 20 * 1024 * 1024) {
+    throw Error("Use um vídeo de teste de até 20 MB.");
+  }
+  const video = document.createElement("video");
+  const url = URL.createObjectURL(file);
+  try {
+    await new Promise<void>((resolve, reject) => {
+      video.preload = "metadata";
+      video.onloadedmetadata = () => resolve();
+      video.onerror = () => reject(Error("Vídeo de teste inválido."));
+      video.src = url;
+    });
+    if (!Number.isFinite(video.duration) || video.duration <= 0 || video.duration > 10) {
+      throw Error("O vídeo do Preview deve ter até 10 segundos.");
+    }
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 type UploadResult = VideoUploadTarget & { fileUrl: string };
 
 export function useMediaUpload({
@@ -97,6 +118,7 @@ export function useMediaUpload({
       let target: VideoUploadTarget;
       let result: UploadResult;
       try {
+        if (import.meta.env.MODE === "preview") await checkPreviewVideo(file);
         target =
           preparedTarget ??
           (await videoService.createUpload(title || file.name, {

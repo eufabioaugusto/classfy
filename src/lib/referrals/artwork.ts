@@ -1,3 +1,4 @@
+import { referralOrigin } from "./attribution";
 import QRCode from 'qrcode';
 
 export const REFERRAL_ARTWORKS = [
@@ -8,7 +9,7 @@ export type ReferralArtwork = typeof REFERRAL_ARTWORKS[number];
 
 export async function createReferralArtwork(art: ReferralArtwork, referralUrl: string) {
   const url = new URL(referralUrl);
-  if (url.origin !== 'https://classfy.com.br' || !url.searchParams.get('ref')) throw new Error('Invalid referral URL');
+  if (url.origin !== referralOrigin() || !url.searchParams.get('ref')) throw new Error('Invalid referral URL');
   const image = new Image();
   image.src = art.source;
   await image.decode();

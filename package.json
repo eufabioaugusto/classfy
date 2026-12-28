@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/build-legal-pages.mjs",
+    "build:preview": "vite build --mode preview && node scripts/build-legal-pages.mjs dist-preview",
     "build:dev": "vite build --mode development",
     "build:staging": "vite build --mode staging",
     "dev:staging": "vite --mode staging",

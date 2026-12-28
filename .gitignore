@@ -11,6 +11,8 @@ node_modules
 dist
 dist-ssr
 dist-staging
+dist-preview
+staging/preview/
 staging/.env*
 staging/local/
 *.local

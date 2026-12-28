@@ -1,3 +1,4 @@
+import { isPreview, previewEdge } from '../classfy-preview.ts';
 import type { CreateUploadInput, PlaybackSource, PreviewOptions, PreviewSource, UploadTarget, VideoProvider } from './types.ts';
 
 const apiBase = 'https://api.mux.com/video/v1';
@@ -14,7 +15,7 @@ async function muxRequest(path: string, init: RequestInit = {}) {
     ...init,
     headers: { Authorization: credentials(), 'Content-Type': 'application/json', ...init.headers },
   });
-  if (!response.ok) throw new Error(`Mux API ${response.status}: ${await response.text()}`);
+  if (!response.ok) throw new Error(`Mux API ${response.status}`);
   return response.status === 204 ? null : (await response.json()).data;
 }
 
@@ -22,12 +23,16 @@ export class MuxVideoProvider implements VideoProvider {
   readonly name = 'mux' as const;
 
   async createUpload(input: CreateUploadInput): Promise<UploadTarget> {
+    const preview = isPreview(name => Deno.env.get(name));
+    if (preview && (Deno.env.get('MUX_TEST_ASSETS') !== 'true' ||
+        input.corsOrigin !== previewEdge(name => Deno.env.get(name)))) throw new Error('Preview requires a test asset');
     const data = await muxRequest('/uploads', {
       method: 'POST',
       body: JSON.stringify({
         cors_origin: input.corsOrigin,
         timeout: 7200,
         new_asset_settings: {
+          ...(preview ? { test: true } : {}),
           passthrough: input.mediaAssetId,
           playback_policies: ['signed'],
           video_quality: 'basic',
@@ -35,6 +40,9 @@ export class MuxVideoProvider implements VideoProvider {
         },
       }),
     });
+    if (preview && (data?.new_asset_settings?.test !== true || !data?.url || !data?.id)) {
+      throw new Error('Mux did not confirm a test upload');
+    }
     return {
       provider: this.name,
       providerUploadId: data.id,

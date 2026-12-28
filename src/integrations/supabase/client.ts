@@ -9,11 +9,17 @@ const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 // import { supabase } from "@/integrations/supabase/client";
 
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  global: import.meta.env.MODE === "staging" ? {
-    fetch: (input, init) => {
+  global: ["preview", "staging"].includes(import.meta.env.MODE) ? {
+    fetch: async (input, init) => {
       const url = new URL(input instanceof Request ? input.url : input.toString());
       if (url.origin === SUPABASE_URL && url.pathname.startsWith("/functions/v1/")) {
-        return fetch(new URL(url.pathname.replace("/functions/v1/", "/__classfy/"), window.location.origin), init);
+        if (import.meta.env.MODE === "staging") {
+          return fetch(new URL(url.pathname.replace("/functions/v1/", "/__classfy/"), window.location.origin), init);
+        }
+        const allowed = ["classfy-checkout", "classfy-cancel", "video-create-upload", "video-playback", "video-hero-preview"];
+        if (!allowed.includes(url.pathname.slice("/functions/v1/".length))) {
+          return new Response(JSON.stringify({ error: "Função indisponível no Preview" }), { status: 403 });
+        }
       }
       return fetch(input, init);
     },

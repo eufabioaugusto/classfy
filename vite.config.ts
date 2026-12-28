@@ -1,4 +1,5 @@
 import { defineConfig, loadEnv } from "vite";
+import { previewBrowser } from "./supabase/functions/_shared/classfy-preview";
 import { stagingEdge } from "./scripts/staging-edge.mjs";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
@@ -21,7 +22,18 @@ function stagingConfig() {
   };
 }
 
-export default defineConfig(({ mode }) => ({
+function previewConfig() {
+  const envDir = path.resolve(__dirname, "staging", "preview");
+  const env = loadEnv("preview", envDir, "VITE_");
+  previewBrowser({ ...process.env, ...env });
+  return { envDir, build: { outDir: "dist-preview" } };
+}
+
+export default defineConfig(({ mode }) => {
+  if (process.env.VERCEL_ENV === "preview" && mode !== "preview") {
+    throw new Error("Use the isolated preview build");
+  }
+  return ({
   server: {
     host: "::",
     port: 8080,
@@ -38,4 +50,6 @@ export default defineConfig(({ mode }) => ({
     },
   },
   ...(mode === "staging" ? stagingConfig() : {}),
-}));
+  ...(mode === "preview" ? previewConfig() : {}),
+  });
+});
