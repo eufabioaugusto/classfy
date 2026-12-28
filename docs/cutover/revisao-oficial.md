@@ -2,7 +2,7 @@
 
 28/12/2026 · Produto 68e6aa5 · Landing e715390 · Branch codex/oficializacao-classfy
 
-[Preview protegido](https://classfy-8vprx569n-fabio-augustos-projects-26db7bf3.vercel.app/) · [Planos](https://classfy-8vprx569n-fabio-augustos-projects-26db7bf3.vercel.app/planos) · [Landing](https://classfy-creators-n7sahbmfk-fabio-augustos-projects-26db7bf3.vercel.app/) · [Checklist](./index.html)
+[Preview protegido](https://classfy-3fqqk2kqa-fabio-augustos-projects-26db7bf3.vercel.app/) · [Planos](https://classfy-3fqqk2kqa-fabio-augustos-projects-26db7bf3.vercel.app/planos) · [Landing](https://classfy-creators-n7sahbmfk-fabio-augustos-projects-26db7bf3.vercel.app/) · [Checklist](./index.html)
 
 **Estado da virada** — Aguardar autorização. O Preview usa CLASSFY-PREVIEW, a Área restrita do Stripe e mídia de teste. A referência visual foi a página pública de planos e a landing pública, além do código anterior. Produção e staging antigo ficam fora do ensaio.
 
@@ -44,6 +44,12 @@ O identificador de cobrança fundador fica preservado para faturas e renovaçõe
 - Preview fd0485d. Teste Chrome com rede desligada apenas na aba. A biblioteca, o manifesto e os dois segmentos vieram do service worker. A aula do Mux chegou ao final (4 s). Remover o dispositivo liberou a vaga e a biblioteca ficou vazia após sair. Passaram 22 testes Vitest, 23 verificações no Preview e o ensaio local das 21 migrations.
 - A licença expira em até 24 horas ou no vencimento da assinatura. A remoção remota passa a valer no próximo acesso ao servidor. Uma cópia já salva e desconectada pode durar até o fim da licença. Vídeos compatíveis usam HLS do Mux e armazenamento cifrado no navegador. O modo offline não oferece proteção DRM.
 - Antes da virada, publicar a migration, a interface e a função de reprodução de forma coordenada. Testar os clientes que ainda não enviam a chave de dispositivo.
+
+## Biblioteca e selo Fundador
+
+- Downloads disponível no menu e pelo Histórico. Busca, remoção e reprodução integral com o player Classfy validadas no Chrome sem rede na aba. Comparação web verificada de 320 a 430 px. Aplicativo iPhone adiado.
+- Migration 20261228174000. O pagamento da oferta inicial concede a estrela. Pro e Premium mantêm a estrela e mudam a coroa. Cancelamento retira o selo sem interromper o acesso pago. Registro separado de outras conquistas.
+- A sequência Standard, Pro, Premium e cancelamento passou em transação de teste no Preview e no ensaio local das 22 migrations. A conta sintética cancelada manteve acesso e perdeu a estrela. As 23 verificações do Preview passaram.
 
 ## Autorizações independentes de Fabio
 
