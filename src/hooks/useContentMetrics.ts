@@ -20,7 +20,7 @@ interface UseContentMetricsProps {
 }
 
 export function useContentMetrics({ contentId, duration, enabled = true, onMilestone, initialPosition = 0 }: UseContentMetricsProps) {
-  const { user } = useAuth();
+  const { user } = useAuth(!enabled);
   const { processReward, trackProgressSession } = useRewardSystem();
   const [metricsRecorded, setMetricsRecorded] = useState<MetricsState>({
     start: false,

@@ -1137,7 +1137,8 @@ function WatchContent() {
   }
   const downloadAsset = isCourse ? currentLesson?.media_asset_id || currentLesson?.content?.media_asset_id : content.media_asset_id;
   const offlineAction = hasAccess && offlineAllowed && content.allow_downloads !== false && downloadAsset && (
-    <OfflineDownload key={downloadAsset} assetId={downloadAsset} title={currentLesson?.title || content.title} />
+    <OfflineDownload key={downloadAsset} assetId={downloadAsset} title={currentLesson?.title || content.title}
+      poster={currentLesson?.content?.thumbnail_url || content.thumbnail_url} />
   );
   // Mobile layout - with swipe-to-minimize overlay
   if (isMobile) {

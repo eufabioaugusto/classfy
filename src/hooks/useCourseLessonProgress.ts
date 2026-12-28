@@ -31,7 +31,7 @@ export function useCourseLessonProgress({
   enabled = true,
   onMilestone,
 }: CourseLessonProgressProps) {
-  const { user } = useAuth();
+  const { user } = useAuth(!enabled);
   const { processReward } = useRewardSystem();
   const accumulatedRef = useRef(0);
   const previousTimeRef = useRef(0);

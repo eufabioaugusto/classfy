@@ -348,9 +348,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
-export const useAuth = () => {
+// The standalone offline player has no live session or account actions.
+export function useAuth(): AuthContextType;
+export function useAuth(allowOffline: boolean): Pick<AuthContextType, "user">;
+export function useAuth(allowOffline = false) {
   const context = useContext(AuthContext);
   if (context === undefined) {
+    if (allowOffline) return { user: null };
     throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;

@@ -1,26 +1,6 @@
-import hlsUrl from "hls.js/dist/hls.min.js?url";
+import { storage, type License } from "./offlineStorage";
 import { videoService } from "./service";
 import { devices } from "./devices";
-
-interface License {
-  id: string;
-  userId: string;
-  deviceId: string;
-  assetId: string;
-  title: string;
-  created: number;
-  until: number;
-  key: CryptoKey;
-  project: string;
-  publicKey: string;
-}
-
-const storagePath = "/offline/storage.js";
-const storage = () => import(/* @vite-ignore */ storagePath) as Promise<{
-  licenses: { (): Promise<License[]>; (action: "put", value: License): Promise<void> };
-  remove: (id: string) => Promise<void>;
-  clearDownloads: () => Promise<void>;
-}>;
 
 export async function clearDownloads() {
   if (typeof caches !== "undefined" && await caches.has("classfy-offline-shell")) {
@@ -47,10 +27,10 @@ async function installPlayer() {
     throw new Error("Este navegador não oferece suporte a downloads offline.");
   }
   const shell = await caches.open("classfy-offline-shell");
-  await shell.addAll(["/offline/index.html", "/offline/player.js", storagePath]);
-  const hls = await fetch(hlsUrl);
-  if (!hls.ok || !hls.headers.get("content-type")?.includes("javascript")) throw new Error("Player indisponível.");
-  await shell.put("/offline/hls.js", hls);
+  const manifest = await fetch("/offline/assets.json", { cache: "no-store" });
+  const assets: string[] = manifest.ok ? await manifest.json() : [];
+  if (!assets.length || !assets.every(file => file.startsWith("/assets/"))) throw new Error("Player indisponível.");
+  await shell.addAll(["/offline/index.html", "/offline/storage.js", "/brand/classfy-simbolo-vermelho.svg", ...assets]);
   const registration = await navigator.serviceWorker.register("/offline/worker.js").catch(error => {
     const reason = error instanceof Error ? error.name : "Erro";
     throw new Error("Não foi possível ativar o player offline (" + reason + ").");
@@ -98,6 +78,7 @@ async function saveStream(license: License, url: string, signal: AbortSignal, pr
   }).join("\n");
   if (!parts.length || manifest.includes("://") || /token=|BYTERANGE/i.test(manifest)) throw new Error("Vídeo indisponível.");
   const cache = await caches.open("classfy-video-" + license.id);
+  license.parts = parts.length;
   const save = async (name: string, bytes: BufferSource) => {
     const path = "/offline/video/" + license.id + "/" + name;
     const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -108,13 +89,28 @@ async function saveStream(license: License, url: string, signal: AbortSignal, pr
   };
   for (const [index, part] of parts.entries()) {
     const response = await fetchMux(part, signal);
-    await save(index + ".mp4", await response.arrayBuffer());
+    const bytes = await response.arrayBuffer();
+    license.bytes += bytes.byteLength;
+    await save(index + ".mp4", bytes);
     progress(Math.floor(100 * (index + 1) / parts.length));
   }
   await save("index.m3u8", new TextEncoder().encode(manifest));
 }
 
-export async function download(assetId: string, title: string, signal: AbortSignal, progress: (value: number) => void) {
+async function savePoster(url: string, signal: AbortSignal) {
+  const response = await fetch(url, { signal, credentials: "omit", referrerPolicy: "no-referrer" });
+  const image = await response.blob();
+  if (!response.ok || !image.type.startsWith("image/") || image.size > 2_000_000) return;
+  const bitmap = await createImageBitmap(image);
+  const canvas = document.createElement("canvas");
+  canvas.width = 320;
+  canvas.height = Math.max(1, Math.min(320, Math.round(320 * bitmap.height / bitmap.width)));
+  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return canvas.toDataURL("image/jpeg", 0.78);
+}
+
+export async function download(assetId: string, title: string, signal: AbortSignal, progress: (value: number) => void, poster?: string) {
   const { source, offlineUntil, userId, deviceId } = await videoService.requestPlayback(assetId, true);
   const until = Date.parse(offlineUntil);
   if (!userId || !deviceId || !(until > Date.now()) || source.type !== "hls") throw new Error("Download indisponível.");
@@ -122,12 +118,14 @@ export async function download(assetId: string, title: string, signal: AbortSign
   const store = await storage().catch(() => { throw new Error("Não foi possível acessar a biblioteca offline."); });
   const license: License = {
     id: crypto.randomUUID(), title, assetId, userId, deviceId, created: Date.now(), until,
+    bytes: 0, parts: 0, duration: source.duration,
     project: import.meta.env.VITE_SUPABASE_URL,
     publicKey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
     key: await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]),
   };
   try {
     await saveStream(license, source.url, signal, progress);
+    if (poster) license.poster = await savePoster(poster, signal).catch(() => undefined);
     const status = await devices(userId);
     if (signal.aborted || status.current !== deviceId || !status.offlineUntil || Date.parse(status.offlineUntil) < until) {
       throw new Error("Acesso offline indisponível.");

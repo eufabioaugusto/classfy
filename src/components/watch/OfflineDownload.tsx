@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Download } from "lucide-react";
 import { download } from "@/lib/video/offline";
 
-export function OfflineDownload({ assetId, title }: { assetId: string; title: string }) {
+export function OfflineDownload({ assetId, title, poster }: { assetId: string; title: string; poster?: string }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const task = useRef<AbortController>();
@@ -14,7 +14,7 @@ export function OfflineDownload({ assetId, title }: { assetId: string; title: st
     setBusy(true);
     setMessage("Preparando download…");
     try {
-      await download(assetId, title, controller.signal, value => setMessage("Baixando " + value + "%"));
+      await download(assetId, title, controller.signal, value => setMessage("Baixando " + value + "%"), poster);
       setMessage("Vídeo salvo neste dispositivo.");
     } catch (error) {
       if (controller.signal.aborted) return;

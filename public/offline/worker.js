@@ -44,6 +44,7 @@ async function offlineResponse(url) {
 
 self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
-  if (event.request.method !== "GET" || url.origin !== self.location.origin || !url.pathname.startsWith("/offline/")) return;
+  if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
+  if (!url.pathname.startsWith("/offline/") && !url.pathname.startsWith("/assets/") && !url.pathname.startsWith("/brand/")) return;
   event.respondWith(offlineResponse(url).catch(() => new Response(null, { status: 503 })));
 });

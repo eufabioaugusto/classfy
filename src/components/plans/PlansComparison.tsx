@@ -16,7 +16,7 @@ export function PlansComparison() {
             <thead><tr>
               <th scope="col">Benefícios</th>
               {columns.map(plan => <th key={plan.title} scope="col">
-                {plan.title}{plan.annual > 0 && <small>{formatBRL(plan.annual)}/ano</small>}
+                {plan.title}{plan.annual > 0 && <small>{formatBRL(plan.annual)}<span>/ano</span></small>}
               </th>)}
             </tr></thead>
             <tbody>
@@ -40,7 +40,7 @@ export function PlansComparison() {
                   const choice = document.getElementById("choose-" + plan.id);
                   choice?.focus({ preventScroll: true });
                   choice?.scrollIntoView({ block: "center", behavior: "smooth" });
-                }}>Ver {plan.title}</button>
+                }} aria-label={"Ver " + plan.title}><span>Ver </span>{plan.title}</button>
               </td>)}
             </tr></tfoot>
           </table>

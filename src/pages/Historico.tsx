@@ -5,7 +5,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { AppShell } from "@/components/layout";
 import { supabase } from "@/integrations/supabase/client";
 import { FeaturedBadge } from "@/components/FeaturedBadge";
-import { History, AlertCircle, Search, Trash2, MoreVertical, Bookmark, Share2, Clock, X, Play, Music, Video, Zap, Filter } from "lucide-react";
+import { Download, History, AlertCircle, Search, Trash2, MoreVertical, Bookmark, Share2, Clock, X, Play, Music, Video, Zap, Filter } from "lucide-react";
 import { UpgradeModal } from "@/components/UpgradeModal";
 import { PurchaseModal } from "@/components/PurchaseModal";
 import { Input } from "@/components/ui/input";
@@ -346,9 +346,12 @@ export default function Historico() {
         {/* Main Content */}
         <div className="flex-1 min-w-0">
           <div className="mb-6">
-            <div className="flex items-center gap-3 mb-2">
+            <div className="flex flex-wrap items-center gap-3 mb-2">
               <History className="w-8 h-8 text-primary" />
               <h1 className="text-3xl font-bold text-foreground">Histórico de exibição</h1>
+              <a href="/offline/index.html" className="ml-auto flex items-center gap-2 text-sm font-medium">
+                <Download className="h-4 w-4" /> Downloads
+              </a>
             </div>
           </div>
 

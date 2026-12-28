@@ -356,7 +356,7 @@ export function AppSidebar() {
                         <TooltipTrigger asChild>
                           <SidebarMenuButton asChild>
                             <NavLink
-                              to={item.url}
+                              to={item.url} reloadDocument={item.url === "/offline/index.html"}
                               end
                               className={collapsedIconLinkClass}
                               activeClassName="bg-muted text-cinematic-accent font-medium"
@@ -372,7 +372,7 @@ export function AppSidebar() {
                     ) : (
                       <SidebarMenuButton asChild>
                         <NavLink
-                          to={item.url}
+                          to={item.url} reloadDocument={item.url === "/offline/index.html"}
                           end
                           className="text-foreground/80 hover:bg-muted hover:text-foreground"
                           activeClassName="bg-muted text-cinematic-accent font-medium"

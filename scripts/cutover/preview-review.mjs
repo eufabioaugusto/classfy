@@ -62,6 +62,12 @@ console.log("OK candidatura Preview com transporte simulado e bloqueio de destin
 
 if (process.argv.includes("--build")) {
   execFileSync("npm", ["run","build:preview"], { env: { ...env, PATH: process.env.PATH, HOME: process.env.HOME, npm_config_offline: "true" }, stdio:"pipe", encoding:"utf8", maxBuffer: 1024*1024 });
+  const offlineAssets = JSON.parse(readFileSync("dist-preview/offline/assets.json", "utf8"));
+  const library = readFileSync("dist-preview/offline/index.html", "utf8");
+  for (const [, asset] of library.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)) {
+    assert.ok(offlineAssets.includes(asset), "Dependência da biblioteca fora do cache");
+  }
+  for (const file of offlineAssets) readFileSync("dist-preview" + file);
   const paths = readdirSync("dist-preview", { recursive:true }).filter(path=>/\.(html|js)$/.test(path));
   assert.ok(paths.includes("legal/termos.html") && paths.includes("legal/privacidade.html"));
   assert.match(readFileSync("dist-preview/legal/termos.html","utf8"), /anual é cobrado em parcela única/);

@@ -79,7 +79,7 @@ export interface UnifiedVideoPlayerProps {
     bunny_library_id?: string | null;
     media_asset_id?: string | null;
   };
-  mode?: "watch" | "study";
+  mode?: "watch" | "study" | "offline";
   compact?: boolean;
   onTimeUpdate?: (currentTime: number) => void;
   onPlaybackStateChange?: (playing: boolean) => void;
@@ -117,7 +117,7 @@ export function UnifiedVideoPlayer({
   onMilestone,
   courseProgress,
 }: UnifiedVideoPlayerProps) {
-  const { user } = useAuth();
+  const { user } = useAuth(mode === "offline");
   const videoRef = useRef<HTMLVideoElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -161,7 +161,7 @@ export function UnifiedVideoPlayer({
   const { handleTimeUpdate: trackMetrics, flushProgress } = useContentMetrics({
     contentId: content.content_id ?? content.id,
     duration: content.duration_seconds || duration,
-    enabled: !courseProgress,
+    enabled: mode !== "offline" && !courseProgress,
     onMilestone,
     initialPosition: seekToTime ?? 0,
   });
@@ -276,7 +276,7 @@ export function UnifiedVideoPlayer({
     const isHls = playback.url.includes(".m3u8") || Boolean(content.media_asset_id) || content.video_provider === "bunny";
 
     if (isHls && Hls.isSupported()) {
-      hls = new Hls({ ...standardHlsConfig, autoStartLoad: false });
+      hls = new Hls({ ...standardHlsConfig, enableWorker: mode !== "offline", autoStartLoad: false });
 
       hls.on(Hls.Events.MEDIA_ATTACHED, () => setIsSourceAttached(true));
       hls.loadSource(playback.url);
@@ -849,6 +849,7 @@ export function UnifiedVideoPlayer({
             poster={content.thumbnail_url}
             onClick={togglePlay}
             onDoubleClick={toggleFullscreen}
+            playsInline
             preload="none"
           />
         ) : (
