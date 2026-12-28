@@ -616,6 +616,7 @@ export type Database = {
           is_free: boolean
           lesson_count: number | null
           license_type: string | null
+          minimum_tier: string | null
           likes_count: number | null
           media_asset_id: string | null
           price: number | null
@@ -653,6 +654,7 @@ export type Database = {
           is_free?: boolean
           lesson_count?: number | null
           license_type?: string | null
+          minimum_tier?: string | null
           likes_count?: number | null
           media_asset_id?: string | null
           price?: number | null
@@ -690,6 +692,7 @@ export type Database = {
           is_free?: boolean
           lesson_count?: number | null
           license_type?: string | null
+          minimum_tier?: string | null
           likes_count?: number | null
           media_asset_id?: string | null
           price?: number | null
@@ -1169,6 +1172,7 @@ export type Database = {
           issue_certificate: boolean
           lesson_order: string
           level: string | null
+          minimum_tier: string | null
           likes_count: number | null
           price: number | null
           published_at: string | null
@@ -1199,6 +1203,7 @@ export type Database = {
           issue_certificate?: boolean
           lesson_order?: string
           level?: string | null
+          minimum_tier?: string | null
           likes_count?: number | null
           price?: number | null
           published_at?: string | null
@@ -1229,6 +1234,7 @@ export type Database = {
           issue_certificate?: boolean
           lesson_order?: string
           level?: string | null
+          minimum_tier?: string | null
           likes_count?: number | null
           price?: number | null
           published_at?: string | null
@@ -4715,6 +4721,10 @@ export type Database = {
       classfy_creator_plan_report: {
         Args: Record<PropertyKey, never>
         Returns: { year_month: string; plan: string; creator_cents: number }[]
+      }
+      classfy_my_devices: {
+        Args: { p_key: string; p_register?: boolean; p_remove?: string }
+        Returns: Json
       }
       classfy_my_access: { Args: { p_item: string }; Returns: boolean }
       classfy_base_award: { Args: Record<string, never>; Returns: number }

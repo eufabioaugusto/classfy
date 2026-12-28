@@ -66,10 +66,10 @@ SQL
 cat "$work/legacy.sql" "$work/fixtures.sql" > "$work/baseline.sql"
 cp docs/cutover/{expansao,ativacao}.sql "$work/"
 cp scripts/cutover/preflight.sql "$work/"
-cp supabase/tests/classfy_{invoice_reconciliation,official_economy,funds_and_access,points_reserve}.sql "$work/"
+cp supabase/tests/classfy_{invoice_reconciliation,official_economy,funds_and_access,points_reserve,devices}.sql "$work/"
 cat supabase/migrations/20261228*.sql > "$work/full.sql"
 tar -C "$work" -cf - setup.sql baseline.sql full.sql expansao.sql ativacao.sql verify.sql preflight.sql \
-  classfy_invoice_reconciliation.sql classfy_official_economy.sql classfy_funds_and_access.sql classfy_points_reserve.sql | \
+  classfy_invoice_reconciliation.sql classfy_official_economy.sql classfy_funds_and_access.sql classfy_points_reserve.sql classfy_devices.sql | \
   docker run --rm --pull=never --network none --user postgres --entrypoint sh \
   --tmpfs /tmp:rw,mode=1777,size=768m -i "$image" -ec '
   export PGHOST=/tmp PGDATA=/tmp/activation PGUSER=postgres PGDATABASE=postgres

@@ -1,6 +1,8 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const faqs = [
+  { question: "Quantos dispositivos posso usar?", answer: "Standard e Fundador permitem 1 dispositivo, Pro permite 2 e Premium permite 4. Cada perfil de navegador conta como um dispositivo. Remova um dispositivo em Planos para liberar uma vaga." },
+  { question: "Como assistir offline?", answer: "No Premium, baixe vídeos compatíveis pela página da aula. Abra Meus downloads no mesmo navegador. O acesso offline dura até 24 horas, limitado ao vencimento da assinatura. Conecte-se novamente para renovar." },
   { question: "Quanto custa cada plano?", answer: "Standard Fundador custa R$ 9,90 por mês ou R$ 99,00 por ano. Pro custa R$ 19,90 por mês ou R$ 199,00 por ano. Premium custa R$ 39,90 por mês ou R$ 399,00 por ano." },
   { question: "O que é o selo Fundador?", answer: "É o preço de lançamento do Standard para a primeira leva. O acesso ao catálogo é o mesmo do Standard." },
   { question: "O que posso assistir de graça?", answer: "O Free inclui cortes, podcasts, vlogs, trailers e a primeira lição. As masterclasses completas ficam na área paga. Todos assistem sem anúncios." },

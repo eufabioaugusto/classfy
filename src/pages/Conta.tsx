@@ -933,9 +933,9 @@ export default function Conta() {
                           <TableCell className="text-center"><Check className="w-4 h-4 text-primary mx-auto" /></TableCell>
                         </TableRow>
                         <TableRow>
-                          <TableCell>Downloads ilimitados</TableCell>
+                          <TableCell>Download para assistir offline</TableCell>
                           <TableCell className="text-center"><X className="w-4 h-4 text-muted-foreground mx-auto" /></TableCell>
-                          <TableCell className="text-center"><Check className="w-4 h-4 text-primary mx-auto" /></TableCell>
+                          <TableCell className="text-center"><X className="w-4 h-4 text-muted-foreground mx-auto" /></TableCell>
                           <TableCell className="text-center"><Check className="w-4 h-4 text-primary mx-auto" /></TableCell>
                         </TableRow>
                         <TableRow>

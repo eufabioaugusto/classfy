@@ -39,7 +39,11 @@ async function settle(db, user, checkoutId, renewal = false) {
   return value(db.rpc("classfy_settle_payment", { ...args, p_payment: "payment:" + invoice }));
 }
 
-async function playback(db, user, id) {
+async function playback(db, user, id, deviceKey, offline) {
+  const device = await value(db.rpc("classfy_device_session", {
+    p_user: user, p_key: deviceKey, p_register: true, p_remove: null,
+  }));
+  if (!device.allowed || offline) throw Error("blocked");
   const asset = await value(db.from("media_assets").select("id,content_id,owner_id,status").eq("id", id).single());
   if (asset.status !== "ready") throw Error("not_ready");
   let item = asset.content_id;
@@ -69,7 +73,11 @@ async function handle(db, user, action, body) {
       return { verified: true };
     }
     case "video-create-upload": {
-      const asset = await value(db.from("media_assets").insert({ owner_id: user, media_type: body.mediaType || "video",
+      const device = await value(db.rpc("classfy_device_session", {
+    p_user: user, p_key: deviceKey, p_register: true, p_remove: null,
+  }));
+  if (!device.allowed || offline) throw Error("blocked");
+  const asset = await value(db.from("media_assets").insert({ owner_id: user, media_type: body.mediaType || "video",
         status: "ready", duration_seconds: 4 }).select("id").single());
       const binding = await value(db.from("media_provider_assets").insert({ media_asset_id: asset.id, provider: "mock",
         provider_asset_id: "mock-" + asset.id, status: "ready", playback_policy: "signed",
@@ -77,7 +85,7 @@ async function handle(db, user, action, body) {
       await value(db.from("media_assets").update({ active_provider_binding_id: binding.id }).eq("id",asset.id));
       return { mediaAssetId: asset.id, provider: "mock", providerUploadId: binding.id, uploadUrl: "mock://upload", method: "MOCK" };
     }
-    case "video-playback": return playback(db, user, body.mediaAssetId);
+    case "video-playback": return playback(db, user, body.mediaAssetId, body.deviceKey, body.offline);
     case "send-transactional-email": return { simulated: true };
     default: throw Error("unsupported");
   }

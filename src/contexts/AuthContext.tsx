@@ -191,6 +191,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       (event, session) => {
         console.log('Auth state change:', event);
         
+        if (event === "SIGNED_OUT") {
+          void import("@/lib/video/offline").then(module => module.clearDownloads()).catch(() => {});
+        } else if (session?.user && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
+          const userId = session.user.id;
+          setTimeout(() => void import("@/lib/video/offline").then(module => module.checkDownloads(userId)).catch(() => {}), 0);
+        }
         setSession(session);
         setUser(session?.user ?? null);
         
@@ -328,6 +334,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const signOut = async () => {
+    await import("@/lib/video/offline").then(module => module.clearDownloads()).catch(() => {});
     await supabase.auth.signOut();
     setProfile(null);
     setRole('user');

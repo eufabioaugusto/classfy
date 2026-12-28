@@ -71,11 +71,11 @@ async function main() {
   const result=await approve(long,"long");
   assert.ok(result.expires_at);
   const free=await signup("free");
-  await assert.rejects(free.edge("video-playback",long));
+  await assert.rejects(free.edge("video-playback",{ ...long, deviceKey: "a".repeat(64) }));
   for (const format of ["trailer","vlog","cut","podcast"]) {
     const sample=await piece(curado,format,"free",null,format);
     await approve(sample,"long");
-    assert.equal((await free.edge("video-playback",sample)).source.type,"mp4");
+    assert.equal((await free.edge("video-playback",{ ...sample, deviceKey: "a".repeat(64) })).source.type,"mp4");
   }
   const gated=[];
   for (const tier of ["fundador","standard","plus","premium"]) {
@@ -94,7 +94,7 @@ async function main() {
     const payment=await buyer.edge("classfy-checkout",{checkoutId:quote.id});
     assert.equal(payment.creator_cents,Math.round(price.cents*.30));
     assert.equal((await buyer.edge("classfy-checkout",{checkoutId:quote.id})).duplicate,true);
-    assert.equal((await buyer.edge("video-playback",long)).source.type,"mp4");
+    assert.equal((await buyer.edge("video-playback",{ ...long, deviceKey: "a".repeat(64) })).source.type,"mp4");
     for (const [index,item] of gated.entries()) {
       const expected=index<=["fundador","standard","plus","premium"].indexOf(price.plan === "fundador" ? "standard" : price.plan);
       assert.equal(await value(buyer.api.rpc("classfy_my_access",{p_item:item.id})),expected);
@@ -106,7 +106,7 @@ async function main() {
     }
     await buyer.edge("classfy-cancel");
     await assert.rejects(buyer.edge("classfy-renew",{checkoutId:quote.id}));
-    assert.equal((await buyer.edge("video-playback",long)).source.type,"mp4");
+    assert.equal((await buyer.edge("video-playback",{ ...long, deviceKey: "a".repeat(64) })).source.type,"mp4");
   }
   console.log("OK oito preços, 12x, código prevalece, replay, renovação, cancelamento e acesso até vencimento");
   const referred=await signup("indicado");

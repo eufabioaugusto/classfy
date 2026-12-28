@@ -9,6 +9,16 @@ alter table public.creator_requests add column waitlist_id uuid, add column moda
 alter table public.contents add column sample_format text, add column minimum_tier text;
 alter table public.courses add column minimum_tier text;
 
+create table public.classfy_devices (
+  id uuid primary key default gen_random_uuid(),
+  subscriber_id uuid not null references public.profiles(id) on delete cascade,
+  credential_hash bytea not null,
+  registered_at timestamptz not null default clock_timestamp(),
+  unique (subscriber_id, credential_hash)
+);
+alter table public.classfy_devices enable row level security;
+revoke all on public.classfy_devices from public,anon,authenticated;
+
 create table public.classfy_creator_terms (
   creator_id uuid primary key references public.profiles(id),
   modality text not null check (modality in ('curado','perfil_creator')),

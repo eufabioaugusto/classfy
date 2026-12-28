@@ -1,3 +1,6 @@
+import { devices } from "@/lib/video/devices";
+import { DeviceManager } from "@/components/plans/DeviceManager";
+import { OfflineDownload } from "@/components/watch/OfflineDownload";
 import { usePublishClassyLesson } from "@/components/classy/classyPageContext";
 import {
   useParams,
@@ -77,6 +80,7 @@ interface Content {
   views_count: number;
   likes_count: number;
   status?: string;
+  allow_downloads?: boolean;
   creator_id: string;
   category_id?: string | null;
   tags: string[] | null;
@@ -162,6 +166,9 @@ function WatchContent() {
     null;
   const [content, setContent] = useState<Content | null>(null);
   const [loadingContent, setLoadingContent] = useState(true);
+  const [deviceBlocked, setDeviceBlocked] = useState(false);
+  const [accessError, setAccessError] = useState(false);
+  const [offlineAllowed, setOfflineAllowed] = useState(false);
   const [hasAccess, setHasAccess] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showPurchaseModal, setShowPurchaseModal] = useState(false);
@@ -325,6 +332,9 @@ function WatchContent() {
 
   const fetchContent = async () => {
     setLoadingContent(true);
+    setDeviceBlocked(false);
+    setAccessError(false);
+    setOfflineAllowed(false);
     setHasAccess(false);
     setAccessBlockedReason(null);
     setIsPurchased(false);
@@ -350,7 +360,7 @@ function WatchContent() {
           .from("courses")
           .select(
             `
-            id, title, description, thumbnail_url, visibility, minimum_tier, price,
+            id, title, description, thumbnail_url, visibility, minimum_tier, price, allow_downloads,
             total_duration_seconds, views_count, likes_count, status,
             creator_id, tags, total_lessons, level, what_you_learn,
             requirements, created_at,
@@ -761,8 +771,27 @@ function WatchContent() {
     });
 
     if (user) {
-      const { data: allowed } = await supabase.rpc("classfy_my_access", { p_item: item.id });
-      if (allowed === false) {
+      const { data: allowed, error } = await supabase.rpc("classfy_my_access", { p_item: item.id });
+      if (error) {
+        setAccessError(true);
+        return;
+      }
+      if (allowed || itemType === "course") {
+        const status = await devices(user.id, true).catch(() => null);
+        if (!status) {
+          setAccessError(true);
+          return;
+        }
+        if (!status.allowed) {
+          setDeviceBlocked(true);
+          return;
+        }
+        setOfflineAllowed(Boolean(status.offlineUntil));
+      }
+      if (allowed) {
+        entitlement.hasAccess = true;
+        entitlement.reason = null;
+      } else {
         entitlement.hasAccess = false;
         entitlement.reason = item.visibility === "paid" ? "purchase" : "plan";
       }
@@ -1099,6 +1128,17 @@ function WatchContent() {
     console.log("🚪 Redirecting to /auth - Classfy content requires login");
     return <Navigate to="/auth" replace />;
   }
+  if (deviceBlocked || accessError) {
+    return <div className="min-h-screen bg-background p-4 pt-20">
+      {accessError ? <p role="alert">Não foi possível verificar o acesso. <button onClick={() => window.location.reload()}>Tentar novamente</button></p>
+        : <DeviceManager blocked />}
+      <button className="mx-auto mt-4 block underline" onClick={() => navigate(-1)}>Voltar</button>
+    </div>;
+  }
+  const downloadAsset = isCourse ? currentLesson?.media_asset_id || currentLesson?.content?.media_asset_id : content.media_asset_id;
+  const offlineAction = hasAccess && offlineAllowed && content.allow_downloads !== false && downloadAsset && (
+    <OfflineDownload key={downloadAsset} assetId={downloadAsset} title={currentLesson?.title || content.title} />
+  );
   // Mobile layout - with swipe-to-minimize overlay
   if (isMobile) {
     const handleMinimize = () => {
@@ -1178,6 +1218,7 @@ function WatchContent() {
           )}
         </div>
 
+        {offlineAction}
         {/* Rest of children: Scrollable content area */}
         <>
           <UpgradeModal
@@ -1603,6 +1644,7 @@ function WatchContent() {
                   />
                 )}
 
+                {offlineAction}
                 {/* Attribution banner for curated content */}
                 {content.is_curated && content.attribution_text && (
                   <div className="flex items-center gap-2 px-3 py-2 mt-1 rounded-lg bg-muted/50 text-xs text-muted-foreground">

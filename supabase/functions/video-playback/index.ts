@@ -15,7 +15,11 @@ Deno.serve(async (req) => {
     const authorization = req.headers.get("Authorization") || "";
     const userId = await getVerifiedUserId(client, authorization);
     const user = userId ? { id: userId } : null;
-    const { mediaAssetId } = await req.json();
+    if (!user) return json({ error: "Faça login para assistir." }, 401);
+    const { mediaAssetId, deviceKey, offline } = await req.json();
+    if (typeof deviceKey !== "string" || !/^[a-f0-9]{64}$/.test(deviceKey)) {
+      return json({ error: "Identifique este dispositivo." }, 403);
+    }
     const { data: asset, error } = await client
       .from("media_assets")
       .select(
@@ -46,6 +50,14 @@ Deno.serve(async (req) => {
       return json({ error: "Forbidden" }, 403);
     }
 
+    if (offline && itemId) {
+      const { data: course, error: courseError } = await client.from("courses")
+        .select("allow_downloads").eq("id", itemId).maybeSingle();
+      if (courseError || course?.allow_downloads === false) {
+        return json({ error: "Download indisponível para este curso." }, 403);
+      }
+    }
+
     const bindings = asset.media_provider_assets as Array<Record<string, any>>;
     const binding = bindings.find(
       (item) => item.id === asset.active_provider_binding_id,
@@ -59,13 +71,24 @@ Deno.serve(async (req) => {
     if (previewMode && (binding.provider !== "mux" || binding.provider_metadata?.test !== true)) {
       return json({ error: "Non-test binding" }, 403);
     }
+    const { data: device, error: deviceError } = await client.rpc("classfy_device_session", {
+      p_user: user.id, p_key: deviceKey, p_register: true, p_remove: null,
+    });
+    if (deviceError || !device?.allowed) {
+      return json({ error: "Limite de dispositivos atingido. Gerencie seus dispositivos em Planos." }, 403);
+    }
+    if (offline && (!device.offlineUntil || !itemId || binding.provider !== "mux")) {
+      return json({ error: "Download disponível apenas no Premium para vídeos compatíveis." }, 403);
+    }
     const source = await getVideoProvider(binding.provider).getPlaybackSource(
       binding,
       asset,
     );
-    return json({ mediaAssetId: asset.id, status: asset.status, source });
+    return json({ mediaAssetId: asset.id, status: asset.status, source,
+      ...(offline ? { offlineUntil: device.offlineUntil, deviceId: device.current, userId: user.id } : {}),
+    });
   } catch (error) {
-    console.error("[video-playback]", error);
+    console.error("[video-playback] Falha na reprodução");
     return json(
       {
         error:

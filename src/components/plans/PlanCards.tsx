@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Check, Info, Minus } from "lucide-react";
-import { formatBRL, officialPlans, planTitle, type BillingPeriod, type OfficialPlan } from "@/config/officialPlans";
+import { deviceLimits, planBenefits, formatBRL, officialPlans, planTitle, type BillingPeriod, type OfficialPlan } from "@/config/officialPlans";
 import { FounderBadge, PlanCrown } from "./PlanCrown";
 import { startOfficialCheckout } from "@/lib/billing/officialCheckout";
 
@@ -84,14 +84,10 @@ export function PlanCards() {
             const standard = plan.id === "standard";
             const premium = plan.id === "premium";
             const current = profile?.membership?.plan === plan.id || (standard && profile?.membership?.plan === "fundador");
-            const devices = [1, 2, 4][index];
+            const devices = deviceLimits[index];
             const features = [
               { text: `Acesso em ${devices} ${devices === 1 ? "dispositivo" : "dispositivos"}`, included: true },
-              { text: "Vídeos sem anúncios", included: true },
-              { text: "Cortes, trailers, vlogs e podcasts", included: true },
-              { text: "Primeira aula de cada masterclass", included: true },
-              ...officialPlans.map((level, i) => ({ text: "Masterclasses " + level.title, included: i <= index })),
-              { text: "Download para assistir offline", included: premium },
+              ...planBenefits.map(({ title, minimum }) => ({ text: title, included: index + 1 >= minimum })),
             ];
             return (
               <article key={plan.id} className={`plans-price-card plans-price-card--${plan.id}`}>
@@ -124,7 +120,7 @@ export function PlanCards() {
             );
           })}
         </div>
-        <p className="plans-pricing__note">{period === "annual" && "2 meses grátis no anual. "} {preview && "Preview · Assinaturas de teste."}</p>
+        {period === "annual" && <p className="plans-pricing__note">2 meses grátis no anual.</p>}
         {(staging || preview) && profile?.membership && <div id="plan-checkout" className="plans-checkout plans-price-card">
           <p>Seu plano {planTitle(profile.membership.plan)} {["fundador", "standard"].includes(profile.membership.plan) && <FounderBadge />} está ativo até {new Date(profile.membership.paid_until).toLocaleDateString("pt-BR")}.</p>
           {profile.membership.canceled_at ? <p>Renovação cancelada. O acesso continua até o vencimento.</p> :

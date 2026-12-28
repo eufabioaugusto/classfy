@@ -1,14 +1,7 @@
 import { Check, Minus } from "lucide-react";
-import { formatBRL, officialPlans } from "@/config/officialPlans";
+import { deviceLimits, planBenefits, formatBRL, officialPlans } from "@/config/officialPlans";
 
 const columns = [{ title: "Free", annual: 0 }, ...officialPlans];
-const features = [
-  { title: "Vídeos sem anúncios", minimum: 0 },
-  { title: "Cortes, trailers, vlogs e podcasts", minimum: 0 },
-  { title: "Primeira lição", minimum: 0 },
-  ...officialPlans.map((plan, index) => ({ title: "Masterclasses " + plan.title, minimum: index + 1 })),
-];
-
 export function PlansComparison() {
   return (
     <section className="plans-compare" aria-labelledby="plans-compare-title">
@@ -26,7 +19,12 @@ export function PlansComparison() {
                 {plan.title}{plan.annual > 0 && <small>{formatBRL(plan.annual)}/ano</small>}
               </th>)}
             </tr></thead>
-            <tbody>{features.map(feature =>
+            <tbody>
+              <tr>
+                <th scope="row">Dispositivos</th>
+                <td>—</td>{deviceLimits.map(limit => <td key={limit}>{limit}</td>)}
+              </tr>
+              {planBenefits.map(feature =>
               <tr key={feature.title}>
                 <th scope="row">{feature.title}</th>
                 {columns.map((plan, index) => <td key={plan.title}>

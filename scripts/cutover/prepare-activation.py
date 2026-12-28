@@ -19,6 +19,7 @@ def section(version, start, end):
     return text[pos:text.index(end, pos)].strip()
 
 parts = [
+    section('173000','create table public.classfy_devices','create function public.classfy_device_session'),
     section('143000','create table public.classfy_creator_terms','grant select, insert on'),
     section('150000','create table public.classfy_prices','grant select on public.classfy_prices'),
     section('151000','create table public.classfy_point_rules','grant select on public.classfy_point_awards'),
@@ -42,7 +43,7 @@ set local statement_timeout = '30s';
 do $$
 begin
   if (select count(*) from pg_class where relnamespace='public'::regnamespace and relkind='r'
-       and relname like 'classfy_%' and relrowsecurity) <> 16
+       and relname like 'classfy_%' and relrowsecurity) <> 17
     or (select count(*) from public.classfy_prices) <> 8
     or (select count(*) from public.classfy_point_rules) <> 4
     or exists(select 1 from pg_class where relnamespace='public'::regnamespace and relkind='r'

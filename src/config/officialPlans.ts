@@ -3,6 +3,14 @@ const titles = { standard: "Standard", plus: "Pro", premium: "Premium" };
 export const officialPlans = (Object.keys(titles) as Array<keyof typeof titles>).map(id => ({
   id, title: titles[id], ...classfyPrices[id],
 }));
+export const deviceLimits = [1, 2, 4];
+export const planBenefits = [
+  { title: "Download para assistir offline", minimum: 3 },
+  { title: "Vídeos sem anúncios", minimum: 0 },
+  { title: "Cortes, trailers, vlogs e podcasts", minimum: 0 },
+  { title: "Primeira aula de cada masterclass", minimum: 0 },
+  ...officialPlans.map((plan, index) => ({ title: "Masterclasses " + plan.title, minimum: index + 1 })),
+];
 export const founderOffer = { id: "fundador", title: "Standard", ...classfyPrices.fundador } as const;
 export type OfficialPlan = typeof officialPlans[number] | typeof founderOffer;
 

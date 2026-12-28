@@ -1,3 +1,4 @@
+import { DeviceManager } from "@/components/plans/DeviceManager";
 import { AppShell } from "@/components/layout";
 import { PlansHero } from "@/components/plans/PlansHero";
 import { PlanCards } from "@/components/plans/PlanCards";
@@ -12,6 +13,7 @@ export default function Planos() {
       <div className="plans-v2">
         <PlansHero />
         <PlanCards />
+        <DeviceManager />
         <PlansComparison />
         <PlansFAQ />
         <PlansCTA />
