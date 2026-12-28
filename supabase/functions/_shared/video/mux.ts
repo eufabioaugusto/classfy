@@ -31,8 +31,8 @@ export class MuxVideoProvider implements VideoProvider {
       body: JSON.stringify({
         cors_origin: input.corsOrigin,
         timeout: 7200,
+        ...(preview ? { test: true } : {}),
         new_asset_settings: {
-          ...(preview ? { test: true } : {}),
           passthrough: input.mediaAssetId,
           playback_policies: ['signed'],
           video_quality: 'basic',
@@ -40,7 +40,7 @@ export class MuxVideoProvider implements VideoProvider {
         },
       }),
     });
-    if (preview && (data?.new_asset_settings?.test !== true || !data?.url || !data?.id)) {
+    if (preview && (data?.test !== true || !data?.url || !data?.id)) {
       throw new Error('Mux did not confirm a test upload');
     }
     return {

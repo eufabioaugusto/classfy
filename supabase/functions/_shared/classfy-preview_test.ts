@@ -28,9 +28,9 @@ Deno.test("Mux preview requires the explicit test flag and a confirmed test uplo
       calls++;
       const payload = JSON.parse(String(init?.body));
       check(String(url)==="https://api.mux.com/video/v1/uploads");
-      check(payload.new_asset_settings.test === true && payload.new_asset_settings.playback_policies[0]==="signed");
+      check(payload.test === true && payload.new_asset_settings.test === undefined && payload.new_asset_settings.playback_policies[0]==="signed");
       return Response.json({ data: { id: "fixture", url: "https://example.invalid/upload",
-        new_asset_settings: { test: confirmed } } });
+        test: confirmed, new_asset_settings: { test: true } } });
     };
     const provider = new MuxVideoProvider();
     const input = { mediaAssetId:"asset",title:"QA",corsOrigin:previewEdge(k=>values[k]) };

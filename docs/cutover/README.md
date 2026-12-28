@@ -108,7 +108,7 @@ O teto de novas emissões é 25% do líquido elegível. A indicação também re
 
 ## 6. Mux, Points e Pix
 
-- [ ] Mux em ambiente de teste isolado. Exigir `new_asset_settings.test=true` explicitamente e validar a resposta. Usar apenas vídeo sintético de até 10 segundos e 20 MB (limite local). Os assets de teste recebem marca d’água e expiram em 24 horas. Bloquear upload se faltar a marcação de teste.
+- [ ] Mux em ambiente de teste isolado. Exigir `test=true` no nível principal do upload e validar a mesma marcação na resposta. Usar apenas vídeo sintético de até 10 segundos e 20 MB (limite local). Os assets de teste recebem marca d’água e expiram em 24 horas. Bloquear upload se faltar a marcação de teste.
 - [ ] Validar upload, processamento, webhook assinado, duplicação, erro e recuperação, reprodução assinada, expiração e bloqueio de acesso. Testar amostra Free, masterclass paga, primeira lição, janela de 12 meses e três peças de probação. Conferir status do asset no banco e ausência de originais pesados.
 - [ ] Verificar 100 Points por R$ 1, mínimo de R$ 10 e identidade confirmada. Testar menor valor, saldo insuficiente, identidade ausente/revogada, tentativa repetida, saque simultâneo, reserva e devolução por rejeição. Conferir autorização de operador e conciliação de resposta do provedor.
 - [ ] Validar 25% sobre receita líquida de assinaturas e 5% em royalties de conclusões elegíveis. Excluir boost e venda avulsa do fundo. Testar centavos, teto diário, antifraude e fechamento idempotente. Conferir 80/20 em compras e produtos. A calibração local de emissão requer aceite antes do uso real.
