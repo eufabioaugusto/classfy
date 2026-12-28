@@ -2,6 +2,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { clearReferralClaim, readReferralClaim, REFERRAL_WINDOW_MS } from "@/lib/referrals/attribution";
 import type { BillingPeriod, OfficialPlan } from "@/config/officialPlans";
 
+export function isStripeTestCheckout(value: string) {
+  const target = new URL(value);
+  return target.origin === "https://checkout.stripe.com" &&
+    !target.username && !target.password &&
+    /^\/(?:c|g)\/pay\/cs_test_[a-zA-Z0-9]+$/.test(target.pathname);
+}
+
 export async function startOfficialCheckout(plan: OfficialPlan, period: BillingPeriod, installments: number, code: string) {
   const claim = readReferralClaim();
   const { data: quote, error } = await supabase.rpc("classfy_checkout", {
@@ -16,8 +23,7 @@ export async function startOfficialCheckout(plan: OfficialPlan, period: BillingP
   if (result.error || !result.data) throw new Error("Não foi possível confirmar a assinatura.");
   if (import.meta.env.MODE === "preview" && !result.data.url) throw new Error("O Stripe não retornou uma sessão de teste.");
   if (result.data.url) {
-    const target = new URL(result.data.url);
-    if (target.origin !== "https://checkout.stripe.com" || !target.pathname.startsWith("/c/pay/cs_test_")) {
+    if (!isStripeTestCheckout(result.data.url)) {
       throw new Error("Destino do checkout recusado.");
     }
   } else clearReferralClaim();
