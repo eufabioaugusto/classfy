@@ -1,4 +1,7 @@
 begin;
+-- Simulated evidence confined to the rolled-back test.
+insert into public.classfy_points_reserves(funding_reference,year_month,cents)
+values ('qa-classfy_official_economy','2025-01',100);
 do $$
 declare
   curado uuid := gen_random_uuid();

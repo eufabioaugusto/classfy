@@ -33,6 +33,20 @@ with checks(label, issues) as (
     join public.profiles p on p.id=m.subscriber_id
     where m.superseded_at is null and m.paid_until>now() and
       (p.plan='free' or p.plan_expires_at is distinct from m.paid_until)
+  union all select 'points_referral_without_invoice',count(*) from public.classfy_point_awards a
+    where a.category='referral' and not exists(select 1 from public.classfy_subscription_attribution t
+      join public.classfy_invoices i on i.subscription_id=t.subscription_id and i.paid_at=t.started_at
+      join public.revenue_entries r on r.source_id=i.invoice_id and r.year_month=a.year_month
+      where t.subscription_id=a.evidence and t.creator_id=a.user_id and t.started_at=a.awarded_at)
+  union all select 'points_wallet_drift',count(*) from public.classfy_fund_reconciliation f
+    where f.points_net<>coalesce((select sum(w.points) from public.classfy_wallet_points w where w.year_month=f.year_month),0)
+      or f.points_net>f.points_cap or f.reserve_used>least(f.protected_points,f.reserve_points)
+      or f.subscription_cap<>floor(f.net_revenue*25)
+  union all select 'points_unbacked',count(*) from public.classfy_fund_reconciliation
+    where protected_points>reserve_points or points_net<0
+  union all select 'points_reserve_writers',count(*) from pg_roles
+    where rolname in ('anon','authenticated','service_role')
+      and has_table_privilege(rolname,'public.classfy_points_reserves','insert,update,delete,truncate')
   union all select 'points_over_fund',count(*) from public.classfy_fund_reconciliation where points_deficit>0
   union all select 'royalties_over_fund',count(*) from public.classfy_fund_reconciliation where royalty_net>royalty_cap
   union all select 'invoice_reversal_drift',count(*) from (

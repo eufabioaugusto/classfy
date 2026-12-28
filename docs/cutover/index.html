@@ -38,6 +38,7 @@
       <a href="expansao.sql">Expansão SQL</a>
       <a href="ativacao.sql">Ativação SQL</a>
       <a href="http://127.0.0.1:3218/planos">Planos locais</a>
+      <a href="./preview.md">Pacote para Fabio</a>
       <a href="http://127.0.0.1:3219/">Landing local</a>
     </nav>
   </header>
@@ -49,10 +50,10 @@
 const sections = [
   ["Revisão local", [
     "Planos, landing e vídeo local responderam com sucesso.",
-    "As 16 migrations conferem com os arquivos aplicados e o manifesto.",
-    "As 19 verificações agregadas retornaram zero divergências.",
+    "As 17 migrations conferem com os arquivos aplicados e o manifesto.",
+    "As 23 verificações agregadas retornaram zero divergências.",
     "Backup local restaurado em instância sem rede. Dez contagens idênticas.",
-    "Expansão sintética aprovada em instância descartável. Seis colunas, 15 tabelas com RLS e oito preços.",
+    "Expansão sintética aprovada em instância descartável. Seis colunas, 16 tabelas com RLS e oito preços.",
     "E2E local, sete suítes SQL, 1.303 testes web e mobile e build passaram.",
     "A sequência completa e os dois lotes tiveram o mesmo esquema e permissões. O teste bloqueou o catálogo incompatível.",
     "Preview sintético compilado. Testes de origem, candidatura, Mux e estorno passaram localmente.",
@@ -80,6 +81,7 @@ const sections = [
     "Upload de teste explícito, até 10 segundos, com reprodução assinada e expiração.",
     "Primeira lição, Free, probação, janela e bloqueio de masterclass validados.",
     "Fundo de Points, royalties, teto diário e 80/20 conciliados.",
+    "Cobertura independente conferida por ciclo e comprovante. Missões preservadas após estorno integral.",
     "Identidade validada no sandbox, mínimo de R$ 10 e Pix sem pagamento duplicado."
   ]],
   ["Vercel Preview", [
@@ -95,7 +97,7 @@ const sections = [
     "Revisões de 5 min, 1h, 4h, 24h e fechamento mensal registradas."
   ]]
 ];
-const storeKey = "classfy-review-local-v2";
+const storeKey = "classfy-review-local-v3";
 let checked = {};
 try { checked = JSON.parse(localStorage.getItem(storeKey) || "{}"); } catch {}
 const root = document.querySelector("#checklist");

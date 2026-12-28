@@ -26,7 +26,7 @@ begin
  if (select count(*) from public.profiles)<>1 then raise exception 'old row changed'; end if;
  if (select count(*) from public.classfy_prices)<>8 then raise exception 'invalid catalogue'; end if;
  if (select count(*) from pg_class where relnamespace='public'::regnamespace and relkind='r'
-   and relname like 'classfy_%' and relrowsecurity)<>15 then raise exception 'missing RLS'; end if;
+   and relname like 'classfy_%' and relrowsecurity)<>16 then raise exception 'missing RLS'; end if;
  if exists (select 1 from pg_class where relnamespace='public'::regnamespace and relkind='r' and relname like 'classfy_%'
    and (has_table_privilege('anon',oid,'select,insert,update,delete') or
         has_table_privilege('authenticated',oid,'select,insert,update,delete') or
@@ -47,4 +47,4 @@ SQL
   trap "pg_ctl -D /tmp/expansion -m fast stop >/dev/null" EXIT
   psql -X -q -v ON_ERROR_STOP=1
 '
-printf 'PASS expansão sintética · 6 colunas opcionais, 15 tabelas com RLS, 8 preços, sem ativação\n'
+printf 'PASS expansão sintética · 6 colunas opcionais, 16 tabelas com RLS, 8 preços, sem ativação\n'

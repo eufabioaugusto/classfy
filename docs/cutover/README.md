@@ -1,14 +1,14 @@
 # Virada da Classfy • roteiro para Fabio e Muse
 
-**Decisão atual — aguardar.** Revisão local dos commits de oficialização, estornos e Preview da Classfy e da landing em `codex/oficializacao-classfy`. A revisão usa dados fictícios. Nenhuma autorização externa está registrada.
+**Decisão atual — aguardar.** Revisão local dos commits de oficialização, estornos e Preview da Classfy e da landing em `codex/oficializacao-classfy`. A revisão usa dados fictícios. [Pacote e escopo para autorização](./preview.md). Nenhuma autorização externa está registrada.
 
 [Abrir checklist interativo](./index.html) · [Autorizações](./autorizacoes.md) · [Expansão](./expansao.sql) · [Ativação](./ativacao.sql) · [Manifesto de migrations](./migrations.sha256) · [Plano de retorno](./rollback.md)
 
 ## 1. Revisão local
 
 - [x] Conferir [planos](http://127.0.0.1:3218/planos), [landing](http://127.0.0.1:3219/) e [amostra de vídeo](http://127.0.0.1:3218/__classfy/mock.mp4).
-- [x] Conferir as 16 migrations da oficialização contra os arquivos aplicados localmente. O histórico local tem 180 versões. Foram omitidos dois imports, três duplicatas e a prospecção sem tabela inicial.
-- [x] Conferir 19 verificações agregadas com zero divergências. O catálogo contém oito preços. Conferir a saída em `staging/local/cutover-checks.txt`.
+- [x] Conferir as 17 migrations da oficialização contra os arquivos aplicados localmente. O histórico local tem 181 versões. Foram omitidos dois imports, três duplicatas e a prospecção sem tabela inicial.
+- [x] Conferir 23 verificações agregadas com zero divergências. O catálogo contém oito preços. Conferir a saída em `staging/local/cutover-checks.txt`.
 - [x] Ensaiar restauração em PostgreSQL descartável sem rede. A cópia local de cinco schemas teve checksum validado e dez contagens iguais, incluindo 53 perfis, 36 assinaturas, 54 faturas, 54 lançamentos e 3 solicitações de Pix. Storage tinha zero objetos. O arquivo e a evidência ficam fora da raiz do servidor, em `~/.classfy-cutover-local/restore.lR8HNP/`. O arquivo de backup deve ficar fora do Git.
 - [x] Conferir a última execução do E2E local e as sete suítes SQL. Os testes web/mobile passaram em 1.303 casos. Os 18 erros globais de TypeScript já existiam no commit inicial.
 - [ ] Muse revisar as mudanças de fornecedor e os limites financeiros. Fabio registrar a autorização por etapa em [autorizações](./autorizacoes.md).
@@ -55,7 +55,7 @@ Para reiniciar o ambiente local, usar `colima start classfy --activate=false`, `
 
 ## 4. Migrations e compatibilidade
 
-O [lote de expansão](./expansao.sql) acrescenta seis colunas opcionais, 15 tabelas com RLS e oito preços. As tabelas novas ficam sem acesso da aplicação até a [ativação](./ativacao.sql). O pacote é gerado a partir dos arquivos verificados pelo [manifesto](./migrations.sha256). Os dois lotes ficam fora do caminho automático de migrations. São uma alternativa à sequência integral, com histórico próprio a revisar antes da execução. Não misturar os dois métodos.
+O [lote de expansão](./expansao.sql) acrescenta seis colunas opcionais, 16 tabelas com RLS e oito preços. As tabelas novas ficam sem acesso da aplicação até a [ativação](./ativacao.sql). O pacote é gerado a partir dos arquivos verificados pelo [manifesto](./migrations.sha256). Os dois lotes ficam fora do caminho automático de migrations. São uma alternativa à sequência integral, com histórico próprio a revisar antes da execução. Não misturar os dois métodos.
 
 O ensaio reconstrói uma base mínima a partir do esquema local, sem copiar dados de usuários. Compara a sequência integral com expansão seguida de ativação em dois bancos descartáveis. Um terceiro banco testa o bloqueio com um curso Free incompatível. Passaram a comparação de esquema, permissões e verificações agregadas, a preservação do assinante Pro e os testes transacionais. A base é sintética e não representa o volume ou o histórico remoto.
 
@@ -69,6 +69,7 @@ A lista abaixo é um inventário do candidato. **Nenhum lote está aprovado para
 | 150000, 151000, 152000 | Catálogo, cotações, assinaturas, invoices, pontos, identidade, Pix, royalties e liquidação. O gatilho de identidade já muda o saque antigo. |
 | 153000, 154000 | Vínculo da candidatura, etapas de creators, acesso, classificação, eventos e fechamento dos fundos. O índice único de pedidos pendentes exige pré-checagem. |
 | 155000, 160000 | Reconciliação, revogações e proteção de eventos. Validar permissões e fechamento com a versão final. |
+| 165000 | Reserva identificada por comprovante, proteção das missões e teto por fatura. |
 | 161000, 162000, 163000, 164000 | Vínculo de pagamento, estornos, fundos líquidos, ordem do fechamento e saldo de Points com RLS. |
 
 - [x] Separar expansão e ativação, preservando os arquivos já aplicados. O lote de ativação incorpora gatilhos, restrições, revogações e mudanças de configuração. Conferir os hashes antes da revisão.
@@ -103,7 +104,7 @@ Usar somente o ambiente de teste autorizado. O código resolve os oito nomes aba
 
 A liquidação vincula o pagamento à invoice na mesma transação. O webhook usa o identificador do pagamento e rejeita uma invoice contraditória. O estorno parcial é cumulativo por fatura e desconta proporcionalmente o líquido original. A exposição por disputa é somada até o limite bruto. Eventos repetidos e fora de ordem não repetem o débito. Os lançamentos originais e as fotos de fechamento permanecem preservados. O relatório mensal considera os ajustes de comissão e royalties, e a carteira desconta os Points da conversão original.
 
-O déficit residual causado por prêmios de terceiros é sinalizado para revisão em `classfy_fund_reconciliation`. Não há débito automático em terceiros. A emissão adicional respeita a capacidade líquida, e o fechamento com excesso exige conciliação. O tratamento de disputa vencida e a recuperação de valores já pagos exigem política aprovada antes da virada. As faturas fictícias criadas antes da mudança não têm vínculo de pagamento. Qualquer fatura real sem vínculo bloqueia a conferência.
+O teto de novas emissões é 25% do líquido elegível. A indicação também respeita o teto da própria fatura, em Points inteiros. Missões, prêmios e base exigem cobertura independente registrada antes do crédito. A reserva só cobre a diferença após estornos e não financia novas emissões. O relatório mantém o teto de assinatura, a cobertura usada e o déficit descoberto em colunas distintas. Ver [pacote de revisão](./preview.md).
 
 ## 6. Mux, Points e Pix
 

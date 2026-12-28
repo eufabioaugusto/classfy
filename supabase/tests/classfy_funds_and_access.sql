@@ -1,4 +1,7 @@
 begin;
+-- Simulated evidence confined to the rolled-back test.
+insert into public.classfy_points_reserves(funding_reference,year_month,cents)
+values ('qa-classfy_funds_and_access','2024-05',500);
 do $$
 declare
   student uuid:=gen_random_uuid(); author uuid:=gen_random_uuid(); other uuid:=gen_random_uuid();

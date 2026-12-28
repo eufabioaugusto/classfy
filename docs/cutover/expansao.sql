@@ -145,6 +145,15 @@ create table public.classfy_creator_pieces(
 alter table public.classfy_creator_pieces enable row level security;
 revoke all on public.classfy_creator_pieces from public,anon,authenticated,service_role;
 
+create table public.classfy_points_reserves (
+  funding_reference text primary key check (btrim(funding_reference)<>''),
+  year_month text not null check (year_month ~ '^\d{4}-(0[1-9]|1[0-2])$'),
+  cents bigint not null check (cents>0),
+  recorded_at timestamptz not null default clock_timestamp()
+);
+alter table public.classfy_points_reserves enable row level security;
+revoke all on public.classfy_points_reserves from public,anon,authenticated,service_role;
+
 create table public.classfy_invoice_payments (
   invoice_id text primary key references public.classfy_invoices(invoice_id),
   payment_id text not null unique check (btrim(payment_id)<>'')

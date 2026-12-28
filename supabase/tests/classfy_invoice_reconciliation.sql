@@ -1,4 +1,7 @@
 begin;
+-- Simulated evidence confined to the rolled-back test.
+insert into public.classfy_points_reserves(funding_reference,year_month,cents)
+values ('qa-classfy_invoice_reconciliation','2024-03',100);
 do $$
 declare
  creator uuid:=gen_random_uuid(); buyer uuid:=gen_random_uuid(); q uuid:=gen_random_uuid();
@@ -46,16 +49,28 @@ begin
  if (result->>'distributed_amount')::numeric<>8.50 or (result->'royalties'->>'paid_cents')::int<>375
  then raise exception 'close after partial'; end if;
  result:=public.classfy_reverse_invoice('qa-pay',null,'qa-second','refund',5940);
+ if exists(select 1 from public.classfy_fund_reconciliation where year_month='2024-03'
+    and (points_net>points_cap or reserve_used<>0 or points_net<>600))
+ then raise exception 'partial fund'; end if;
  if (result->>'creator_delta')::int<>750 or (select royalty_net from public.classfy_fund_reconciliation where year_month='2024-03')<>250
  then raise exception 'post close adjustment'; end if;
  if (select sum(creator_cents) from public.classfy_creator_monthly_report where creator_id=creator)<>1750 then raise exception 'monthly report'; end if;
  if (select balance from public.wallets where user_id=creator)<>5 then raise exception 'wallet'; end if;
  result:=public.classfy_reverse_invoice('qa-pay',null,'qa-dispute','chargeback',11880);
- if not (result->>'review_required')::boolean then raise exception 'reserve shortfall'; end if;
+ if (result->>'review_required')::boolean then raise exception 'reserve shortfall'; end if;
  if (select sum(creator_cents) from public.classfy_creator_monthly_report where creator_id=creator)<>0 then raise exception 'net zero'; end if;
  if (select sum(points) from public.classfy_wallet_points where user_id=creator)<>0 then raise exception 'points zero'; end if;
  if (select balance from public.wallets where user_id=creator)<>0 then raise exception 'wallet zero'; end if;
- if (select points_deficit from public.classfy_fund_reconciliation where year_month='2024-03')<>100 then raise exception 'unrelated awards'; end if;
+ if not exists(select 1 from public.classfy_fund_reconciliation where year_month='2024-03'
+   and points_deficit=0 and subscription_cap=0 and reserve_used=100 and points_net=100 and points_cap=100)
+ then raise exception 'protected mission'; end if;
+ if (select balance from public.wallets where user_id=buyer)<>1 or
+    (select sum(points) from public.classfy_wallet_points where user_id=buyer)<>100
+ then raise exception 'mission changed'; end if;
+ if not (public.classfy_reverse_invoice('qa-pay',null,'qa-dispute','chargeback',11880)->>'duplicate')::boolean
+ then raise exception 'duplicate total'; end if;
+ if (select count(*) from public.wallet_transactions where wallet_id=(select id from public.wallets where user_id=buyer))<>1
+ then raise exception 'unexpected mission debit'; end if;
  if (select creator_cents from public.classfy_creator_ledger where event_id='qa-invoice')<>3000 then raise exception 'mutated original'; end if;
  if (select paid_cents from public.classfy_royalty_closures where year_month='2024-03')<>375 then raise exception 'mutated closing'; end if;
  if (public.run_reconciliation_v1('2024-03')->>'cycles_drift')::int<>0 then raise exception 'closed reconciliation'; end if;
