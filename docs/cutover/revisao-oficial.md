@@ -1,16 +1,16 @@
 # Classfy | Revisão visual e autorização da virada
 
-28/12/2026 · Produto f9967be · Landing e715390 · Branch codex/oficializacao-classfy
+28/12/2026 · Produto fb029fc · Landing e715390 · Branch codex/oficializacao-classfy
 
-[Preview protegido](https://classfy-nnk6u6qvs-fabio-augustos-projects-26db7bf3.vercel.app/) · [Planos](https://classfy-nnk6u6qvs-fabio-augustos-projects-26db7bf3.vercel.app/planos) · [Landing](https://classfy-creators-n7sahbmfk-fabio-augustos-projects-26db7bf3.vercel.app/) · [Checklist](./index.html)
+[Preview protegido](https://classfy-3vilm3qcw-fabio-augustos-projects-26db7bf3.vercel.app/) · [Planos](https://classfy-3vilm3qcw-fabio-augustos-projects-26db7bf3.vercel.app/planos) · [Landing](https://classfy-creators-n7sahbmfk-fabio-augustos-projects-26db7bf3.vercel.app/) · [Checklist](./index.html)
 
 **Estado da virada** — Aguardar autorização. O Preview usa CLASSFY-PREVIEW, a Área restrita do Stripe e mídia de teste. A referência visual foi a página pública de planos e a landing pública, além do código anterior. Produção e staging antigo ficam fora do ensaio.
 
 ## Conferência visual
 
 - Desktop no Preview protegido e celular a 390 × 844 no build local de Preview, com a mesma conta de teste. Landing também verificada a 360 px. A navegação e a tipografia foram comparadas com as páginas indicadas por Fabio.
-- Planos recuperaram o cabeçalho, a hierarquia de preços, os cards largos, os ícones, a lista de benefícios e a tabela comparativa. Duas colunas no desktop, uma no celular. O Premium fica centralizado na segunda linha. O anual é cobrado em parcela única no Preview.
-- **Standard** herda a coroa amarela do Pro. **Fundador** é o selo de lançamento no Standard, com acesso idêntico. **Plus** usa um ícone discreto sem coroa. **Premium** conserva a coroa vermelha. Conferidos planos, checkout, conta, menu, conteúdo e onboarding. A tabela tem uma coluna Standard e os dois preços.
+- Planos recuperaram o cabeçalho, a hierarquia de preços, os cards largos, os ícones, a lista de benefícios e a tabela comparativa. Standard, Pro e Premium ficam lado a lado no desktop e em uma coluna no celular. O anual é cobrado em parcela única no Preview.
+- **Standard** usa preto. **Fundador** é o selo de lançamento no Standard, com acesso idêntico. **Pro** usa a coroa amarela e mantém o preço e o acesso do Plus, identificado internamente por `plus`. **Premium** conserva a coroa vermelha. Conferidos planos, checkout, conta, menu, conteúdo e onboarding. A tabela tem uma coluna Standard e os dois preços.
 - Home e aula usam o nível real da assinatura e o nível mínimo do conteúdo. A oferta de upgrade recuperou o CSS na abertura direta. O player reproduziu quatro segundos de mídia Mux de teste para a conta Fundador. A aula sintética permanece no Preview para revisão. O Studio oferece os três níveis.
 - Login e cadastro usam a imagem local de apoio e texto sobre a plataforma. A contagem fictícia de alunos foi removida. Conferidos onboarding, termos, FAQ, carteira, relatório e modal Creator. O relatório foi conferido com a conta sem lançamentos. O saldo de experiência aparece separado dos Points liberados para Pix.
 - Landing recuperou Bebas Neue, Inter e Cormorant Garamond, as oito fotos da referência e o vídeo original. Atalhos Vantagens e Aplicar agora corrigidos. O formulário foi inspecionado e o transporte foi testado com adaptador local.
@@ -22,7 +22,7 @@
 |---|---:|---:|---|
 | Standard com selo Fundador | R$ 118,80 | R$ 19,90 | Standard |
 | Standard regular | R$ 178,80 | R$ 24,90 | Standard |
-| Plus | R$ 298,80 | R$ 39,90 | Standard e Plus |
+| Pro | R$ 298,80 | R$ 39,90 | Standard e Pro |
 | Premium | R$ 478,80 | R$ 59,90 | Todos os níveis |
 
 O identificador de cobrança fundador fica preservado para faturas e renovações. A migration 170000 equipara os níveis de acesso e lê classificações antigas sem alterar lançamentos. O seletor de preço é demonstrativo. Antes da abertura, definir critério, limite, encerramento e política de renovação da primeira leva. Exigir validação no servidor na geração da cotação e antes do pagamento.

@@ -4,7 +4,7 @@
 
 [Abrir checklist interativo](./index.html) · [Autorizações](./autorizacoes.md) · [Expansão](./expansao.sql) · [Ativação](./ativacao.sql) · [Manifesto de migrations](./migrations.sha256) · [Plano de retorno](./rollback.md)
 
-[Revisão visual e aprovações da virada](./revisao-oficial.md) · [Preview revisado](https://classfy-nnk6u6qvs-fabio-augustos-projects-26db7bf3.vercel.app/planos) · [Landing revisada](https://classfy-creators-n7sahbmfk-fabio-augustos-projects-26db7bf3.vercel.app/)
+[Revisão visual e aprovações da virada](./revisao-oficial.md) · [Preview revisado](https://classfy-3vilm3qcw-fabio-augustos-projects-26db7bf3.vercel.app/planos) · [Landing revisada](https://classfy-creators-n7sahbmfk-fabio-augustos-projects-26db7bf3.vercel.app/)
 
 ## 1. Revisão local
 
@@ -88,7 +88,7 @@ Usar somente o ambiente de teste autorizado. O código resolve os oito nomes aba
 |---|---:|---:|
 | Standard com selo Fundador | R$ 118,80 · `STRIPE_FUNDADOR_ANNUAL_PRICE_ID` | R$ 19,90 · `STRIPE_FUNDADOR_MONTHLY_PRICE_ID` |
 | Standard | R$ 178,80 · `STRIPE_STANDARD_ANNUAL_PRICE_ID` | R$ 24,90 · `STRIPE_STANDARD_MONTHLY_PRICE_ID` |
-| Plus | R$ 298,80 · `STRIPE_PLUS_ANNUAL_PRICE_ID` | R$ 39,90 · `STRIPE_PLUS_MONTHLY_PRICE_ID` |
+| Pro | R$ 298,80 · `STRIPE_PLUS_ANNUAL_PRICE_ID` | R$ 39,90 · `STRIPE_PLUS_MONTHLY_PRICE_ID` |
 | Premium | R$ 478,80 · `STRIPE_PREMIUM_ANNUAL_PRICE_ID` | R$ 59,90 · `STRIPE_PREMIUM_MONTHLY_PRICE_ID` |
 
 - [ ] Validar no sandbox o pagamento de cada oferta, recusa, tentativa repetida, sessão expirada e troca de usuário. Confirmar autorização do titular e mesmo valor do catálogo até o ledger. Provar que o retorno do navegador sozinho não concede acesso.
