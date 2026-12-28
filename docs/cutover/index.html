@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Classfy · Revisão da virada</title>
+  <style>
+    *{box-sizing:border-box}
+    body{font:16px/1.55 system-ui,sans-serif;color:#25262b;background:#f6f5f3;margin:0}
+    main{max-width:920px;margin:auto;padding:36px 22px 72px}
+    header{border-bottom:1px solid #d4d3d0;padding-bottom:22px}
+    h1{font-size:clamp(1.9rem,4vw,2.9rem);letter-spacing:-.045em;margin:12px 0}
+    p{margin:8px 0} a{color:#164d73;text-underline-offset:4px}
+    strong{color:#8a301d} nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin:20px 0 0;font-size:14px}
+    .status{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin:25px 0}
+    button{font:inherit;background:white;border:1px solid #c8c7c4;border-radius:8px;color:#222;padding:7px 14px;cursor:pointer}
+    details{margin:12px 0;border:1px solid #dddcd9;background:white;border-radius:12px;overflow:hidden}
+    summary{font-size:1.06rem;font-weight:650;cursor:pointer;padding:18px 20px}
+    summary span{float:right;color:#525961;font-size:.9rem}
+    label{display:flex;gap:14px;align-items:flex-start;padding:14px 20px;border-top:1px solid #eeedeb;cursor:pointer}
+    label:has(input:checked){background:#f3f9f4}
+    input{width:19px;height:19px;accent-color:#186648;margin-top:3px;flex-shrink:0}
+    code{font-size:.9em;overflow-wrap:anywhere}
+    #notice{color:#63656a;font-size:.91rem}
+    @media print{body{background:white}button{display:none}details{break-inside:avoid}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <strong>Produção bloqueada · aguardando autorização</strong>
+    <h1>Revisão da virada da Classfy</h1>
+    <p>Fabio e Muse podem acompanhar a revisão neste navegador. Marcar itens registra o andamento local e não autoriza ações externas.</p>
+    <nav>
+      <a href="README.md">Roteiro completo</a>
+      <a href="autorizacoes.md">Autorizações</a>
+      <a href="rollback.md">Monitoramento e rollback</a>
+      <a href="expansao.sql">Expansão SQL</a>
+      <a href="http://127.0.0.1:3218/planos">Planos locais</a>
+      <a href="http://127.0.0.1:3219/">Landing local</a>
+    </nav>
+  </header>
+  <div class="status"><b id="progress" aria-live="polite"></b><button type="button" id="toggle">Expandir tudo</button></div>
+  <div id="checklist"></div>
+  <p id="notice">Os resultados locais vêm dos ensaios do candidato 3c1dde4. Os itens externos começam pendentes.</p>
+</main>
+<script>
+const sections = [
+  ["Revisão local", [
+    "Planos, landing e vídeo local responderam com sucesso.",
+    "As 12 migrations conferem com os arquivos aplicados e o manifesto.",
+    "As 16 verificações agregadas retornaram zero divergências.",
+    "Backup local restaurado em instância sem rede. Dez contagens idênticas.",
+    "Expansão sintética aprovada em instância descartável. Seis colunas, 12 tabelas com RLS e oito preços.",
+    "E2E local, seis suítes SQL, 1.303 testes web e mobile e build passaram.",
+    "Muse revisou o diff, os limites financeiros e os bloqueios."
+  ]],
+  ["Acesso e backup", [
+    "Fabio autorizou o acesso específico e o destino do backup.",
+    "Ponto de recuperação, checksum, inventário de Storage e ativos Mux registrados.",
+    "Restauração em ambiente isolado validada com dados representativos, permissões e eventos posteriores."
+  ]],
+  ["Migrations e assinantes", [
+    "Histórico, dependências, duplicidades, ciclos abertos e saques conferidos.",
+    "Expansão e ativação ensaiadas separadamente. Nenhum lote altera saldos históricos.",
+    "Coortes e vigências conferidas. Acesso legado preservado até migração ou renovação.",
+    "Plano de transição dos creators antigos, publicações e assinaturas aprovado."
+  ]],
+  ["Stripe de teste", [
+    "Oito preços em BRL conferidos no sandbox, com intervalos e valores exatos.",
+    "Origem e retorno por ambiente validados. Webhook assinado e repetição sem crédito duplicado.",
+    "Parcelamento confirmado no Stripe ou decisão registrada sobre indisponibilidade.",
+    "Cancelamento, renovação, recusa e expiração conferidos no provedor.",
+    "Estorno parcial, integral e disputa reconciliados no novo ledger, fundos e carteira."
+  ]],
+  ["Mux, Points e Pix", [
+    "Upload de teste explícito, até 10 segundos, com reprodução assinada e expiração.",
+    "Primeira lição, Free, probação, janela e bloqueio de masterclass validados.",
+    "Fundo de Points, royalties, teto diário e 80/20 conciliados.",
+    "Identidade validada no sandbox, mínimo de R$ 10 e Pix sem pagamento duplicado."
+  ]],
+  ["Vercel Preview", [
+    "Fabio autorizou o método de publicação e o custo. Push e deploy tratados separadamente.",
+    "Os dois projetos estão isolados de produção, com proteção de acesso e variáveis corretas.",
+    "Jornada completa publicada em Preview e verificada em desktop e mobile."
+  ]],
+  ["Janela e retorno", [
+    "Versões anteriores e compatibilidade das funções de retorno verificadas.",
+    "Monitoramento, operadores, critérios de interrupção e reprocessamento ensaiados.",
+    "Fabio autorizou janela, lotes, custo, coorte e ações de rollback.",
+    "Backup fresco e reconciliação da coorte inicial concluídos.",
+    "Revisões de 5 min, 1h, 4h, 24h e fechamento mensal registradas."
+  ]]
+];
+const storeKey = "classfy-review-3c1dde4";
+let checked = {};
+try { checked = JSON.parse(localStorage.getItem(storeKey) || "{}"); } catch {}
+const root = document.querySelector("#checklist");
+function update() {
+  const items = Array.from(root.querySelectorAll("input"));
+  document.querySelector("#progress").textContent = items.filter(item=>item.checked).length + " de " + items.length + " itens revisados";
+  for (const group of root.querySelectorAll("details")) {
+    const inputs = Array.from(group.querySelectorAll("input"));
+    group.querySelector("span").textContent = inputs.filter(item=>item.checked).length + "/" + inputs.length;
+  }
+}
+sections.forEach(([title,items],i)=>{
+  const details=document.createElement("details");
+  details.open=i===0 || i===1;
+  const summary=document.createElement("summary");
+  summary.append(title,document.createElement("span"));
+  details.append(summary);
+  items.forEach((text,j)=>{
+    const label=document.createElement("label");
+    const input=document.createElement("input");
+    input.type="checkbox";
+    const key=i+"-"+j;
+    input.checked=checked[key] ?? (i===0 && j<6);
+    input.onchange=()=>{
+      checked[key]=input.checked;
+      try { localStorage.setItem(storeKey,JSON.stringify(checked)); }
+      catch { document.querySelector("#notice").textContent="O navegador não permitiu salvar. As marcações duram até fechar a página."; }
+      update();
+    };
+    label.append(input,text);
+    details.append(label);
+  });
+  root.append(details);
+});
+update();
+const toggle=document.querySelector("#toggle");
+toggle.onclick=()=>{
+  const groups=Array.from(root.querySelectorAll("details"));
+  const expand=groups.some(group=>!group.open);
+  groups.forEach(group=>group.open=expand);
+  toggle.textContent=expand ? "Recolher tudo" : "Expandir tudo";
+};
+</script>
+</body>
+</html>
