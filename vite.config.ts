@@ -4,18 +4,20 @@ import path from "path";
 import { componentTagger } from "lovable-tagger";
 
 // https://vitejs.dev/config/
-const productionProject = "jeqezibfollsvdknfebj";
-
 function stagingConfig() {
   const envDir = path.resolve(__dirname, "staging");
   const env = loadEnv("staging", envDir, "VITE_");
   const project = env.VITE_SUPABASE_PROJECT_ID;
-  if (!project || !/^[a-z0-9]{20}$/.test(project) || project === productionProject ||
-      env.VITE_SUPABASE_URL !== `https://${project}.supabase.co` ||
+  if (project !== "classfy-staging" ||
+      env.VITE_SUPABASE_URL !== "http://127.0.0.1:55321" ||
       !env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()) {
-    throw new Error("Staging exige projeto Supabase separado, URL correspondente e chave pública.");
+    throw new Error("Staging exige o Supabase local da Classfy e a chave pública local.");
   }
-  return { envDir, build: { outDir: "dist-staging" } };
+  return {
+    envDir,
+    server: { host: "127.0.0.1", port: 3218, strictPort: true },
+    build: { outDir: "dist-staging" },
+  };
 }
 
 export default defineConfig(({ mode }) => ({

@@ -12,6 +12,7 @@ dist
 dist-ssr
 dist-staging
 staging/.env*
+staging/local/
 *.local
 
 # Environment variables

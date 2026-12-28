@@ -8,6 +8,7 @@
     "build": "vite build && node scripts/build-legal-pages.mjs",
     "build:dev": "vite build --mode development",
     "build:staging": "vite build --mode staging",
+    "dev:staging": "vite --mode staging",
     "test": "vitest run --environment jsdom",
     "lint": "eslint .",
     "preview": "vite preview",
