@@ -2,7 +2,7 @@
 
 28/12/2026 · Produto 68e6aa5 · Landing e715390 · Branch codex/oficializacao-classfy
 
-[Preview protegido](https://classfy-3v77xxe0f-fabio-augustos-projects-26db7bf3.vercel.app/) · [Planos](https://classfy-3v77xxe0f-fabio-augustos-projects-26db7bf3.vercel.app/planos) · [Landing](https://classfy-creators-n7sahbmfk-fabio-augustos-projects-26db7bf3.vercel.app/) · [Checklist](./index.html)
+[Preview protegido](https://classfy-8vprx569n-fabio-augustos-projects-26db7bf3.vercel.app/) · [Planos](https://classfy-8vprx569n-fabio-augustos-projects-26db7bf3.vercel.app/planos) · [Landing](https://classfy-creators-n7sahbmfk-fabio-augustos-projects-26db7bf3.vercel.app/) · [Checklist](./index.html)
 
 **Estado da virada** — Aguardar autorização. O Preview usa CLASSFY-PREVIEW, a Área restrita do Stripe e mídia de teste. A referência visual foi a página pública de planos e a landing pública, além do código anterior. Produção e staging antigo ficam fora do ensaio.
 
@@ -25,7 +25,7 @@
 
 ## Preços e contrato
 
-Os cards seguem a referência enviada por Fabio com coroa preta, amarela e vermelha. O selo Fundador aparece no Standard. O limite de dispositivos e o download offline foram representados na interface e exigem validação funcional antes da publicação oficial.
+Os cards seguem a referência enviada por Fabio com coroa preta, amarela e vermelha. O selo Fundador aparece no Standard. A tabela e os cards compartilham oito benefícios. Download offline aparece na segunda linha, exclusivo do Premium.
 
 | Oferta | Anual | Mensal sem fidelidade | Acesso |
 |---|---:|---:|---|
@@ -37,7 +37,13 @@ O anual equivale a dez mensalidades. A tabela atual usa seis preços do sandbox.
 
 O identificador de cobrança fundador fica preservado para faturas e renovações. A migration 170000 equipara os níveis de acesso e lê classificações antigas sem alterar lançamentos. O seletor de preço é demonstrativo. Antes da abertura, definir critério, limite, encerramento e política de renovação da primeira leva. Exigir validação no servidor na geração da cotação e antes do pagamento.
 
-Antes da virada, validar os limites de 1, 2 e 4 dispositivos e o download offline do Premium exibidos na referência visual. A disponibilidade desses recursos segue pendente.
+## Dispositivos e modo offline
+
+- Migration 20261228173000 e função video-playback no CLASSFY-PREVIEW. A vaga identifica o perfil do navegador por uma chave aleatória com hash no banco. A gestão fica em Planos.
+- Testes com contas sintéticas e requisições simultâneas aprovaram 1 vaga no Standard, 2 no Pro e 4 no Premium. Excesso recusado, repetição idempotente e troca após remoção. Free, Standard e Pro receberam 403 no download. Premium recebeu autorização.
+- Preview fd0485d. Teste Chrome com rede desligada apenas na aba. A biblioteca, o manifesto e os dois segmentos vieram do service worker. A aula do Mux chegou ao final (4 s). Remover o dispositivo liberou a vaga e a biblioteca ficou vazia após sair. Passaram 22 testes Vitest, 23 verificações no Preview e o ensaio local das 21 migrations.
+- A licença expira em até 24 horas ou no vencimento da assinatura. A remoção remota passa a valer no próximo acesso ao servidor. Uma cópia já salva e desconectada pode durar até o fim da licença. Vídeos compatíveis usam HLS do Mux e armazenamento cifrado no navegador. O modo offline não oferece proteção DRM.
+- Antes da virada, publicar a migration, a interface e a função de reprodução de forma coordenada. Testar os clientes que ainda não enviam a chave de dispositivo.
 
 ## Autorizações independentes de Fabio
 
