@@ -25,6 +25,7 @@ export function AffiliateModal({ open, onOpenChange }: AffiliateModalProps) {
   const [stats, setStats] = useState<ReferralStats | null>(null);
   const [materials, setMaterials] = useState<Material[]>([]);
   const [materialsError, setMaterialsError] = useState(false);
+  const [report, setReport] = useState<{year_month: string; kind: string; creator_cents: number}[]>([]);
   const [terms, setTerms] = useState<{ commission_percent: number; enabled: boolean } | null>(null);
   const [artworkUrls, setArtworkUrls] = useState<Record<string, string>>({});
   const [artworkError, setArtworkError] = useState(false);
@@ -40,11 +41,12 @@ export function AffiliateModal({ open, onOpenChange }: AffiliateModalProps) {
       try {
         const { data: code, error: rpcError } = await supabase.rpc('get_or_create_referral_link', { p_user_id: user.id });
         if (rpcError || !code) throw rpcError || new Error('Missing code');
-        const [links, commissions, program, kit] = await Promise.all([
+        const [links, commissions, program, kit, monthly] = await Promise.all([
           supabase.from('referral_links').select('total_clicks,total_conversions').eq('user_id', user.id).single(),
           supabase.from('referral_commissions').select('commission_amount,status,reversed_amount').eq('referrer_id', user.id),
           supabase.rpc('get_referral_program_terms_v1'),
           supabase.from('marketing_materials').select('id,title,description,type,file_url,thumbnail_url,category').eq('active', true).order('category'),
+          supabase.from('classfy_creator_monthly_report').select('year_month,kind,creator_cents').eq('creator_id', user.id).order('year_month', { ascending: false }),
         ]);
         if (cancelled) return;
         if (links.error || commissions.error || program.error) throw links.error || commissions.error || program.error;
@@ -52,6 +54,9 @@ export function AffiliateModal({ open, onOpenChange }: AffiliateModalProps) {
         setStats({ code, clicks: links.data.total_clicks || 0, conversions: links.data.total_conversions || 0,
           credited: rows.filter(c => c.status === 'paid').reduce((sum, c) => sum + Number(c.commission_amount) - Number(c.reversed_amount || 0), 0),
           pending: rows.filter(c => c.status === 'pending').reduce((sum, c) => sum + Number(c.commission_amount), 0) });
+        setReport((monthly.data || []).filter(row => row.year_month && row.kind).map(row => ({
+          year_month: row.year_month!, kind: row.kind!, creator_cents: Number(row.creator_cents),
+        })));
         setTerms(program.data as unknown as { commission_percent: number; enabled: boolean });
         setMaterialsError(!!kit.error); setMaterials(kit.data || []);
       } catch { if (!cancelled) setError(true); }
@@ -94,7 +99,7 @@ export function AffiliateModal({ open, onOpenChange }: AffiliateModalProps) {
       <DialogHeader className="cf-referral-header">
         <div><span className="cf-referral-eyebrow">PROGRAMA DE INDICAÇÕES</span>
           <DialogTitle>Indique a Classfy.<br />Ganhe com suas indicações.</DialogTitle>
-          <DialogDescription>{terms ? `Receba ${terms.commission_percent.toLocaleString('pt-BR')}% de comissão na primeira compra paga de quem você indicar.` : 'Convide pessoas para a Classfy e acompanhe suas comissões.'}</DialogDescription>
+          <DialogDescription>Compartilhe seu link ou código. A atribuição continua na renovação da assinatura.</DialogDescription>
         </div>
         <img src="/referrals/sharing-illustration.svg" className="cf-referral-illustration" alt="" />
       </DialogHeader>
@@ -119,7 +124,11 @@ export function AffiliateModal({ open, onOpenChange }: AffiliateModalProps) {
                 <div><span>2</span><strong>A pessoa se cadastra e compra</strong></div><ArrowUpRight size={14} />
                 <div><span>3</span><strong>Você ganha {terms.commission_percent.toLocaleString('pt-BR')}%</strong></div>
               </section>
-              <details className="cf-referral-rules"><summary>Regras do programa<ChevronDown size={14} /></summary><p>Convite válido por 30 dias antes do cadastro. A comissão é calculada sobre a primeira compra paga; reembolsos e contestações podem estorná-la. Indicações contribuem para a qualificação no pool mensal conforme as regras do ciclo.</p></details>
+              {report.length > 0 && <details className="cf-referral-rules">
+                <summary>Relatório mensal</summary>
+                {report.map(row => <p key={row.year_month + row.kind}>{row.year_month} · {row.kind === "subscription" ? "Assinaturas" : row.kind === "royalty" ? "Royalties" : "Vendas"} · {money(row.creator_cents / 100)}</p>)}
+              </details>}
+              <details className="cf-referral-rules"><summary>Regras do programa<ChevronDown size={14} /></summary><p>O primeiro toque válido conta por 30 dias. O código informado no checkout prevalece sobre o clique. A renovação mantém a atribuição. Acompanhe as indicações no relatório mensal.</p></details>
             </section>
             <section className="cf-referral-content cf-referral-materials" aria-labelledby="referral-kit-title">
               <div className="cf-referral-kit-heading cf-referral-column-heading"><span>02 / KIT DE DIVULGAÇÃO</span><h3 id="referral-kit-title">Pronto para compartilhar.</h3><p>Artes com seu link e QR code. No story, adicione também o sticker de link.</p></div>

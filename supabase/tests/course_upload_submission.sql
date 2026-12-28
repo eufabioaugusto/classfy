@@ -1,7 +1,7 @@
 -- Executar como postgres em banco de QA ou em transação que será revertida.
 -- Não deixa cursos, arquivos ou mídia de teste persistidos.
 BEGIN;
-\ir ../migrations/20261009120000_course_upload_background_processing.sql
+-- Run against the migrated local database.
 
 DO $test$
 DECLARE
@@ -12,13 +12,14 @@ DECLARE
   v_result jsonb;
   v_status public.media_asset_status;
 BEGIN
-  SELECT user_id INTO v_user FROM public.user_roles WHERE role = 'admin' LIMIT 1;
-  IF v_user IS NULL THEN RAISE EXCEPTION 'QA requer um usuário admin existente'; END IF;
+  v_user := gen_random_uuid();
+  INSERT INTO auth.users(id, email, raw_user_meta_data) VALUES (v_user, 'course-admin@example.invalid', '{"display_name":"QA"}');
+  INSERT INTO public.user_roles(user_id,role) VALUES(v_user,'admin') ON CONFLICT DO NOTHING;
   PERFORM set_config('request.jwt.claim.sub', v_user::text, true);
   INSERT INTO public.media_assets(owner_id, status) VALUES (v_user, 'processing') RETURNING id INTO v_asset;
   v_payload := jsonb_build_object(
     'title', 'QA envio de curso', 'description', 'Teste transacional',
-    'thumbnailUrl', 'https://example.com/qa.jpg', 'visibility', 'free',
+    'thumbnailUrl', 'https://example.com/qa.jpg', 'visibility', 'pro',
     'level', 'beginner', 'accessType', 'lifetime', 'accessDays', '365',
     'modules', jsonb_build_array(jsonb_build_object(
       'title', 'Módulo QA', 'lessons', jsonb_build_array(jsonb_build_object(

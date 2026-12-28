@@ -740,7 +740,7 @@ export default function AdminRewards() {
                 </div>
 
                 <p className="text-xs text-muted-foreground bg-muted/50 p-3 rounded-lg">
-                  💡 Os Points definem o peso de performance. O valor em R$ é calculado proporcionalmente ao pool no fechamento mensal do ciclo econômico.
+                  O fundo de Points recebe 25% da receita líquida de assinaturas. Indicações, missões e prêmios têm prioridade.
                 </p>
 
                 <div className="grid grid-cols-2 gap-4">

@@ -24,7 +24,7 @@ interface EconomySettings {
 }
 
 const defaults: EconomySettings = {
-  pool_percentage: 40,
+  pool_percentage: 25,
   user_points_multipliers: { free: 1, pro: 1.5, premium: 2 },
   reward_maturation_days: { free: 30, pro: 7, premium: 2 },
   minimum_withdrawal_amount: 10,
@@ -204,12 +204,12 @@ export default function AdminSettings() {
           <div className="flex items-center gap-3"><DollarSign className="w-6 h-6 text-accent" /><div><h2 className="text-2xl font-bold">Economia Classfy V1</h2><p className="text-sm text-muted-foreground">Fonte única usada pelo backend e pela interface.</p></div></div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-            <NumberField label="Pool da receita líquida (%)" value={settings.pool_percentage} min={0} max={100} onChange={(value) => setNumber("pool_percentage", value)} />
+            <p>Fundo de Points de 25% da receita líquida de assinaturas.</p>
             <NumberField label="Saque mínimo (R$)" value={settings.minimum_withdrawal_amount} min={0.01} step={0.01} onChange={(value) => setNumber("minimum_withdrawal_amount", value)} />
             <NumberField label="Comissão Classfy nas vendas (%)" value={settings.sales_commission_percent} min={0} max={100} onChange={(value) => setNumber("sales_commission_percent", value)} />
             <NumberField label="Hold de venda do Creator (dias)" value={settings.creator_sales_hold_days} min={0} max={365} onChange={(value) => setNumber("creator_sales_hold_days", value)} />
             <NumberField label="Carência da assinatura (dias)" value={settings.subscription_grace_period_days} min={0} max={30} onChange={(value) => setNumber("subscription_grace_period_days", value)} />
-            <NumberField label="Comissão de indicação (%)" value={settings.referral_commission_percent} min={0} max={50} onChange={(value) => setNumber("referral_commission_percent", value)} />
+            <p>Curado 30% e 15% na renovação. Perfil Creator 20% e 10% na renovação.</p>
           </div>
 
           <section className="space-y-3"><h3 className="font-semibold">Multiplicador de User Points</h3><div className="grid md:grid-cols-3 gap-4">{(["free", "pro", "premium"] as const).map((plan) => <NumberField key={plan} label={plan.toUpperCase()} value={settings.user_points_multipliers[plan]} min={0.01} max={10} step={0.1} onChange={(value) => setSettings((current) => ({ ...current, user_points_multipliers: { ...current.user_points_multipliers, [plan]: Number(value) } }))} />)}</div></section>

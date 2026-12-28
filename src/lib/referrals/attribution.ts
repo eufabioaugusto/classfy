@@ -13,11 +13,11 @@ export function captureReferral(url: string, now = Date.now()) {
   const code = parsed.searchParams.get('ref');
   if (code === null) return null;
   parsed.searchParams.delete('ref');
-  if (CODE.test(code)) {
+  if (CODE.test(code) && !readReferralClaim(now)) {
     volatileClaim = { code, expires: now + REFERRAL_WINDOW_MS };
     try { localStorage.setItem('referral_code', code); localStorage.setItem('referral_expires', String(volatileClaim.expires)); } catch { /* Keep this page usable without storage. */ }
   }
-  return { code: CODE.test(code) ? code : null, cleanPath: parsed.pathname + parsed.search + parsed.hash };
+  return { code: CODE.test(code) ? readReferralClaim(now)?.code ?? null : null, cleanPath: parsed.pathname + parsed.search + parsed.hash };
 }
 export function clearReferralClaim() {
   volatileClaim = null;
@@ -25,5 +25,6 @@ export function clearReferralClaim() {
 }
 export function referralShareUrl(code: string) {
   if (!CODE.test(code)) return '';
-  return `https://classfy.com.br/?ref=${encodeURIComponent(code)}`;
+  const origin = import.meta.env.MODE === "staging" ? "http://127.0.0.1:3218" : "https://classfy.com.br";
+  return `${origin}/?ref=${encodeURIComponent(code)}`;
 }

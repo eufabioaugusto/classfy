@@ -225,8 +225,8 @@ export function AdminEconomyOperations({ section, poolPercentage }: { section: S
             </div>
 
     <Card className="p-6">
-      <h3 className="text-lg font-semibold mb-2">Como o pool é calculado</h3>
-      <p className="text-sm text-muted-foreground">O pool estimado corresponde a {previewPercentage}% da receita líquida elegível do ciclo. Os valores são confirmados no fechamento mensal.</p>
+      <h3 className="text-lg font-semibold mb-2">Como o fundo de Points é calculado</h3>
+      <p className="text-sm text-muted-foreground">O fundo corresponde a {previewPercentage}% da receita líquida de assinaturas. A distribuição depende das regras de indicação, missão e prêmio.</p>
       <p className="mt-3 text-sm">Média simples estimada por participante: <strong>R$ {cycleUsersCount ? (prm / cycleUsersCount).toLocaleString("pt-BR", { minimumFractionDigits: 2 }) : "0,00"}</strong></p>
     </Card>
   </div>;
@@ -236,7 +236,7 @@ export function AdminEconomyOperations({ section, poolPercentage }: { section: S
             <Card className="p-6">
               <h3 className="text-lg font-semibold mb-2">Registrar receita elegível manual</h3>
               <p className="text-sm text-muted-foreground mb-4">
-                Registre uma receita líquida elegível confirmada. O pool recebe apenas o percentual configurado; a operação exige justificativa e fica auditada.
+                Registre uma receita confirmada. Apenas assinaturas entram no fundo de Points. A operação exige justificativa e fica auditada.
               </p>
               <div className="grid gap-4 md:grid-cols-3 items-end">
                 <div>

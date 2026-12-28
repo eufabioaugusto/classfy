@@ -67,8 +67,8 @@ Deno.test("Points de usuario respeitam o plano e Creator Points nao recebem mult
   );
 });
 
-Deno.test("pool usa 40 por cento da receita liquida elegivel", () => {
-  assertEquals(calculatePoolAmount(10_000, 40), 4_000);
+Deno.test("fundo usa 25 por cento da receita liquida de assinaturas", () => {
+  assertEquals(calculatePoolAmount(10_000, 25), 2_500);
 });
 
 Deno.test("rateio conserva todos os centavos e desempata deterministicamente", () => {

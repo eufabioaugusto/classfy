@@ -4643,6 +4643,17 @@ export type Database = {
       }
     }
     Views: {
+      classfy_creator_monthly_report: {
+        Row: {
+          creator_id: string | null
+          year_month: string | null
+          kind: string | null
+          events: number | null
+          base_cents: number | null
+          creator_cents: number | null
+        }
+        Relationships: []
+      }
       v_wallet_ledger: {
         Row: {
           balance_from_ledger: number | null

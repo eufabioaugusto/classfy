@@ -15,7 +15,7 @@ export interface EconomySettings {
 
 export const DEFAULT_ECONOMY_SETTINGS: EconomySettings = {
   version: 1,
-  pool_percentage: 40,
+  pool_percentage: 25,
   user_points_multipliers: { free: 1, pro: 1.5, premium: 2 },
   reward_maturation_days: { free: 30, pro: 7, premium: 2 },
   minimum_withdrawal_amount: 10,

@@ -12,7 +12,7 @@ DECLARE
   v_content constant uuid := '20000000-0000-0000-0000-000000000001';
   v_pending_content constant uuid := '20000000-0000-0000-0000-000000000002';
   v_request uuid; v_cycle uuid; v_plan_cycle uuid; v_current_cycle uuid; v_withdraw uuid; v_result jsonb;
-  v_count integer; v_amount numeric; v_balance numeric; v_pending numeric;
+  v_count integer; v_creator_points_before numeric; v_amount numeric; v_balance numeric; v_pending numeric;
 BEGIN
   INSERT INTO auth.users(id, email, raw_user_meta_data, created_at, updated_at)
   VALUES
@@ -112,9 +112,9 @@ BEGIN
     RAISE EXCEPTION 'server_login_streak_failed';
   END IF;
 
-  -- Fechamento: R$100 liquidos -> pool de R$40, rateado sem perder centavos.
+  -- Fechamento: R$100 líquidos de assinatura reservam R$25 sem rateio por ranking.
   INSERT INTO public.economic_cycles(year_month, pool_percentage, economy_version)
-  VALUES ('2026-08', 40, 1) RETURNING id INTO v_cycle;
+  VALUES ('2026-08', 25, 1) RETURNING id INTO v_cycle;
   INSERT INTO public.economic_cycle_users(cycle_id, user_id, performance_points, user_points,
     creator_points, cycle_points, qualified_for_pool)
   VALUES (v_cycle, v_user, 1, 1, 0, 1, true),
@@ -125,7 +125,7 @@ BEGIN
     100, 100, 100, now());
   v_result := public.close_economic_cycle_v1('2026-08');
   SELECT sum(amount) INTO v_amount FROM public.wallet_pending WHERE cycle_id = v_cycle;
-  IF v_amount <> 40 OR (v_result->>'distributed_amount')::numeric <> 40 THEN
+  IF v_amount IS NOT NULL OR (v_result->>'distributed_amount')::numeric <> 0 OR (v_result->>'pool_amount')::numeric <> 25 THEN
     RAISE EXCEPTION 'cycle_distribution_failed: %', v_result;
   END IF;
   v_result := public.close_economic_cycle_v1('2026-08');
@@ -133,9 +133,9 @@ BEGIN
     RAISE EXCEPTION 'cycle_close_not_idempotent';
   END IF;
 
-  -- Plano no fechamento congela maturacao em 30/7/2 dias. Receita inelegivel fica fora.
+  -- Apenas assinaturas entram no fundo.
   INSERT INTO public.economic_cycles(year_month, pool_percentage, economy_version)
-  VALUES ('2026-07', 40, 1) RETURNING id INTO v_plan_cycle;
+  VALUES ('2026-07', 25, 1) RETURNING id INTO v_plan_cycle;
   INSERT INTO public.economic_cycle_users(cycle_id, user_id, performance_points, user_points,
     creator_points, cycle_points, qualified_for_pool)
   VALUES (v_plan_cycle, v_creator, 1, 0, 1, 1, true),
@@ -149,18 +149,19 @@ BEGIN
       1000, 1000, 0, now());
   v_result := public.close_economic_cycle_v1('2026-07');
   IF (v_result->>'eligible_net_revenue')::numeric <> 100
-     OR (v_result->>'distributed_amount')::numeric <> 40
-     OR (SELECT sum(calculated_share) FROM public.economic_cycle_users
-         WHERE cycle_id = v_plan_cycle) <> 40
-     OR (SELECT maturation_days FROM public.economic_cycle_users
-         WHERE cycle_id = v_plan_cycle AND user_id = v_creator) <> 30
-     OR (SELECT maturation_days FROM public.economic_cycle_users
-         WHERE cycle_id = v_plan_cycle AND user_id = v_buyer) <> 7
-     OR (SELECT maturation_days FROM public.economic_cycle_users
-         WHERE cycle_id = v_plan_cycle AND user_id = v_user) <> 2 THEN
-    RAISE EXCEPTION 'plan_maturation_or_eligible_revenue_failed: %', v_result;
+     OR (v_result->>'distributed_amount')::numeric <> 0
+     OR (v_result->>'pool_amount')::numeric <> 25
+     OR EXISTS (SELECT 1 FROM public.wallet_pending WHERE cycle_id=v_plan_cycle) THEN
+    RAISE EXCEPTION 'subscription_fund_failed: %', v_result;
   END IF;
 
+  -- Simula créditos anteriores ainda em maturação, sem distribuir o fundo novo.
+  INSERT INTO public.economic_cycles(year_month, pool_percentage, economy_version, status, distributed_amount, prm)
+  VALUES ('2026-06', 40, 1, 'closed', 40, 40) RETURNING id INTO v_cycle;
+  INSERT INTO public.economic_cycle_users(cycle_id,user_id,performance_points,user_points,creator_points,cycle_points,qualified_for_pool)
+  VALUES (v_cycle,v_user,1,1,0,1,true), (v_cycle,v_creator,2,0,2,2,true);
+  PERFORM public.distribute_cycle_payout(v_cycle, v_user, 13.33, '2026-06', 1, 3);
+  PERFORM public.distribute_cycle_payout(v_cycle, v_creator, 26.67, '2026-06', 2, 3);
   -- Maturacao gera lancamento posted e saldo explicavel pelo ledger.
   UPDATE public.wallet_pending SET mature_at = now() - interval '1 second' WHERE cycle_id = v_cycle;
   v_result := public.batch_mature_pending();
@@ -207,6 +208,8 @@ BEGIN
 
   -- Uma interacao de terceiro grava User Points e Creator Points no mesmo commit.
   SELECT public.get_or_create_current_cycle() INTO v_current_cycle;
+  SELECT coalesce(sum(creator_points),0) INTO v_creator_points_before
+    FROM public.economic_cycle_users WHERE cycle_id=v_current_cycle AND user_id=v_creator;
   INSERT INTO public.actions(user_id, content_id, type)
   VALUES (v_user, v_content, 'LIKE');
   v_result := public.commit_reward_award(v_user, 'LIKE_' || v_content::text, v_content,
@@ -255,7 +258,7 @@ BEGIN
      OR (SELECT user_points FROM public.economic_cycle_users
          WHERE cycle_id=v_current_cycle AND user_id=v_user) <> 0
      OR (SELECT creator_points FROM public.economic_cycle_users
-         WHERE cycle_id=v_current_cycle AND user_id=v_creator) <> 0
+         WHERE cycle_id=v_current_cycle AND user_id=v_creator) <> v_creator_points_before
      OR (SELECT count(*) FROM public.reward_event_reversals
          WHERE action_key='LIKE' AND initiated_by=v_user) <> 2 THEN
     RAISE EXCEPTION 'reversible_reward_did_not_restore_cycle_state: %', v_result;
@@ -276,7 +279,7 @@ BEGIN
      OR (SELECT user_points FROM public.economic_cycle_users
          WHERE cycle_id=v_current_cycle AND user_id=v_user) <> 4
      OR (SELECT creator_points FROM public.economic_cycle_users
-         WHERE cycle_id=v_current_cycle AND user_id=v_creator) <> 1 THEN
+         WHERE cycle_id=v_current_cycle AND user_id=v_creator) <> v_creator_points_before + 1 THEN
     RAISE EXCEPTION 'readded_action_was_not_rewarded_once';
   END IF;
 
@@ -364,7 +367,7 @@ BEGIN
 
   -- Aprovacao repetida nao repete Points.
   INSERT INTO public.contents(id, creator_id, title, content_type, status, visibility)
-  VALUES (v_pending_content, v_applicant, 'Conteudo Pendente', 'aula', 'pending', 'free');
+  VALUES (v_pending_content, v_applicant, 'Conteudo Pendente', 'aula', 'pending', 'pro');
   PERFORM set_config('request.jwt.claim.role', 'authenticated', true);
   PERFORM set_config('request.jwt.claim.sub', v_admin::text, true);
   PERFORM public.approve_content_v1(v_pending_content, 'content', 'curadoria teste');

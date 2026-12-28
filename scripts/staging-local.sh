@@ -20,7 +20,7 @@ fi
 grep -qx 'project_id = "classfy-staging"' "$workdir/supabase/config.toml"
 mkdir -p "$workdir/supabase/migrations"
 for migration in supabase/migrations/*.sql; do
-  # Exclude historical data and the earlier copies of three duplicated schemas.
+  # Ignore imported data, duplicate schemas and prospecting (missing base table).
   case "${migration##*/}" in
     20260407200000_import_data.sql|20260407200001_import_views.sql|\
     20260424000001_*|20260424000002_*|20260425000001_*|20261004120000_manual_prospecting_workspace.sql) continue ;;
@@ -32,6 +32,7 @@ done
 if ! supabase status --workdir "$workdir" >/dev/null 2>&1; then
   supabase start --workdir "$workdir" -x edge-runtime,logflare,vector,supavisor,studio,postgres-meta,imgproxy > "$workdir/start.log" 2>&1
 fi
+supabase migration up --local --workdir "$workdir" > "$workdir/migration.log" 2>&1
 supabase status --workdir "$workdir" -o json | python3 -c '
 import json, sys
 from pathlib import Path

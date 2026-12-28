@@ -4,6 +4,7 @@ import { formatBRL, officialPlans, type BillingPeriod, type OfficialPlan } from 
 import { readReferralClaim } from "@/lib/referrals/attribution";
 
 export function PlanCards() {
+  const staging = import.meta.env.MODE === "staging";
   const [period, setPeriod] = useState<BillingPeriod>("annual");
   const [selected, setSelected] = useState<OfficialPlan | null>(null);
   const [code, setCode] = useState("");
@@ -28,11 +29,11 @@ export function PlanCards() {
                 <strong>{formatBRL(plan[period])}</strong><span>/{period === "annual" ? "ano" : "mês"}</span>
               </div>
               <p>{period === "annual" ? formatBRL(plan.monthly) + "/mês sem fidelidade" : formatBRL(plan.annual) + "/ano parcelável"}</p>
-              <button className="plans-button plans-button--dark" onClick={() => {
+              {staging && <button className="plans-button plans-button--dark" onClick={() => {
                 setSelected(plan);
                 setSummary("");
                 setCode("");
-              }}>Escolher {plan.title}<ArrowRight size={16} /></button>
+              }}>Escolher {plan.title}<ArrowRight size={16} /></button>}
             </article>
           ))}
         </div>
@@ -41,6 +42,7 @@ export function PlanCards() {
           const referral = code.trim() || readReferralClaim()?.code;
           setSummary(`Simulação de ${selected.title} por ${formatBRL(selected[period])}. ${referral ? "Código informado: " + referral : "Sem código de indicação."}`);
         }}>
+          <p>Homologação local · Simulação sem cobrança</p>
           <h3>{selected.title} · {formatBRL(selected[period])} por {period === "annual" ? "ano" : "mês"}</h3>
           <label>Código de indicação (opcional)
             <input value={code} onChange={e => { setCode(e.target.value); setSummary(""); }}
