@@ -426,7 +426,7 @@ export default function Onboarding() {
                   </p>
                   <div className="ob-level">
                     <img className="ob-achievement" src="/onboarding/golden-achievement.svg" alt="Medalha dourada de conquista" />
-                    <strong className="ob-earned-title">Você <b>GANHOU</b> 20 points</strong>
+                    <strong className="ob-earned-title">Você <b>GANHOU</b> 20 pontos de experiência</strong>
                     <span>Seu bônus de boas-vindas ao concluir</span>
                     <div className="ob-track">
                       <i style={{ width: "100%" }} />
@@ -446,10 +446,9 @@ export default function Onboarding() {
                     <div>
                       <Users />
                       <span>
-                        <strong>Participação e ganhos</strong> Assistir e
-                        participar também podem gerar ganhos. Acompanhe sua
-                        participação em cada ciclo; os valores dependem das
-                        regras e da sua elegibilidade.
+                        <strong>Points em dinheiro</strong> Indicações convertidas,
+                        missões e prêmios são as principais formas de ganhar.
+                        A cada 100 Points liberados, você recebe R$ 1,00.
                       </span>
                     </div>
                     {isCreator && (
@@ -507,7 +506,7 @@ export default function Onboarding() {
                   <div className="ob-success">
                     <img className="ob-success-medal" src="/onboarding/golden-achievement.svg" alt="Medalha dourada de conquista" />
                     <strong>
-                      {preview ? "Demonstração concluída" : "+20 Points"}
+                      {preview ? "Demonstração concluída" : "+20 pontos de experiência"}
                     </strong>
                     <span>
                       {preview

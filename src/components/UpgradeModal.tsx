@@ -1,11 +1,8 @@
 import { ArrowRight, LockKeyhole, Sparkles } from "lucide-react";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { PlanOfferCard } from "@/components/plans/PlanOfferCard";
+import { officialPlans, formatBRL } from "@/config/officialPlans";
 import type { PaidPlan } from "@/config/planOffers";
-import { useSubscriptionCheckout } from "@/components/billing/SubscriptionCheckoutProvider";
-import { hasCurrentPaidPlan } from "@/lib/billing/subscriptionCheckout";
-import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 
 interface UpgradeModalProps {
@@ -15,22 +12,7 @@ interface UpgradeModalProps {
 }
 
 export const UpgradeModal = ({ open, onOpenChange, requiredPlan = "pro" }: UpgradeModalProps) => {
-  const { user, profile } = useAuth();
   const navigate = useNavigate();
-  const { startSubscription } = useSubscriptionCheckout();
-  const currentPlan = hasCurrentPaidPlan(profile) ? profile!.plan : "free";
-
-  const handleSubscribe = async (planType: PaidPlan) => {
-    if (!user) {
-      onOpenChange(false);
-      navigate("/auth");
-      return;
-    }
-    onOpenChange(false);
-    if (currentPlan === planType || (currentPlan === "premium" && planType === "pro")) navigate("/conta?tab=plan");
-    else startSubscription(planType);
-  };
-
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="upgrade-sheet w-full sm:w-[85%] sm:max-w-[900px] p-0 overflow-hidden border-l border-border">
@@ -41,19 +23,19 @@ export const UpgradeModal = ({ open, onOpenChange, requiredPlan = "pro" }: Upgra
               <span className="upgrade-sheet__eyebrow">ESCOLHA SEU RITMO</span>
               <h2>Continue de onde sua curiosidade levou você.</h2>
               <p>{requiredPlan === "premium" ? "Este conteúdo pede Premium. Veja o que o plano libera antes de escolher." : "Assista com mais liberdade e aprofunde seus estudos com a Classy."}</p>
-              <span className="upgrade-sheet__requirement"><LockKeyhole size={14} /> {requiredPlan === "premium" ? "Acesso necessário: Premium" : "Acesso necessário: Pro ou Premium"}</span>
+              <span className="upgrade-sheet__requirement"><LockKeyhole size={14} /> {requiredPlan === "premium" ? "Acesso necessário: Premium" : "Acesso por assinatura"}</span>
             </div>
             <div className="upgrade-sheet__cards">
-              {(["pro", "premium"] as const).map((plan) => (
-                <div className={requiredPlan === "premium" && plan === "pro" ? "upgrade-sheet__lower-plan" : ""} key={plan}>
-                  <PlanOfferCard
-                    plan={plan}
-                    compact
-                    current={currentPlan === plan}
-                    action={<button type="button" className={`plans-button ${plan === "premium" ? "plans-button--red" : "plans-button--dark"}`} disabled={requiredPlan === "premium" && plan === "pro" && currentPlan !== "pro"} onClick={() => handleSubscribe(plan)}>{requiredPlan === "premium" && plan === "pro" && currentPlan !== "pro" ? "Não libera este conteúdo" : currentPlan === plan ? "Gerenciar assinatura" : `${currentPlan === "free" ? "Escolher" : "Mudar para"} ${plan === "pro" ? "Pro" : "Premium"}`} <ArrowRight size={17} /></button>}
-                  />
-                  {requiredPlan === "premium" && plan === "pro" && <p className="upgrade-sheet__note">Pro não libera este conteúdo.</p>}
-                </div>
+              {officialPlans.filter(plan => requiredPlan !== "premium" || plan.id === "premium").map(plan => (
+                <article className="plans-price-card" key={plan.id}>
+                  <div className="plans-price-card__head"><h3>{plan.title}</h3></div>
+                  <p className="plans-price-card__intro">{formatBRL(plan.annual)} por ano, parcelável</p>
+                  <p>{formatBRL(plan.monthly)} por mês, sem fidelidade</p>
+                  <button type="button" className="plans-button plans-button--dark" onClick={() => {
+                    onOpenChange(false);
+                    navigate("/planos");
+                  }}>Ver oferta <ArrowRight size={16} /></button>
+                </article>
               ))}
             </div>
             <p className="upgrade-sheet__footer">Cancele quando quiser. <button type="button" onClick={() => { onOpenChange(false); navigate("/planos"); }}>Compare todos os benefícios <ArrowRight size={14} /></button></p>

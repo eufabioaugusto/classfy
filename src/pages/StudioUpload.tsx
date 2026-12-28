@@ -153,6 +153,8 @@ function StudioUpload() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [visibility, setVisibility] = useState<PublicationVisibility>(contentType === "aula" ? "pro" : "free");
+  const [sampleFormat, setSampleFormat] = useState<StandalonePublicationDraft["sampleFormat"]>("cut");
+  const [minimumTier, setMinimumTier] = useState<StandalonePublicationDraft["minimumTier"]>("fundador");
   const [price, setPrice] = useState("0");
   const [discount, setDiscount] = useState("0");
   const [tags, setTags] = useState<string[]>([]);
@@ -293,6 +295,8 @@ function StudioUpload() {
       title,
       description,
       visibility,
+      sampleFormat,
+      minimumTier,
       price,
       discount,
       tags,
@@ -319,6 +323,8 @@ function StudioUpload() {
       thumbnailUrl,
       title,
       videoProvider,
+      sampleFormat,
+      minimumTier,
       visibility,
     ],
   );
@@ -333,6 +339,8 @@ function StudioUpload() {
       setTitle(restored.title ?? "");
       setDescription(restored.description ?? "");
       setVisibility(restored.visibility ?? "free");
+      setSampleFormat(restored.sampleFormat ?? "cut");
+      setMinimumTier(restored.minimumTier ?? "fundador");
       setPrice(restored.price ?? "0");
       setDiscount(restored.discount ?? "0");
       setTags(restored.tags ?? []);
@@ -1613,6 +1621,17 @@ function StudioUpload() {
                 </div>
               </V2CardHeader>
               <V2CardContent className="studio-access-options">
+                {contentType === "short" && <label>Formato
+                  <select value={sampleFormat} onChange={event => setSampleFormat(event.target.value as typeof sampleFormat)}>
+                    <option value="cut">Corte</option><option value="vlog">Vlog</option><option value="trailer">Trailer</option>
+                  </select>
+                </label>}
+                {visibility === "pro" && <label>Plano mínimo
+                  <select value={minimumTier} onChange={event => setMinimumTier(event.target.value as typeof minimumTier)}>
+                    <option value="fundador">Fundador</option><option value="standard">Standard</option>
+                    <option value="plus">Plus</option><option value="premium">Premium</option>
+                  </select>
+                </label>}
                 {visibilityOptions.filter(option => contentType !== "aula" || option.id !== "free").map((option) => (
                   <button
                     key={option.id}

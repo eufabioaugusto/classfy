@@ -757,6 +757,13 @@ function WatchContent() {
       isPurchased: purchased,
     });
 
+    if (user) {
+      const { data: allowed } = await supabase.rpc("classfy_my_access", { p_item: item.id });
+      if (allowed === false) {
+        entitlement.hasAccess = false;
+        entitlement.reason = item.visibility === "paid" ? "purchase" : "plan";
+      }
+    }
     setIsPurchased(purchased);
     setHasAccess(entitlement.hasAccess);
     setRequiredUpgradePlan(entitlement.requiredPlan);

@@ -1,6 +1,6 @@
 import { GlobalClassy } from "@/components/classy/GlobalClassy";
 import { OnboardingGate } from "@/components/onboarding/OnboardingGate";
-import { captureReferral } from "@/lib/referrals/attribution";
+import { captureReferral, readReferralClaim } from "@/lib/referrals/attribution";
 import { AppNotifications } from "@/components/AppNotifications";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -139,14 +139,20 @@ function AppContent() {
       : <GlobalLoader label={loadingLabels[location.pathname]} />;
 
   useEffect(() => {
-    const referral = captureReferral(window.location.href);
-    if (!referral) return;
-    window.history.replaceState(window.history.state, '', referral.cleanPath);
-    if (referral.code) {
-      void supabase.functions.invoke('track-referral-click', {
-        body: { referral_code: referral.code },
-      }).then(({ error }) => { if (error) console.warn('Não foi possível registrar o clique de indicação.'); });
-    }
+    const url = new URL(window.location.href);
+    const code = url.searchParams.get("ref");
+    if (code === null) return;
+    url.searchParams.delete("ref");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    if (!/^[A-Za-z0-9_-]{3,50}$/.test(code) || readReferralClaim()) return;
+    const clickedAt = Date.now();
+    void supabase.rpc("classfy_valid_referral", { p_code: code }).then(({ data }) => {
+      if (!data || readReferralClaim()) return;
+      captureReferral(window.location.origin + "/?ref=" + encodeURIComponent(code), clickedAt);
+      if (import.meta.env.MODE !== "staging") {
+        void supabase.functions.invoke("track-referral-click", { body: { referral_code: code } });
+      }
+    });
   }, [location.search]);
 
   const mainRoutes = (

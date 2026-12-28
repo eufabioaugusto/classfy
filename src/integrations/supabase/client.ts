@@ -9,6 +9,15 @@ const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 // import { supabase } from "@/integrations/supabase/client";
 
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  global: import.meta.env.MODE === "staging" ? {
+    fetch: (input, init) => {
+      const url = new URL(input instanceof Request ? input.url : input.toString());
+      if (url.origin === SUPABASE_URL && url.pathname.startsWith("/functions/v1/")) {
+        return fetch(new URL(url.pathname.replace("/functions/v1/", "/__classfy/"), window.location.origin), init);
+      }
+      return fetch(input, init);
+    },
+  } : undefined,
   auth: {
     storage: localStorage,
     persistSession: true,

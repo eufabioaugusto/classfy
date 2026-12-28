@@ -56,6 +56,7 @@ export interface CourseModuleDraft {
 }
 
 export interface CoursePublicationDraft {
+  minimumTier?: "fundador" | "standard" | "plus" | "premium";
   title: string;
   description: string;
   thumbnailUrl: string;

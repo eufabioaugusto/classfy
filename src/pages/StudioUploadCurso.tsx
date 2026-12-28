@@ -323,6 +323,7 @@ function StudioUploadCurso() {
   const [description, setDescription] = useState("");
   const [thumbnailUrl, setThumbnailUrl] = useState("");
   const [thumbnailPreview, setThumbnailPreview] = useState("");
+  const [minimumTier, setMinimumTier] = useState<CoursePublicationDraft["minimumTier"]>("fundador");
   const [visibility, setVisibility] = useState<PublicationVisibility>("pro");
   const [price, setPrice] = useState("0");
   const [discount, setDiscount] = useState("0");
@@ -363,6 +364,7 @@ function StudioUploadCurso() {
       description,
       thumbnailUrl,
       visibility,
+      minimumTier,
       price,
       discount,
       level,
@@ -390,6 +392,7 @@ function StudioUploadCurso() {
       lessonOrder,
       level,
       modules,
+      minimumTier,
       price,
       requirements,
       tags,
@@ -405,7 +408,8 @@ function StudioUploadCurso() {
     setDescription(saved.description ?? "");
     setThumbnailUrl(saved.thumbnailUrl ?? "");
     setThumbnailPreview(saved.thumbnailUrl ?? "");
-    setVisibility(saved.visibility ?? "free");
+    setVisibility(saved.visibility ?? "pro");
+    setMinimumTier(saved.minimumTier ?? "fundador");
     setPrice(saved.price ?? "0");
     setDiscount(saved.discount ?? "0");
     setLevel(saved.level ?? "beginner");
@@ -1396,6 +1400,7 @@ function StudioUploadCurso() {
                 setTitle={setTitle}
                 setDescription={setDescription}
                 setVisibility={setVisibility}
+                setMinimumTier={setMinimumTier}
                 setPrice={setPrice}
                 setDiscount={setDiscount}
                 setLevel={setLevel}
@@ -1865,6 +1870,7 @@ function CourseInfoEditor(props: {
   setTitle: (value: string) => void;
   setDescription: (value: string) => void;
   setVisibility: (value: PublicationVisibility) => void;
+  setMinimumTier: (value: CoursePublicationDraft["minimumTier"]) => void;
   setPrice: (value: string) => void;
   setDiscount: (value: string) => void;
   setLevel: (value: CoursePublicationDraft["level"]) => void;
@@ -2005,6 +2011,12 @@ function CourseInfoEditor(props: {
         </V2CardHeader>
         <V2CardContent className="studio-publish-fields">
           <div className="studio-access-options">
+            {payload.visibility === "pro" && <label>Plano mínimo
+              <select value={payload.minimumTier} onChange={event => props.setMinimumTier(event.target.value as CoursePublicationDraft["minimumTier"])}>
+                <option value="fundador">Fundador</option><option value="standard">Standard</option>
+                <option value="plus">Plus</option><option value="premium">Premium</option>
+              </select>
+            </label>}
             {visibilityOptions.filter(option => option.id !== "free").map((option) => (
               <button
                 key={option.id}

@@ -73,6 +73,8 @@ export default function Carteira() {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [verified, setVerified] = useState(false);
+  const [redeemablePoints, setRedeemablePoints] = useState(0);
   const [loading, setLoading] = useState(true);
   const [wallet, setWallet] = useState<WalletRow | null>(null);
   const [withdrawAmount, setWithdrawAmount] = useState("");
@@ -86,11 +88,13 @@ export default function Carteira() {
   const fetchData = useCallback(async () => {
     if (!user) return;
     try {
-      const [walletRes, configRes, withdrawalsRes, rewardsRes] = await Promise.all([
+      const [walletRes, configRes, withdrawalsRes, rewardsRes, identity, awards] = await Promise.all([
         supabase.from("wallets").select("*").eq("user_id", user.id).single(),
         supabase.from("platform_settings").select("value").eq("key", "economic_v1").maybeSingle(),
         supabase.from("withdraw_requests").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
         supabase.from("reward_events").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(50),
+        supabase.from("classfy_identity_checks").select("verified_at").eq("user_id", user.id).is("revoked_at", null).maybeSingle(),
+        supabase.from("classfy_point_awards").select("points").eq("user_id", user.id),
       ]);
 
       if (walletRes.error) throw walletRes.error;
@@ -101,6 +105,8 @@ export default function Carteira() {
         if (typeof configuredMinimum === "number") setMinWithdrawalAmount(configuredMinimum);
       }
 
+      setVerified(Boolean(identity.data));
+      setRedeemablePoints((awards.data || []).reduce((sum, award) => sum + award.points, 0));
       setWithdrawHistory(withdrawalsRes.data || []);
       const rewards = rewardsRes.data || [];
       setRewardHistory(rewards);
@@ -143,6 +149,11 @@ export default function Carteira() {
   const handleWithdraw = async (event: React.FormEvent) => {
     event.preventDefault();
     setSubmitting(true);
+    if (!verified) {
+      toast({ title: "Verifique sua identidade antes de solicitar o Pix." });
+      setSubmitting(false);
+      return;
+    }
     const amount = Number.parseFloat(withdrawAmount);
 
     if (!amount || amount <= 0) {
@@ -246,6 +257,12 @@ export default function Carteira() {
               <V2Badge variant="neutral">PIX</V2Badge>
             </V2CardHeader>
             <V2CardContent>
+              <p>Points convertidos em dinheiro: {redeemablePoints.toLocaleString("pt-BR")} · 100 Points = R$ 1,00</p>
+              <p>{verified ? "Identidade verificada" : "Identidade pendente de verificação"}</p>
+              {!verified && import.meta.env.MODE === "staging" && <button type="button" onClick={async () => {
+                const { error } = await supabase.functions.invoke("classfy-verify-identity", { body: {} });
+                if (!error) await fetchData();
+              }}>Simular verificação de identidade</button>}
               <form onSubmit={handleWithdraw} className="economy-withdraw-form">
                 <V2Input
                   id="withdraw-amount"

@@ -78,7 +78,7 @@ function accountError(error: unknown, fallback: string) {
 }
 
 export default function Conta() {
-  const { user, loading: authLoading, role, refreshProfile } = useAuth();
+  const { user, loading: authLoading, role, refreshProfile, profile: authProfile } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const { startSubscription } = useSubscriptionCheckout();
@@ -183,7 +183,7 @@ export default function Conta() {
   const storeLabel = storeProvider === 'apple' ? 'App Store' : 'Google Play';
   const showStoreManagement = () => toast({ title: `Assinatura pela ${storeLabel}`, description: `Abra as assinaturas da ${storeLabel} para alterar ou cancelar o plano. Seu acesso é compartilhado com a web.` });
   const effectivePlan = paidPlanActive && (profile?.plan === "premium" || profile?.plan === "pro") ? profile.plan : "free";
-  const planLabel = effectivePlan === "premium" ? "Premium" : effectivePlan === "pro" ? "Pro" : "Free";
+  const planLabel = authProfile?.membership?.plan ? authProfile.membership.plan.charAt(0).toUpperCase() + authProfile.membership.plan.slice(1) : effectivePlan === "premium" ? "Premium" : effectivePlan === "pro" ? "Pro" : "Free";
 
   const verifyOwner = async (owner: string, epoch: number) => {
     const session = await supabase.auth.getSession();
@@ -960,10 +960,12 @@ export default function Conta() {
                     {effectivePlan === "free" && profile?.plan === "free" && <p className="account-v2__plan-validity">Explore conteúdos gratuitos e comece a aprender.</p>}
                   </div>
                   <div className="account-v2__plan-management">
-                    {(profile?.plan === "pro" || profile?.plan === "premium") && <Button variant="outline" size="sm" disabled={busy} onClick={() => storeProvider ? showStoreManagement() : void openBillingPortal()}><CreditCard className="h-4 w-4" aria-hidden="true" />{storeProvider ? `Gerenciar na ${storeLabel}` : 'Gerenciar na Stripe'}<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></Button>}
+                    {authProfile?.membership && <Button variant="outline" onClick={() => navigate("/planos")}>Gerenciar assinatura</Button>}
+                    {!authProfile?.membership && (profile?.plan === "pro" || profile?.plan === "premium") && <Button variant="outline" size="sm" disabled={busy} onClick={() => storeProvider ? showStoreManagement() : void openBillingPortal()}><CreditCard className="h-4 w-4" aria-hidden="true" />{storeProvider ? `Gerenciar na ${storeLabel}` : 'Gerenciar na Stripe'}<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></Button>}
                     <Button variant="ghost" size="sm" onClick={() => changeSection("billing")}><ReceiptText className="h-4 w-4" aria-hidden="true" />Ver cobranças</Button>
                   </div>
                 </div>
+                {import.meta.env.MODE === "staging" ? <Button onClick={() => navigate("/planos")}>Ver planos e preços</Button> : <>
                 <div className="account-v2__plan-options-heading"><h3>Encontre seu próximo passo</h3><p>Escolha o plano que acompanha seu jeito de aprender e criar.</p></div>
 
                 {/* Plan Cards Comparison */}
@@ -1064,6 +1066,7 @@ export default function Conta() {
                     </Button>
                   </div>
                 )}
+                </>}
               </CardContent>
             </Card>
           </TabsContent>

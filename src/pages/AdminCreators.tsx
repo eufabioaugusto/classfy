@@ -76,16 +76,16 @@ export default function AdminCreators() {
     }
   };
 
-  const handleApprove = async (request: CreatorRequest) => {
+  const handleApprove = async (request: CreatorRequest, modality: "curado" | "perfil_creator") => {
     const reason = window.prompt("Motivo da aprovação (obrigatório):");
     if (!reason?.trim()) return;
     setProcessingId(request.id);
     setError(null);
 
     try {
-      const { error: requestError } = await supabase.rpc('review_creator_request_v1', {
-        p_request_id: request.id,
-        p_approved: true,
+      const { error: requestError } = await supabase.rpc('classfy_review_creator', {
+        p_request: request.id,
+        p_modality: modality,
         p_reason: reason.trim(),
       });
       if (requestError) throw requestError;
@@ -227,9 +227,12 @@ export default function AdminCreators() {
                                 </>
                               )}
                             </Button>
+                            <Button size="sm" disabled={processingId === request.id} onClick={() => handleApprove(request, "curado")}>
+                              Aprovar Curado
+                            </Button>
                             <Button
                               size="sm"
-                              onClick={() => handleApprove(request)}
+                              onClick={() => handleApprove(request, "perfil_creator")}
                               disabled={processingId === request.id}
                               className="bg-green-600 hover:bg-green-700 text-white"
                             >
@@ -238,7 +241,7 @@ export default function AdminCreators() {
                               ) : (
                                 <>
                                   <CheckCircle className="w-4 h-4 mr-1" />
-                                  Aprovar
+                                  Aprovar Perfil Creator
                                 </>
                               )}
                             </Button>

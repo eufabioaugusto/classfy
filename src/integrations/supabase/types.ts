@@ -4286,6 +4286,33 @@ export type Database = {
           },
         ]
       }
+      classfy_memberships: {
+        Row: {
+          subscriber_id: string
+          subscription_id: string
+          checkout_id: string
+          plan: string
+          period: string
+          paid_until: string
+          canceled_at: string | null
+          superseded_at: string | null
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      classfy_identity_checks: {
+        Row: { user_id: string; verified_at: string; revoked_at: string | null; verification_reference: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      classfy_point_awards: {
+        Row: { user_id: string; category: string; evidence: string; awarded_at: string; year_month: string; points: number }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       waitlist: {
         Row: {
           created_at: string
@@ -4680,6 +4707,16 @@ export type Database = {
       }
     }
     Functions: {
+      classfy_valid_referral: { Args: { p_code: string }; Returns: boolean }
+      classfy_my_access: { Args: { p_item: string }; Returns: boolean }
+      classfy_base_award: { Args: Record<string, never>; Returns: number }
+      classfy_prize: { Args: { p_user: string; p_reference: string }; Returns: number }
+      classfy_checkout: {
+        Args: { p_plan: string; p_period: string; p_installments: number; p_code?: string; p_click?: string; p_clicked_at?: string }
+        Returns: { id: string; price_cents: number }
+      }
+      classfy_review_creator: { Args: { p_request: string; p_modality: string; p_reason: string }; Returns: Json }
+      classfy_approve_piece: { Args: { p_piece: string; p_kind: string }; Returns: Json }
       get_referral_program_terms_v1: { Args: Record<PropertyKey, never>; Returns: Json }
       abandon_media_asset: {
         Args: { p_media_asset_id: string }

@@ -14,6 +14,7 @@ type CreatorStatus = 'none' | 'pending' | 'approved' | 'rejected';
 
 interface UserProfile {
   plan: PlanType;
+  membership?: { plan: string; paid_until: string; canceled_at: string | null } | null;
   plan_expires_at: string | null;
   creator_status: CreatorStatus;
   creator_channel_name: string | null;
@@ -68,7 +69,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         .single();
 
       if (profileData) {
-        setProfile(profileData);
+        const { data: membership } = await supabase.from("classfy_memberships")
+          .select("plan, paid_until, canceled_at").eq("subscriber_id", userId)
+          .is("superseded_at", null).gt("paid_until", new Date().toISOString()).maybeSingle();
+        setProfile({ ...profileData, membership });
+        await supabase.rpc("classfy_base_award");
       }
 
       // Fetch all user roles (user can have multiple)

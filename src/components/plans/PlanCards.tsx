@@ -1,10 +1,17 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 import { ArrowRight } from "lucide-react";
 import { formatBRL, officialPlans, type BillingPeriod, type OfficialPlan } from "@/config/officialPlans";
-import { readReferralClaim } from "@/lib/referrals/attribution";
+import { startOfficialCheckout } from "@/lib/billing/officialCheckout";
 
 export function PlanCards() {
   const staging = import.meta.env.MODE === "staging";
+  const { user, refreshProfile, profile } = useAuth();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const [installments, setInstallments] = useState(1);
   const [period, setPeriod] = useState<BillingPeriod>("annual");
   const [selected, setSelected] = useState<OfficialPlan | null>(null);
   const [code, setCode] = useState("");
@@ -18,7 +25,7 @@ export function PlanCards() {
           <p>O anual pode ser parcelado. O mensal é sem fidelidade.</p>
           <div className="plans-period" role="group" aria-label="Período de cobrança">
             <button aria-pressed={period === "annual"} onClick={() => { setPeriod("annual"); setSummary(""); }}>Anual parcelável</button>
-            <button aria-pressed={period === "monthly"} onClick={() => { setPeriod("monthly"); setSummary(""); }}>Mensal</button>
+            <button aria-pressed={period === "monthly"} onClick={() => { setPeriod("monthly"); setInstallments(1); setSummary(""); }}>Mensal</button>
           </div>
         </div>
         <div className="plans-pricing__grid">
@@ -29,26 +36,48 @@ export function PlanCards() {
                 <strong>{formatBRL(plan[period])}</strong><span>/{period === "annual" ? "ano" : "mês"}</span>
               </div>
               <p>{period === "annual" ? formatBRL(plan.monthly) + "/mês sem fidelidade" : formatBRL(plan.annual) + "/ano parcelável"}</p>
-              {staging && <button className="plans-button plans-button--dark" onClick={() => {
+              <button className="plans-button plans-button--dark" onClick={() => {
                 setSelected(plan);
                 setSummary("");
                 setCode("");
-              }}>Escolher {plan.title}<ArrowRight size={16} /></button>}
+              }}>Escolher {plan.title}<ArrowRight size={16} /></button>
             </article>
           ))}
         </div>
-        {selected && <form className="plans-checkout" onSubmit={event => {
+        {staging && profile?.membership && <div className="plans-checkout">
+          <p>Seu plano {officialPlans.find(plan => plan.id === profile.membership?.plan)?.title} está ativo até {new Date(profile.membership.paid_until).toLocaleDateString("pt-BR")}.</p>
+          {profile.membership.canceled_at ? <p>Renovação cancelada. O acesso continua até o vencimento.</p> :
+            <button className="plans-button plans-button--dark" disabled={busy} onClick={async () => {
+              setBusy(true);
+              const { error } = await supabase.functions.invoke("classfy-cancel", { body: {} });
+              if (error) setSummary("Não foi possível cancelar.");
+              else await refreshProfile();
+              setBusy(false);
+            }}>Cancelar renovação</button>}
+        </div>}
+        {selected && !profile?.membership && <form className="plans-checkout" onSubmit={event => {
           event.preventDefault();
-          const referral = code.trim() || readReferralClaim()?.code;
-          setSummary(`Simulação de ${selected.title} por ${formatBRL(selected[period])}. ${referral ? "Código informado: " + referral : "Sem código de indicação."}`);
+          if (!user) { navigate("/auth", { state: { from: "/planos" } }); return; }
+          if (busy) return;
+          setBusy(true);
+          void startOfficialCheckout(selected, period, installments, code).then(async result => {
+            if (result.url) { window.location.assign(result.url); return; }
+            await refreshProfile();
+            setSummary(`Assinatura simulada de ${selected.title} confirmada. Acesso até ${new Date(result.paid_until).toLocaleDateString("pt-BR")}.`);
+          }).catch(error => setSummary(error.message)).finally(() => setBusy(false));
         }}>
-          <p>Homologação local · Simulação sem cobrança</p>
+          {staging && <p>Homologação local · Simulação sem cobrança</p>}
           <h3>{selected.title} · {formatBRL(selected[period])} por {period === "annual" ? "ano" : "mês"}</h3>
+          {period === "annual" && staging && <label>Parcelas simuladas
+            <select value={installments} onChange={e => setInstallments(Number(e.target.value))}>
+              {Array.from({ length: 12 }, (_, i) => <option key={i} value={i+1}>{i+1}x de {formatBRL(Math.floor(selected.annual / (i+1)))}{selected.annual % (i+1) ? " · ajuste de centavos" : ""}</option>)}
+            </select>
+          </label>}
           <label>Código de indicação (opcional)
             <input value={code} onChange={e => { setCode(e.target.value); setSummary(""); }}
               pattern="[A-Za-z0-9_\-]{3,50}" maxLength={50} />
           </label>
-          <button className="plans-button plans-button--dark" type="submit">Simular checkout</button>
+          <button className="plans-button plans-button--dark" type="submit" disabled={busy}>{!user ? "Entrar para assinar" : staging ? "Simular checkout" : "Continuar para pagamento"}</button>
           <p role="status">{summary}</p>
         </form>}
       </div>

@@ -15,6 +15,8 @@ export type MediaUploadState =
   | "abandoned";
 
 export interface StandalonePublicationDraft {
+  sampleFormat?: "cut" | "vlog" | "trailer";
+  minimumTier?: "fundador" | "standard" | "plus" | "premium";
   title: string;
   description: string;
   visibility: PublicationVisibility;
@@ -97,8 +99,8 @@ export const visibilityOptions = [
   },
   {
     id: "pro" as const,
-    label: "Pro",
-    description: "Disponível para assinantes Pro",
+    label: "Assinatura",
+    description: "Escolha o plano mínimo para este conteúdo",
   },
   {
     id: "premium" as const,

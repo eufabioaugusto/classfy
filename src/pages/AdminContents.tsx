@@ -114,6 +114,14 @@ export default function AdminContents() {
   const handleApprove = async (contentId: string) => {
     const content = contents.find((c) => c.id === contentId);
     if (!content) return;
+    if (import.meta.env.MODE === "staging" && !content.is_revision) {
+      const kind = window.prompt("Etapa da peça: episode (episódio-teste), probation (probação) ou long (peça longa).");
+      if (!kind) return;
+      const { error } = await supabase.rpc("classfy_approve_piece", { p_piece: content.source_id, p_kind: kind });
+      if (error) toast.error("Aprovação bloqueada. Confira a modalidade e a etapa do creator.");
+      else { toast.success("Peça aprovada."); await fetchPendingContents(); }
+      return;
+    }
     const reason = window.prompt("Motivo da aprovação (obrigatório):");
     if (!reason?.trim()) return;
     setProcessingId(contentId);
