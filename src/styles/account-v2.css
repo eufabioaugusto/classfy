@@ -168,6 +168,10 @@
   .account-v2__current-plan-copy { flex-basis:50%; }
   .account-v2__plan-management { flex-direction:row; flex-wrap:wrap; align-items:center; }
 }
+@media (max-width: 767px) {
+  /* Keep the last action above the fixed Classy composer and mobile navigation. */
+  .account-v2 { padding-bottom:calc(10rem + env(safe-area-inset-bottom)); }
+}
 @media (max-width: 650px) {
   .account-v2__profile-layout { grid-template-columns:1fr; gap:1.25rem; }
   .account-v2__identity { display:grid; grid-template-columns:1fr auto; align-items:center; gap:1rem; padding:0 0 1.25rem; border-bottom:1px solid var(--cf2-border); }

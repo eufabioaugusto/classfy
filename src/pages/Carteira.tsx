@@ -235,7 +235,7 @@ export default function Carteira() {
             </div>
             <div className="economy-balance-hero__bottom economy-level">
               <div className="economy-level__row">
-                <span className="economy-panel-copy">Total gerado na plataforma</span>
+                <span className="economy-panel-copy">Créditos brutos antes de estornos</span>
                 <strong className="economy-level__value">{formatMoney(Number(wallet.total_earned || 0))}</strong>
               </div>
               <div className="economy-level__row mt-3">
@@ -305,7 +305,7 @@ export default function Carteira() {
           <div className="economy-metric-grid">
             {[
               { Icon: Clock, label: "Aguardando liberação", value: formatMoney(Number(wallet.pending_balance || 0)), detail: "Ainda não disponível para saque" },
-              { Icon: ArrowUpRight, label: "Total gerado", value: formatMoney(Number(wallet.total_earned || 0)), detail: "Desde a abertura da conta" },
+              { Icon: ArrowUpRight, label: "Créditos brutos", value: formatMoney(Number(wallet.total_earned || 0)), detail: "Antes de estornos" },
               { Icon: ArrowDownRight, label: "Total sacado", value: formatMoney(Number(wallet.total_withdrawn || 0)), detail: "Já recebido por você" },
               { Icon: Calendar, label: "Points de atividade no mês", value: Math.floor(stats.thisMonth).toLocaleString("pt-BR"), detail: "Nos 50 registros mais recentes" },
             ].map(({ Icon, label, value, detail }) => (

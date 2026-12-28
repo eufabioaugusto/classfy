@@ -275,7 +275,7 @@ export default function Studio() {
               <StudioMetricCard icon={Video} label="Publicações" value={stats.totalContents} detail={stats.pendingContents > 0 ? `${stats.pendingContents} em análise` : "Catálogo total"} tone="accent" />
               <StudioMetricCard icon={Eye} label="Visualizações" value={stats.totalViews.toLocaleString("pt-BR")} detail="Em todo o catálogo" tone="success" trend={stats.viewsTrend > 0 ? `+${stats.viewsTrend.toFixed(0)}% na semana` : undefined} />
               <StudioMetricCard icon={Users} label="Seguidores" value={stats.followers.toLocaleString("pt-BR")} detail="Pessoas acompanhando você" />
-              <StudioMetricCard icon={CircleDollarSign} label="Total gerado" value={stats.earnings.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} detail="Valor acumulado na carteira" tone="warning" />
+              <StudioMetricCard icon={CircleDollarSign} label="Créditos brutos" value={stats.earnings.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} detail="Antes de estornos" tone="warning" />
             </div>
           </section>
 

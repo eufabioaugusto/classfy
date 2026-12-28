@@ -674,7 +674,7 @@ export default function Conta() {
                         <CardContent className="p-6 space-y-2">
                           <div className="flex items-center gap-2 text-muted-foreground">
                             <TrendingUp className="w-4 h-4" />
-                            <span className="text-xs font-medium uppercase tracking-wider">Total Ganho</span>
+                            <span className="text-xs font-medium uppercase tracking-wider">Créditos brutos</span>
                           </div>
                           <p className="text-3xl font-bold text-green-600 dark:text-green-400">
                             R$ {wallet?.total_earned?.toFixed(2) || "0.00"}
