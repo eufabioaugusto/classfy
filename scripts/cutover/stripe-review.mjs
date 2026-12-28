@@ -44,8 +44,9 @@ const db = {
 class Stripe {
   prices={retrieve:async()=>({id:"price_fixture",active:true,livemode:false,currency:"brl",unit_amount:1990,recurring:{interval:"month",interval_count:1}})};
   checkout={sessions:{create:async options=>{
-    assert.equal(options.success_url,origin+"/planos?checkout=returned");
-    assert.equal(options.cancel_url,origin+"/planos?checkout=canceled");
+    const callback=env.SUPABASE_URL+"/functions/v1/classfy-checkout-return";
+    assert.equal(options.success_url,callback+"?checkout=returned");
+    assert.equal(options.cancel_url,callback+"?checkout=canceled");
     assert.equal(options.subscription_data.metadata.classfy_checkout_id,quote.id);
     return {id:"cs_test_fixture",livemode:false,url:"https://checkout.stripe.com/c/pay/cs_test_fixture"};
   }}};
@@ -77,6 +78,13 @@ async function entry(name) {
   return endpoint;
 }
 const checkout=await entry("classfy-checkout");
+const checkoutReturn=await entry("classfy-checkout-return");
+for (const result of ["returned","canceled"]) {
+  const response=await checkoutReturn(new Request("https://example.invalid/?checkout="+result));
+  assert.equal(response.status,200);
+  assert.match(await response.text(),/aba da Classfy/);
+}
+assert.equal((await checkoutReturn(new Request("https://example.invalid/",{method:"POST"}))).status,405);
 const cancel=await entry("classfy-cancel");
 const webhook=await entry("stripe-webhook");
 const request=(source=origin)=>new Request("http://127.0.0.1/",{method:"POST",headers:{origin:source,authorization:"Bearer fixture"},body:JSON.stringify({checkoutId:quote.id})});

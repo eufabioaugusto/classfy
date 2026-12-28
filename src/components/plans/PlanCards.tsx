@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { clearReferralClaim } from "@/lib/referrals/attribution";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,6 +18,34 @@ export function PlanCards() {
   const [selected, setSelected] = useState<OfficialPlan | null>(null);
   const [code, setCode] = useState("");
   const [summary, setSummary] = useState("");
+  const [pending, setPending] = useState<{ checkoutId: string; userId: string } | null>(null);
+
+  useEffect(() => {
+    if (!pending || pending.userId !== user?.id) return;
+    let stopped = false;
+    let timer: number;
+    const deadline = Date.now() + 5 * 60_000;
+    const check = async () => {
+      const { data } = await supabase.from("classfy_memberships").select("checkout_id")
+        .eq("subscriber_id", pending.userId).eq("checkout_id", pending.checkoutId)
+        .is("superseded_at", null).gt("paid_until", new Date().toISOString()).maybeSingle();
+      if (stopped) return;
+      if (data) {
+        clearReferralClaim();
+        setPending(null);
+        setSelected(null);
+        setSummary("Assinatura confirmada.");
+        await refreshProfile();
+      } else if (Date.now() < deadline) {
+        timer = window.setTimeout(check, 4000);
+      } else {
+        setSummary("A confirmação ainda está pendente. Atualize a página antes de tentar pagar novamente.");
+        setPending(null);
+      }
+    };
+    void check();
+    return () => { stopped = true; window.clearTimeout(timer); };
+  }, [pending, user?.id, refreshProfile]);
 
   return (
     <section id="plans" className="plans-pricing" aria-labelledby="plans-pricing-title">
@@ -24,10 +53,10 @@ export function PlanCards() {
         {preview && <p role="status">Preview · Assinaturas de teste</p>}
         <div className="plans-section-heading">
           <h2 id="plans-pricing-title">Escolha seu plano</h2>
-          <p>O anual pode ser parcelado. O mensal é sem fidelidade.</p>
+          <p>{preview ? "O anual é cobrado em parcela única." : "O anual pode ser parcelado."} O mensal é sem fidelidade.</p>
           <div className="plans-period" role="group" aria-label="Período de cobrança">
-            <button aria-pressed={period === "annual"} onClick={() => { setPeriod("annual"); setSummary(""); }}>Anual parcelável</button>
-            <button aria-pressed={period === "monthly"} onClick={() => { setPeriod("monthly"); setInstallments(1); setSummary(""); }}>Mensal</button>
+            <button disabled={busy || !!pending} aria-pressed={period === "annual"} onClick={() => { setPeriod("annual"); setSummary(""); }}>{preview ? "Anual" : "Anual parcelável"}</button>
+            <button disabled={busy || !!pending} aria-pressed={period === "monthly"} onClick={() => { setPeriod("monthly"); setInstallments(1); setSummary(""); }}>Mensal</button>
           </div>
         </div>
         <div className="plans-pricing__grid">
@@ -37,8 +66,8 @@ export function PlanCards() {
               <div className="plans-price-card__price">
                 <strong>{formatBRL(plan[period])}</strong><span>/{period === "annual" ? "ano" : "mês"}</span>
               </div>
-              <p>{period === "annual" ? formatBRL(plan.monthly) + "/mês sem fidelidade" : formatBRL(plan.annual) + "/ano parcelável"}</p>
-              <button className="plans-button plans-button--dark" onClick={() => {
+              <p>{period === "annual" ? formatBRL(plan.monthly) + "/mês sem fidelidade" : formatBRL(plan.annual) + (preview ? "/ano" : "/ano parcelável")}</p>
+              <button disabled={busy || !!pending} className="plans-button plans-button--dark" onClick={() => {
                 setSelected(plan);
                 setSummary("");
                 setCode("");
@@ -60,13 +89,23 @@ export function PlanCards() {
         {selected && !profile?.membership && <form className="plans-checkout" onSubmit={event => {
           event.preventDefault();
           if (!user) { navigate("/auth", { state: { from: "/planos" } }); return; }
-          if (busy) return;
+          if (busy || pending) return;
+          const payment = preview ? window.open("about:blank", "_blank") : null;
+          if (preview && !payment) { setSummary("Permita a abertura de uma nova aba para pagar."); return; }
+          if (payment) payment.opener = null;
           setBusy(true);
           void startOfficialCheckout(selected, period, installments, code).then(async result => {
+            if (result.url && payment) {
+              if (payment.closed) throw new Error("A aba de pagamento foi fechada.");
+              payment.location.replace(result.url);
+              setPending({ checkoutId: result.checkoutId, userId: user.id });
+              setSummary("Conclua o pagamento na outra aba. A confirmação aparecerá aqui.");
+              return;
+            }
             if (result.url) { window.location.assign(result.url); return; }
             await refreshProfile();
             setSummary(`Assinatura simulada de ${selected.title} confirmada. Acesso até ${new Date(result.paid_until).toLocaleDateString("pt-BR")}.`);
-          }).catch(error => setSummary(error.message)).finally(() => setBusy(false));
+          }).catch(error => { payment?.close(); setSummary(error.message); }).finally(() => setBusy(false));
         }}>
           {staging && <p>Homologação local · Simulação sem cobrança</p>}
           {preview && <p>Stripe em modo de teste · Pagamento em parcela única</p>}
@@ -80,7 +119,8 @@ export function PlanCards() {
             <input value={code} onChange={e => { setCode(e.target.value); setSummary(""); }}
               pattern="[A-Za-z0-9_\-]{3,50}" maxLength={50} />
           </label>
-          <button className="plans-button plans-button--dark" type="submit" disabled={busy}>{!user ? "Entrar para assinar" : staging ? "Simular checkout" : "Continuar para pagamento"}</button>
+          <button className="plans-button plans-button--dark" type="submit" disabled={busy || !!pending}>{!user ? "Entrar para assinar" : staging ? "Simular checkout" : "Continuar para pagamento"}</button>
+          {pending && <button type="button" onClick={() => { setPending(null); setSummary("Confira se o pagamento foi concluído antes de tentar novamente."); }}>Parar de acompanhar</button>}
           <p role="status">{summary}</p>
         </form>}
       </div>

@@ -141,5 +141,8 @@ verify_jwt = true
 [functions.classfy-checkout]
 verify_jwt = true
 
+[functions.classfy-checkout-return]
+verify_jwt = false
+
 [functions.classfy-cancel]
 verify_jwt = true

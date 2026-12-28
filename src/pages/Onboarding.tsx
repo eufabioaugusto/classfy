@@ -475,7 +475,7 @@ export default function Onboarding() {
                   {officialPlans.map(plan => (
                     <div className="ob-plan" key={plan.id}>
                       <Crown />
-                      <div><strong>{plan.title}</strong><span>Anual parcelável</span></div>
+                      <div><strong>{plan.title}</strong><span>{import.meta.env.MODE === "preview" ? "Anual em parcela única" : "Anual parcelável"}</span></div>
                       <div className="ob-plan-price"><b>{formatBRL(plan.annual)}</b><small>/ano</small></div>
                     </div>
                   ))}

@@ -29,7 +29,7 @@ export const UpgradeModal = ({ open, onOpenChange, requiredPlan = "pro" }: Upgra
               {officialPlans.filter(plan => requiredPlan !== "premium" || plan.id === "premium").map(plan => (
                 <article className="plans-price-card" key={plan.id}>
                   <div className="plans-price-card__head"><h3>{plan.title}</h3></div>
-                  <p className="plans-price-card__intro">{formatBRL(plan.annual)} por ano, parcelável</p>
+                  <p className="plans-price-card__intro">{formatBRL(plan.annual)} por ano{import.meta.env.MODE === "preview" ? " em parcela única" : ", parcelável"}</p>
                   <p>{formatBRL(plan.monthly)} por mês, sem fidelidade</p>
                   <button type="button" className="plans-button plans-button--dark" onClick={() => {
                     onOpenChange(false);

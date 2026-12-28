@@ -3,11 +3,14 @@ import { transformWithEsbuild } from 'vite';
 
 // Use the same reviewed content in the React pages and public HTML documents.
 const source = await readFile(new URL('../src/content/legal.ts', import.meta.url), 'utf8');
-const { code } = await transformWithEsbuild(source, 'legal.ts', { loader: 'ts', format: 'esm' });
+const preview = process.argv[2] === 'dist-preview';
+const { code } = await transformWithEsbuild(source, 'legal.ts', {
+  loader: 'ts', format: 'esm',
+  define: { 'import.meta.env.MODE': JSON.stringify(preview ? 'preview' : 'production') },
+});
 const { contact, privacy, terms } = await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
 const escape = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const links = '<nav aria-label="Informações legais"><a href="/privacidade">Política de Privacidade</a><a href="/termos">Termos de Uso</a></nav>';
-const preview = process.argv[2] === 'dist-preview';
 const output = new URL(preview ? '../dist-preview/legal/' : '../dist/legal/', import.meta.url);
 await mkdir(output, { recursive: true });
 for (const [path, title, sections] of [

@@ -64,6 +64,7 @@ if (process.argv.includes("--build")) {
   execFileSync("npm", ["run","build:preview"], { env: { ...env, PATH: process.env.PATH, HOME: process.env.HOME, npm_config_offline: "true" }, stdio:"pipe", encoding:"utf8", maxBuffer: 1024*1024 });
   const paths = readdirSync("dist-preview", { recursive:true }).filter(path=>/\.(html|js)$/.test(path));
   assert.ok(paths.includes("legal/termos.html") && paths.includes("legal/privacidade.html"));
+  assert.match(readFileSync("dist-preview/legal/termos.html","utf8"), /anual é cobrado em parcela única/);
   const output = paths.map(path=>readFileSync("dist-preview/"+path,"utf8")).join("\n");
   assert.ok(output.includes(url) && output.includes(creators));
   assert.ok(!/jeqezibfollsvdknfebj|ezoprzrsclxbwipogxmn|sb_secret_|sk_live_|SUPABASE_SERVICE_ROLE_KEY/.test(output));

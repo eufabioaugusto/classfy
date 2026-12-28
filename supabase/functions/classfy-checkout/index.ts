@@ -44,11 +44,12 @@ Deno.serve(async request => {
       .eq("subscriber_id", user.id).is("superseded_at", null).gt("paid_until", new Date().toISOString()).maybeSingle();
     if (currentError || current) return new Response(null, { status: 409, headers });
     const metadata = { classfy_checkout_id: quote.id, user_id: user.id };
+    const callback = Deno.env.get("SUPABASE_URL") + "/functions/v1/classfy-checkout-return";
     const session = await stripe.checkout.sessions.create({
       mode: "subscription", line_items: [{ price: price.id, quantity: 1 }],
       metadata, subscription_data: { metadata },
-      success_url: origin + "/planos?checkout=returned",
-      cancel_url: origin + "/planos?checkout=canceled",
+      success_url: callback + "?checkout=returned",
+      cancel_url: callback + "?checkout=canceled",
     }, { idempotencyKey: "classfy-checkout-" + quote.id });
     if (session.livemode || !session.url || !session.id.startsWith("cs_test_")) {
       return new Response(null, { status: 409, headers });

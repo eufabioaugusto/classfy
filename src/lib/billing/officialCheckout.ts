@@ -27,5 +27,5 @@ export async function startOfficialCheckout(plan: OfficialPlan, period: BillingP
       throw new Error("Destino do checkout recusado.");
     }
   } else clearReferralClaim();
-  return result.data;
+  return { ...result.data, checkoutId: quote.id };
 }
