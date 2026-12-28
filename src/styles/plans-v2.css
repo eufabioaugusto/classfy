@@ -250,13 +250,14 @@
   .plans-compare .plans-container { width: calc(100% - 24px); }
   .plans-compare table { min-width: 0; table-layout: fixed; }
   .plans-compare thead th:first-child { width: 32%; }
+  .plans-compare thead th:nth-child(2) { width: 12%; }
   .plans-compare th, .plans-compare td { padding: 12px 2px; }
   .plans-compare th:first-child { padding-left: 8px; }
   .plans-compare thead th, .plans-compare tbody th { font-size: clamp(11px, 3.25vw, 14px); line-height: 1.35; }
   .plans-compare thead small { font-size: 11px; color: #585b65; }
   .plans-compare thead small span { display: block; }
   .plans-compare tfoot button { padding: 6px 0; width: 100%; min-height: 44px; font-size: clamp(10px, 3vw, 13px); }
-  .plans-compare tfoot button span, .plans-compare tfoot td:nth-child(2) { font-size: 0; }
+  .plans-compare tfoot td:nth-child(2) { font-size: 0; }
   .plans-compare tfoot button span { display: none; }
   .plans-compare__minus { color: #767780; }
   .plans-compare tbody th { overflow-wrap: anywhere; }
@@ -321,6 +322,13 @@
 }
 
 @media (max-width: 375px) {
+  .plans-compare thead th:first-child { width: 31%; }
+  .plans-compare thead th:nth-child(2) { width: 11%; }
+  .plans-compare thead th, .plans-compare tbody th { font-size: 11px; }
+  .plans-compare thead small { font-size: 10px; }
+  .plans-compare th, .plans-compare td { padding-inline: 1px; }
+  .plans-compare th:first-child { padding-left: 5px; }
+  .plans-compare tfoot button { font-size: 10px; }
   .plans-pricing__grid .plans-price-card { padding: 18px; }
   .plans-pricing__grid .plans-price-card__head h3 { font-size: 22px; }
   .plans-pricing__grid .plans-price-card__icon { width: 32px; height: 32px; }
