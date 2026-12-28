@@ -152,7 +152,7 @@ function StudioUpload() {
   const [originalStatus, setOriginalStatus] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [visibility, setVisibility] = useState<PublicationVisibility>("free");
+  const [visibility, setVisibility] = useState<PublicationVisibility>(contentType === "aula" ? "pro" : "free");
   const [price, setPrice] = useState("0");
   const [discount, setDiscount] = useState("0");
   const [tags, setTags] = useState<string[]>([]);
@@ -1613,7 +1613,7 @@ function StudioUpload() {
                 </div>
               </V2CardHeader>
               <V2CardContent className="studio-access-options">
-                {visibilityOptions.map((option) => (
+                {visibilityOptions.filter(option => contentType !== "aula" || option.id !== "free").map((option) => (
                   <button
                     key={option.id}
                     type="button"

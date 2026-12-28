@@ -15,6 +15,7 @@ interface WaitlistEntry {
   email: string;
   type: "creator" | "consumer";
   niche: string | null;
+  pitch: string | null;
   social_url: string | null;
   followers_range: string | null;
   created_at: string;
@@ -138,6 +139,7 @@ export default function AdminWaitlist() {
                     <th className="text-left p-4">Nicho</th>
                     <th className="text-left p-4">Seguidores</th>
                     <th className="text-left p-4">Perfil</th>
+                    <th className="text-left p-4">Proposta</th>
                     <th className="text-left p-4">Data</th>
                   </tr>
                 </thead>
@@ -175,6 +177,7 @@ export default function AdminWaitlist() {
                           <span className="text-muted-foreground">—</span>
                         )}
                       </td>
+                      <td className="p-4 min-w-64 whitespace-pre-wrap break-words">{entry.pitch || "—"}</td>
                       <td className="p-4 text-muted-foreground">
                         {new Date(entry.created_at).toLocaleDateString("pt-BR")}
                       </td>

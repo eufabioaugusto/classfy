@@ -340,6 +340,12 @@ export default function Index() {
       contentClassName={`cf2-home-main flex flex-1 flex-col items-center justify-start ${isExploreMode ? "cf2-home-main--explore" : "cf2-home-main--focus"}`}
     >
 
+          {!user && (
+            <nav className="flex justify-center gap-5 py-3 text-sm" aria-label="Conheça a Classfy">
+              <a href="/planos">Planos</a>
+              {import.meta.env.MODE === "staging" && <a href="http://127.0.0.1:3219/">Seja creator</a>}
+            </nav>
+          )}
           {/* Modals */}
           <ConversionModal open={modalOpen} onOpenChange={setModalOpen} reason={modalReason} />
           <UpgradeModal open={showUpgradeModal} onOpenChange={setShowUpgradeModal} requiredPlan={requiredUpgradePlan} />
@@ -433,7 +439,7 @@ export default function Index() {
                   {hasSearched && !user && searchResults.length > 0 && (
                     <div className="mt-6 p-4 bg-cinematic-accent/10 border border-cinematic-accent/20 rounded-lg text-center">
                       <p className="text-foreground/80 text-sm mb-3">
-                        Crie sua conta grátis para ganhar recompensas com suas ações.
+                        Crie sua conta grátis para acompanhar suas indicações, missões e prêmios.
                       </p>
                       <Button
                         size="sm"

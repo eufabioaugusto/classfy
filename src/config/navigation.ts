@@ -41,7 +41,7 @@ export const mainNavigation: NavigationItem[] = [
   { title: "Salvos", url: "/salvos", icon: Bookmark },
   { title: "Recompensas", url: "/recompensas", icon: Trophy },
   { title: "Carteira", url: "/carteira", icon: DollarSign },
-  { title: "Classfy Premium", url: "/planos", icon: Crown, highlight: true },
+  { title: "Planos", url: "/planos", icon: Crown, highlight: true },
 ];
 
 export const studioNavigation: NavigationItem[] = [

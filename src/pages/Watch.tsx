@@ -412,6 +412,12 @@ function WatchContent() {
           .eq("course_id", id)
           .order("order_index", { ascending: true });
 
+        for (const module of modules ?? []) {
+          module.lessons.sort((a, b) => a.order_index - b.order_index);
+          for (const lesson of module.lessons) {
+            lesson.is_preview = module.order_index === 0 && lesson.order_index === 0;
+          }
+        }
         setCourseModules(modules || []);
 
         if (modules?.[0]?.lessons?.[0]) {
@@ -742,7 +748,7 @@ function WatchContent() {
     }
 
     const entitlement = evaluateContentEntitlement({
-      visibility: item.visibility,
+      visibility: item.visibility === "free" && (itemType === "course" || item.content_type === "aula") ? "pro" : item.visibility,
       userPlan: profile?.plan,
       isAuthenticated: Boolean(user),
       isOwner: Boolean(user && item.creator_id === user.id),
@@ -1106,7 +1112,7 @@ function WatchContent() {
       >
         {/* First child: Player area (or blocked overlay) */}
         <div className="bg-black">
-          {!hasAccess && accessBlockedReason ? (
+          {!hasAccess && accessBlockedReason && !(isCourse && currentLesson?.is_preview) ? (
             <AccessBlockedOverlay
               compact
               reason={accessBlockedReason}
@@ -1442,7 +1448,7 @@ function WatchContent() {
                 className={`min-w-0 space-y-3 sm:space-y-4 ${theaterMode ? "w-full" : "flex-1"}`}
               >
                 {/* Access Blocked Overlay - shown when user doesn't have access */}
-                {!hasAccess && accessBlockedReason ? (
+                {!hasAccess && accessBlockedReason && !(isCourse && currentLesson?.is_preview) ? (
                   <AccessBlockedOverlay
                     reason={accessBlockedReason}
                     requiredPlan={requiredUpgradePlan}

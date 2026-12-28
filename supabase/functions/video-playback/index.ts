@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
       ? await client
           .from("course_lessons")
           .select(
-            "id, is_preview, course:courses!inner(id, creator_id, status, visibility)",
+            "id, order_index, module:course_modules!inner(order_index), course:courses!inner(id, creator_id, status, visibility)",
           )
           .eq("media_asset_id", asset.id)
           .maybeSingle()
@@ -71,7 +71,7 @@ Deno.serve(async (req) => {
             .maybeSingle();
           if (!purchase) return json({ error: "Purchase required" }, 403);
         } else if (
-          content.visibility === "pro" ||
+          content.visibility === "pro" || (content.visibility === "free" && content.content_type === "aula") ||
           content.visibility === "premium"
         ) {
           const { data: profile } = await client
@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
             .eq("id", user.id)
             .single();
           const rank: Record<string, number> = { free: 0, pro: 1, premium: 2 };
-          if ((rank[profile?.plan ?? "free"] ?? 0) < rank[content.visibility]) {
+          if ((rank[profile?.plan ?? "free"] ?? 0) < rank[content.visibility === "free" ? "pro" : content.visibility]) {
             return json({ error: "Subscription required" }, 403);
           }
         }
@@ -97,7 +97,7 @@ Deno.serve(async (req) => {
         // A vitrine pode ser publica, mas o consumo educacional exige login.
         // Preview remove a barreira de plano/compra, nao a de identidade.
         return json({ error: "Unauthorized" }, 401);
-      } else if (course.creator_id !== user.id && !lesson.is_preview) {
+      } else if (course.creator_id !== user.id && !(lesson.order_index === 0 && (Array.isArray(lesson.module) ? lesson.module[0] : lesson.module)?.order_index === 0)) {
         if (course.visibility === "paid") {
           const { data: enrollment } = await client
             .from("course_enrollments")
@@ -107,7 +107,7 @@ Deno.serve(async (req) => {
             .maybeSingle();
           if (!enrollment) return json({ error: "Enrollment required" }, 403);
         } else if (
-          course.visibility === "pro" ||
+          course.visibility === "free" || course.visibility === "pro" ||
           course.visibility === "premium"
         ) {
           const { data: profile } = await client
@@ -116,7 +116,7 @@ Deno.serve(async (req) => {
             .eq("id", user.id)
             .single();
           const rank: Record<string, number> = { free: 0, pro: 1, premium: 2 };
-          if ((rank[profile?.plan ?? "free"] ?? 0) < rank[course.visibility]) {
+          if ((rank[profile?.plan ?? "free"] ?? 0) < rank[course.visibility === "free" ? "pro" : course.visibility]) {
             return json({ error: "Subscription required" }, 403);
           }
         }

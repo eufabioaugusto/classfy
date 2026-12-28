@@ -13,14 +13,14 @@ export function PlansHero() {
       <div className="plans-container">
         <div className="plans-hero__main">
           <div className="plans-hero__copy">
-            <span className="plans-eyebrow"><span className="plans-eyebrow__line" /> CLASSFY PREMIUM</span>
+            <span className="plans-eyebrow"><span className="plans-eyebrow__line" /> CLASSFY</span>
             <h1 id="plans-hero-title">Mais do que assistir. <em>Continue aprendendo.</em></h1>
             <p>Seus criadores favoritos, uma experiência sem interrupções e a Classy para aprofundar o que despertou sua curiosidade.</p>
             <div className="plans-hero__actions">
               <button type="button" className="plans-button plans-button--red" onClick={() => document.getElementById("plans")?.scrollIntoView({ behavior: "smooth" })}>
                 Conhecer os planos <ArrowRight size={17} />
               </button>
-              <span>A partir de R$ 29,90/mês · Cancele quando quiser</span>
+              <span>A partir de R$ 118,80 por ano · Parcelável</span>
             </div>
           </div>
           <div className="plans-hero__visual" aria-hidden="true">

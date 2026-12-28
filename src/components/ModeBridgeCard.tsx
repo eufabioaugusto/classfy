@@ -61,7 +61,7 @@ function getBridgeContent(
 
   if (!isLoggedIn) {
     return {
-      planLabel: "Plano Pro R$ 29,90/mês",
+      planLabel: "Planos a partir de R$ 118,80 por ano",
       title: "Explore a vitrine de creators e conteúdos.",
       cta: "Explorar conteúdos",
       icon: Compass,

@@ -221,3 +221,13 @@
 .dark .study-upgrade .plan-offer-card--pro .plans-price-card__icon { background:#45371e; }
 .dark .study-upgrade .plan-offer-card--premium .plans-price-card__icon { background:#502a36; }
 .dark .study-upgrade .plan-offer-card .plans-price-card__divider { background:#393a42; }
+
+.plans-pricing__grid { width:100%; grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr)); }
+.plans-pricing__grid .plans-price-card__price { margin:24px 0 8px; }
+.plans-pricing__grid .plans-price-card__price strong { font-size:clamp(28px,2.4vw,36px); }
+.plans-pricing__grid .plans-price-card > p { font-size:14px; margin-bottom:24px; }
+.plans-period { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:24px; }
+.plans-period button { padding:10px 18px; border-radius:24px; border:1px solid currentColor; }
+.plans-period button[aria-pressed=true] { color:white; background:#222; }
+.plans-checkout { max-width:460px; margin:32px auto 0; display:grid; gap:16px; }
+.plans-checkout input { display:block; padding:10px; width:100%; margin-top:6px; border:1px solid #aaa; border-radius:8px; background:transparent; }

@@ -29,7 +29,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { OnboardingDemo } from "@/components/onboarding/OnboardingDemo";
 import { OnboardingCelebration } from "@/components/onboarding/OnboardingCelebration";
 import { RankingPodium } from "@/components/onboarding/RankingPodium";
-import { PLAN_OFFERS } from "@/config/planOffers";
+import { formatBRL, officialPlans } from "@/config/officialPlans";
 import "./onboarding.css";
 const topics = [
   "Desenvolvimento pessoal",
@@ -478,22 +478,13 @@ export default function Onboarding() {
                       ? "Prepare seu perfil, envie seu conteúdo e acompanhe a revisão e os resultados no Studio."
                       : "Você pode começar gratuitamente e conhecer os planos quando quiser ampliar sua experiência."}
                   </p>
-                  <div className="ob-plan">
-                    <Crown className="ob-crown-pro" />
-                    <div>
-                      <strong>Classfy Pro</strong>
-                      <span>Mais liberdade para assistir e estudar.</span>
+                  {officialPlans.map(plan => (
+                    <div className="ob-plan" key={plan.id}>
+                      <Crown />
+                      <div><strong>{plan.title}</strong><span>Anual parcelável</span></div>
+                      <div className="ob-plan-price"><b>{formatBRL(plan.annual)}</b><small>/ano</small></div>
                     </div>
-                    <div className="ob-plan-price"><b>R$ {PLAN_OFFERS.pro.price}</b><small>/mês</small></div>
-                  </div>
-                  <div className="ob-plan">
-                    <Crown className="ob-crown-premium" />
-                    <div>
-                      <strong>Classfy Premium</strong>
-                      <span>Explore a experiência completa da Classfy.</span>
-                    </div>
-                    <div className="ob-plan-price"><b>R$ {PLAN_OFFERS.premium.price}</b><small>/mês</small></div>
-                  </div>
+                  ))}
                   <p className="ob-disclaimer">
                     Confira recursos, preços e condições na página de planos. A
                     assinatura é opcional.
@@ -556,7 +547,7 @@ export default function Onboarding() {
                     Ver meus Points e recompensas <ChevronRight size={15} />
                   </Link>
                   <Link className="ob-plan-invite" to="/planos">
-                    <span className="ob-plan-invite-chip"><Crown size={14} /> VÁ ALÉM COM PRO E PREMIUM</span>
+                    <span className="ob-plan-invite-chip"><Crown size={14} /> CONHEÇA OS PLANOS</span>
                     <strong>Sua próxima descoberta pode ir além.</strong>
                     <span>Vídeos sem anúncios, mais estudos com a Classy e cursos com certificado.</span>
                     <b>Explore os planos <ArrowRight size={15} /></b>

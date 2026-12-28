@@ -4294,6 +4294,7 @@ export type Database = {
           id: string
           name: string
           niche: string | null
+          pitch: string | null
           social_url: string | null
           type: string
         }
@@ -4304,6 +4305,7 @@ export type Database = {
           id?: string
           name: string
           niche?: string | null
+          pitch?: string | null
           social_url?: string | null
           type: string
         }
@@ -4314,6 +4316,7 @@ export type Database = {
           id?: string
           name?: string
           niche?: string | null
+          pitch?: string | null
           social_url?: string | null
           type?: string
         }

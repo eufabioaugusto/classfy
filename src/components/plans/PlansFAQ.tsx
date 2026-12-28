@@ -1,9 +1,9 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const faqs = [
-  { question: "Qual é a diferença entre Pro e Premium?", answer: "O Pro libera uma experiência sem anúncios, downloads e até 50 estudos com 30 mensagens em cada um. O Premium reúne esses benefícios e amplia os estudos e mensagens, além de incluir cursos, modo offline e reprodução em segundo plano." },
-  { question: "Posso cancelar quando quiser?", answer: "Sim. Você pode gerenciar ou cancelar sua assinatura pelo seu perfil. O acesso continua até o fim do período já pago, sem fidelidade." },
-  { question: "Como assisto aos vídeos que salvei?", answer: "Com uma assinatura ativa, use o botão de download no conteúdo disponível. Os vídeos salvos ficam acessíveis para você continuar assistindo depois." },
+  { question: "O que posso assistir de graça?", answer: "O Free inclui cortes, podcasts, vlogs, trailers e a primeira lição. As masterclasses completas ficam na área paga. Todos assistem sem anúncios." },
+  { question: "Como funciona a cobrança?", answer: "O plano anual pode ser parcelado. O mensal tem preço maior e não exige fidelidade." },
+  { question: "Como funcionam os Points?", answer: "Os Points viram dinheiro. O fundo recebe 25% da receita líquida de assinaturas, com prioridade para indicações, missões e prêmios." },
   { question: "O que a Classy faz no meu estudo?", answer: "A Classy conversa com você sobre os temas que está explorando, ajuda a organizar ideias e sugere caminhos para aprofundar o aprendizado. Os limites de estudos e mensagens dependem do plano escolhido." },
 ];
 

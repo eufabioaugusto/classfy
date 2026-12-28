@@ -323,7 +323,7 @@ function StudioUploadCurso() {
   const [description, setDescription] = useState("");
   const [thumbnailUrl, setThumbnailUrl] = useState("");
   const [thumbnailPreview, setThumbnailPreview] = useState("");
-  const [visibility, setVisibility] = useState<PublicationVisibility>("free");
+  const [visibility, setVisibility] = useState<PublicationVisibility>("pro");
   const [price, setPrice] = useState("0");
   const [discount, setDiscount] = useState("0");
   const [level, setLevel] =
@@ -2005,7 +2005,7 @@ function CourseInfoEditor(props: {
         </V2CardHeader>
         <V2CardContent className="studio-publish-fields">
           <div className="studio-access-options">
-            {visibilityOptions.map((option) => (
+            {visibilityOptions.filter(option => option.id !== "free").map((option) => (
               <button
                 key={option.id}
                 type="button"
@@ -2269,11 +2269,7 @@ function LessonEditor({
             {error}
           </p>
         )}
-        <Toggle
-          label="Liberar esta aula como prévia"
-          checked={lesson.isPreview}
-          onChange={(value) => update({ isPreview: value })}
-        />
+        <p>A primeira lição do curso fica disponível como amostra gratuita.</p>
       </V2CardContent>
     </V2Card>
   );
