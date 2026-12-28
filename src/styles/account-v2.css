@@ -12,8 +12,8 @@
 .account-v2__account-summary { display:flex; align-items:center; gap:.8rem; min-width:0; max-width:18rem; }
 .account-v2__avatar { display:grid; place-items:center; flex-shrink:0; width:2.75rem; height:2.75rem; border:1px solid var(--cf2-border); border-radius:50%; background:var(--cf2-accent-soft); color:var(--cf2-accent); font-size:1rem; font-weight:650; }
 .account-v2__account-summary > div { min-width:0; display:grid; gap:.15rem; }
-.account-v2__account-summary strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.8125rem; font-weight:600; }
-.account-v2__account-summary span:not(.account-v2__avatar) { color:var(--cf2-ink-muted); font-size:.75rem; }
+.account-v2__account-summary strong { display:flex; align-items:center; gap:.3rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.8125rem; font-weight:600; }
+.account-v2__account-summary > div > span { color:var(--cf2-ink-muted); font-size:.75rem; }
 .account-v2__layout { display:grid; grid-template-columns:13.25rem minmax(0,1fr); align-items:start; gap:2rem; }
 .account-v2__sidebar { position:sticky; top:1.25rem; min-width:0; }
 .account-v2__nav-heading { margin:.25rem .875rem 1rem; color:var(--cf2-ink-subtle); font-size:.625rem; letter-spacing:.13em; font-weight:700; }

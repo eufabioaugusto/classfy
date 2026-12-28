@@ -22,6 +22,14 @@ export function PlanCrown({ plan, style, ...props }: PlanCrownProps) {
   );
 }
 
+export function FounderStar({ size = 18, decorative = false }: { size?: number; decorative?: boolean }) {
+  return <img src="/brand/selo-fundador-classfy.svg" width={size} height={size}
+    className="inline-block shrink-0 align-middle" alt={decorative ? "" : "Membro Fundador Classfy"}
+    title={decorative ? undefined : "Membro Fundador Classfy"} />;
+}
+
 export function FounderBadge() {
-  return <span className="inline-flex items-center rounded-full border border-amber-500/40 bg-amber-400/15 px-2 py-0.5 text-[10px] font-bold leading-4 text-amber-600 dark:text-amber-300">Fundador</span>;
+  return <span className="inline-flex items-center gap-1 rounded-full border border-[#e6d19f] bg-[#fdf6e4] px-2 py-0.5 text-xs font-medium leading-4 text-[#825d10]">
+    <FounderStar size={16} decorative /> Fundador
+  </span>;
 }

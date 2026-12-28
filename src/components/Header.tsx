@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { NotificationBell } from "@/components/NotificationBell";
 import { DirectMessagesButton } from "@/components/DirectMessagesButton";
-import { FounderBadge } from "@/components/plans/PlanCrown";
+import { FounderStar } from "@/components/plans/PlanCrown";
 import { planTitle } from "@/config/officialPlans";
 import { AffiliateModal } from "@/components/AffiliateModal";
 import { GlobalSearch } from "@/components/GlobalSearch";
@@ -152,9 +152,9 @@ export function Header({ variant = "home", title, showSearch = false, isExploreM
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
                 <div className="px-2 py-1.5 text-sm">
-                  <div className="font-medium">{profile?.display_name || 'Usuário'}</div>
+                  <div className="font-medium">{profile?.display_name || 'Usuário'} {profile?.badges?.includes("fundador") && <FounderStar />}</div>
                   <div className="text-xs text-muted-foreground">
-                    Plano: {planTitle(currentPlan)} {["fundador", "standard"].includes(currentPlan) && <FounderBadge />} • Estudos: {limitText}
+                    Plano: {planTitle(currentPlan)} • Estudos: {limitText}
                   </div>
                 </div>
                 <DropdownMenuSeparator />

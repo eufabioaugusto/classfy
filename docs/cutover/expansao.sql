@@ -108,6 +108,17 @@ alter table public.classfy_invoices enable row level security;
 revoke all on public.classfy_prices, public.classfy_checkouts, public.classfy_memberships,
  public.classfy_invoices from public,anon,authenticated,service_role;
 
+create table public.classfy_profile_badges (
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  badge text not null check (badge ~ '^[a-z][a-z0-9_]{0,49}$'),
+  granted_at timestamptz not null default now(),
+  subscription_id text references public.classfy_memberships(subscription_id),
+  primary key (user_id, badge),
+  check (badge <> 'fundador' or subscription_id is not null)
+);
+alter table public.classfy_profile_badges enable row level security;
+revoke all on public.classfy_profile_badges from public,anon,authenticated,service_role;
+
 create table public.classfy_point_rules (
   category text primary key check(category in ('referral','mission','prize','base')),
   points integer not null check(points>0),

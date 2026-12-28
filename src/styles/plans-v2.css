@@ -286,7 +286,7 @@
 .plans-pricing__grid .plans-price-card__head { position:relative; display:flex; justify-content:flex-start; align-items:center; gap:12px; }
 .plans-pricing__grid .plans-price-card__head h3 { margin:0; font-size:29px; letter-spacing:-.045em; }
 .plans-pricing__grid .plans-price-card__icon { width:44px; height:44px; border-radius:12px; flex:none; }
-.plans-founder { margin-left:auto; display:inline-flex; gap:5px; align-items:center; padding:5px 10px; color:#805607; background:#fff7e6; border:1px solid #efd69e; border-radius:20px; font-size:12px; }
+.plans-founder { margin-left:auto; display:inline-flex; gap:5px; align-items:center; padding:5px 10px; color:#825d10; background:#fdf6e4; border:1px solid #e6d19f; border-radius:20px; font-size:12px; }
 .plans-pricing__grid #founder-note { position:absolute; top:100%; right:0; z-index:1; max-width:240px; padding:12px; margin-top:6px; background:white; border:1px solid #efd69e; border-radius:12px; color:#554821; box-shadow:0 5px 16px #15151512; }
 .plans-pricing__grid .plans-price-card__price { margin:26px 0 8px; gap:6px; }
 .plans-pricing__grid .plans-price-card__price strong { font-size:48px; }

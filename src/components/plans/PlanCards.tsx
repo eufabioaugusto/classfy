@@ -3,9 +3,9 @@ import { clearReferralClaim } from "@/lib/referrals/attribution";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { Check, Info, Minus } from "lucide-react";
+import { Check, Minus } from "lucide-react";
 import { deviceLimits, planBenefits, formatBRL, officialPlans, planTitle, type BillingPeriod, type OfficialPlan } from "@/config/officialPlans";
-import { FounderBadge, PlanCrown } from "./PlanCrown";
+import { FounderBadge, FounderStar, PlanCrown } from "./PlanCrown";
 import { startOfficialCheckout } from "@/lib/billing/officialCheckout";
 
 export function PlanCards() {
@@ -96,9 +96,9 @@ export function PlanCards() {
                   <h3>{plan.title}</h3>
                   {standard && <button type="button" className="plans-founder" aria-expanded={showFounder}
                     aria-controls="founder-note" onClick={() => setShowFounder(!showFounder)}>
-                    Fundador <Info size={14} />
+                    <FounderStar size={17} decorative /> Fundador
                   </button>}
-                  {standard && <p id="founder-note" hidden={!showFounder}>O selo Fundador identifica a oferta de lançamento do Standard.</p>}
+                  {standard && <p id="founder-note" hidden={!showFounder}>Você recebe a estrela de Fundador ao assinar esta oferta. Ela acompanha a troca de plano e sai quando você cancela.</p>}
                 </div>
                 <div className="plans-price-card__price">
                   <span>R$</span><strong>{formatBRL(plan[period]).replace(/^R\$\s*/, "")}</strong><span>/{period === "annual" ? "ano" : "mês"}</span>
@@ -122,7 +122,7 @@ export function PlanCards() {
         </div>
         {period === "annual" && <p className="plans-pricing__note">2 meses grátis no anual.</p>}
         {(staging || preview) && profile?.membership && <div id="plan-checkout" className="plans-checkout plans-price-card">
-          <p>Seu plano {planTitle(profile.membership.plan)} {["fundador", "standard"].includes(profile.membership.plan) && <FounderBadge />} está ativo até {new Date(profile.membership.paid_until).toLocaleDateString("pt-BR")}.</p>
+          <p>Seu plano {planTitle(profile.membership.plan)} {profile.badges?.includes("fundador") && <FounderBadge />} está ativo até {new Date(profile.membership.paid_until).toLocaleDateString("pt-BR")}.</p>
           {profile.membership.canceled_at ? <p>Renovação cancelada. O acesso continua até o vencimento.</p> :
             <button className="plans-button plans-button--dark" disabled={busy} onClick={async () => {
               setBusy(true);
@@ -157,7 +157,7 @@ export function PlanCards() {
           {preview && <p>Stripe em modo de teste · Pagamento em parcela única</p>}
           <h3>{selected.title} {selected.id === "standard" && <FounderBadge />} · {formatBRL(selected[period])} por {period === "annual" ? "ano" : "mês"}</h3>
           {period === "annual" && <p>12 meses pelo preço de 10. Você economiza {formatBRL(selected.monthly * 2)}.</p>}
-          {selected.id === "standard" && <p>Preço de lançamento da primeira leva com acesso Standard.</p>}
+          {selected.id === "standard" && <p>A estrela de Fundador aparece no seu perfil após o pagamento. Você mantém o selo ao trocar de plano e perde ao cancelar.</p>}
           {period === "annual" && staging && <label>Parcelas simuladas
             <select value={installments} onChange={e => setInstallments(Number(e.target.value))}>
               {Array.from({ length: 12 }, (_, i) => <option key={i} value={i+1}>{i+1}x de {formatBRL(Math.floor(selected.annual / (i+1)))}{selected.annual % (i+1) ? " · ajuste de centavos" : ""}</option>)}

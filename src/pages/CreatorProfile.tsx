@@ -1,3 +1,4 @@
+import { FounderStar } from "@/components/plans/PlanCrown";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -18,6 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 interface CreatorProfile {
   id: string;
   display_name: string;
+  badges?: string[];
   avatar_url: string | null;
   creator_channel_name: string | null;
   creator_bio: string | null;
@@ -88,7 +90,8 @@ export default function CreatorProfile() {
         return;
       }
 
-      setCreator(profileData);
+      const { data: badges } = await supabase.rpc("classfy_visible_badges", { p_user: profileData.id });
+      setCreator({ ...profileData, badges: badges ?? [] });
 
       // Buscar estatísticas
       const [pointsData, followersData, contentsData, coursesData, totalViewsData] = await Promise.all([
@@ -96,7 +99,7 @@ export default function CreatorProfile() {
           .from("reward_events")
           .select("points, point_type")
           .eq("user_id", profileData.id)
-          .eq("point_type" as any, "user"),
+          .eq("point_type", "user"),
         supabase
           .from("follows")
           .select("id", { count: "exact" })
@@ -250,6 +253,7 @@ export default function CreatorProfile() {
                   <div className="space-y-2 max-w-sm">
                     <h1 className="text-3xl font-bold flex items-center gap-2">
                       {creator.display_name}
+                      {creator.badges?.includes("fundador") && <FounderStar size={28} />}
                       <FeaturedBadge creatorId={creator.id} size="lg" />
                     </h1>
                     

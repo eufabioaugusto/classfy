@@ -4722,6 +4722,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: { year_month: string; plan: string; creator_cents: number }[]
       }
+      classfy_visible_badges: { Args: { p_user: string }; Returns: string[] }
       classfy_my_devices: {
         Args: { p_key: string; p_register?: boolean; p_remove?: string }
         Returns: Json

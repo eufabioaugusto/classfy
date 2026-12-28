@@ -14,6 +14,7 @@ type CreatorStatus = 'none' | 'pending' | 'approved' | 'rejected';
 
 interface UserProfile {
   plan: PlanType;
+  badges?: string[];
   membership?: { plan: string; paid_until: string; canceled_at: string | null } | null;
   plan_expires_at: string | null;
   creator_status: CreatorStatus;
@@ -69,10 +70,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         .single();
 
       if (profileData) {
-        const { data: membership } = await supabase.from("classfy_memberships")
-          .select("plan, paid_until, canceled_at").eq("subscriber_id", userId)
-          .is("superseded_at", null).gt("paid_until", new Date().toISOString()).maybeSingle();
-        setProfile({ ...profileData, membership });
+        const [{ data: membership }, { data: badges }] = await Promise.all([
+          supabase.from("classfy_memberships").select("plan, paid_until, canceled_at").eq("subscriber_id", userId)
+            .is("superseded_at", null).gt("paid_until", new Date().toISOString()).maybeSingle(),
+          supabase.rpc("classfy_visible_badges", { p_user: userId }),
+        ]);
+        setProfile({ ...profileData, membership, badges: badges ?? [] });
         await supabase.rpc("classfy_base_award");
       }
 

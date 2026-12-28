@@ -10,7 +10,7 @@ import { BecomeCreatorModal } from "@/components/BecomeCreatorModal";
 import { UpgradeModal } from "@/components/UpgradeModal";
 import { RewardAvatar } from "@/components/RewardAvatar";
 import { CreatorStatsCard } from "@/components/CreatorStatsCard";
-import { FounderBadge, PlanCrown } from "@/components/plans/PlanCrown";
+import { FounderStar, PlanCrown } from "@/components/plans/PlanCrown";
 import { planTitle } from "@/config/officialPlans";
 import { Badge } from "@/components/ui/badge";
 import { useEffect, useMemo, useState } from "react";
@@ -309,12 +309,14 @@ export function AppSidebar() {
                 >
                   <RewardAvatar />
                   <div className="flex flex-col gap-0.5 leading-none flex-1 min-w-0">
-                    <span className="text-sm font-medium truncate">{profile?.display_name}</span>
+                    <span className="flex min-w-0 items-center gap-1 text-sm font-medium">
+                      <span className="truncate">{profile?.display_name}</span>
+                      {profile?.badges?.includes("fundador") && <FounderStar size={16} />}
+                    </span>
                     <span className="text-xs text-muted-foreground capitalize flex items-center gap-1.5">
                       {profile?.plan === 'free' && <Circle className="h-3 w-3 text-emerald-500 fill-emerald-500" />}
                       <PlanCrown plan={profile?.membership?.plan ?? profile?.plan ?? "free"} className="h-3 w-3" />
                       {planTitle(profile?.membership?.plan ?? profile?.plan)}
-                      {["fundador", "standard"].includes(profile?.membership?.plan ?? "") && <FounderBadge />}
                     </span>
                   </div>
                 </div>
