@@ -51,7 +51,10 @@ async function installPlayer() {
   const hls = await fetch(hlsUrl);
   if (!hls.ok || !hls.headers.get("content-type")?.includes("javascript")) throw new Error("Player indisponível.");
   await shell.put("/offline/hls.js", hls);
-  const registration = await navigator.serviceWorker.register("/offline/worker.js", { type: "module" });
+  const registration = await navigator.serviceWorker.register("/offline/worker.js").catch(error => {
+    const reason = error instanceof Error ? error.name : "Erro";
+    throw new Error("Não foi possível ativar o player offline (" + reason + ").");
+  });
   if (!registration.active) {
     const worker = registration.installing || registration.waiting;
     if (!worker) throw new Error("Player indisponível.");
@@ -116,7 +119,7 @@ export async function download(assetId: string, title: string, signal: AbortSign
   const until = Date.parse(offlineUntil);
   if (!userId || !deviceId || !(until > Date.now()) || source.type !== "hls") throw new Error("Download indisponível.");
   await installPlayer();
-  const store = await storage();
+  const store = await storage().catch(() => { throw new Error("Não foi possível acessar a biblioteca offline."); });
   const license: License = {
     id: crypto.randomUUID(), title, assetId, userId, deviceId, created: Date.now(), until,
     project: import.meta.env.VITE_SUPABASE_URL,

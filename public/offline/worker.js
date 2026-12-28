@@ -1,4 +1,19 @@
-import { licenses, valid, remove } from "./storage.js";
+// Keep the worker self-contained. Module imports can lose authentication on protected previews.
+const database = new Promise((resolve, reject) => {
+  const request = indexedDB.open("classfy-offline", 1);
+  request.onupgradeneeded = () => request.result.createObjectStore("licenses", { keyPath: "id" });
+  request.onsuccess = () => resolve(request.result);
+  request.onerror = () => reject(request.error);
+});
+
+async function licenseFor(id) {
+  const store = (await database).transaction("licenses").objectStore("licenses");
+  const request = store.get(id);
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
 
 self.addEventListener("install", event => event.waitUntil(self.skipWaiting()));
 self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
@@ -10,9 +25,8 @@ async function offlineResponse(url) {
     return await shell.match(url.pathname) || fetch(url);
   }
   const [, id] = match;
-  const license = await licenses("get", id);
-  if (!valid(license)) {
-    if (license) await remove(id);
+  const license = await licenseFor(id);
+  if (!license || Date.now() < license.created || Date.now() >= license.until) {
     return new Response(null, { status: 403 });
   }
   const cache = await caches.open("classfy-video-" + id);

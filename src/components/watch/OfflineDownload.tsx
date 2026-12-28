@@ -17,8 +17,14 @@ export function OfflineDownload({ assetId, title }: { assetId: string; title: st
       await download(assetId, title, controller.signal, value => setMessage("Baixando " + value + "%"));
       setMessage("Vídeo salvo neste dispositivo.");
     } catch (error) {
-      if (!controller.signal.aborted) setMessage(error instanceof Error && error.name === "QuotaExceededError"
-        ? "Espaço insuficiente neste dispositivo." : "Download indisponível. Verifique sua conexão e tente novamente.");
+      if (controller.signal.aborted) return;
+      if (error instanceof Error && error.name === "QuotaExceededError") {
+        setMessage("Espaço insuficiente neste dispositivo.");
+      } else if (error instanceof Error && error.message.startsWith("Não foi possível ativar o player offline")) {
+        setMessage(error.message);
+      } else {
+        setMessage("Download indisponível. Verifique sua conexão e tente novamente.");
+      }
     } finally {
       setBusy(false);
     }
