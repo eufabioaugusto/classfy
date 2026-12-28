@@ -94,7 +94,7 @@ export default function Carteira() {
         supabase.from("withdraw_requests").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
         supabase.from("reward_events").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(50),
         supabase.from("classfy_identity_checks").select("verified_at").eq("user_id", user.id).is("revoked_at", null).maybeSingle(),
-        supabase.from("classfy_point_awards").select("points").eq("user_id", user.id),
+        supabase.from("classfy_wallet_points").select("points").eq("user_id", user.id),
       ]);
 
       if (walletRes.error) throw walletRes.error;
@@ -106,7 +106,7 @@ export default function Carteira() {
       }
 
       setVerified(Boolean(identity.data));
-      setRedeemablePoints((awards.data || []).reduce((sum, award) => sum + award.points, 0));
+      setRedeemablePoints((awards.data || []).reduce((sum, award) => sum + Number(award.points), 0));
       setWithdrawHistory(withdrawalsRes.data || []);
       const rewards = rewardsRes.data || [];
       setRewardHistory(rewards);

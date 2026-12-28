@@ -36,7 +36,7 @@ async function settle(db, user, checkoutId, renewal = false) {
   const price = billingPrice(quote);
   const args = invoiceArguments(quote, { subscription, invoice, paidAt, until: periodEnd(paidAt, quote.period),
     gross: price.cents, net: price.cents });
-  return value(db.rpc("classfy_settle_invoice", args));
+  return value(db.rpc("classfy_settle_payment", { ...args, p_payment: "payment:" + invoice }));
 }
 
 async function playback(db, user, id) {

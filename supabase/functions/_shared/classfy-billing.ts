@@ -51,3 +51,8 @@ export function invoiceArguments(quote: Checkout, event: {
     p_gross: event.gross, p_net: event.net,
   };
 }
+
+export function reversalArguments(payment: string, invoice: string | null, event: string, kind: "refund" | "chargeback", cents: number) {
+  if (!payment || !event || !Number.isSafeInteger(cents) || cents <= 0) throw new Error("invalid_reversal");
+  return { p_payment: payment, p_invoice: invoice, p_event: event, p_kind: kind, p_amount: cents };
+}

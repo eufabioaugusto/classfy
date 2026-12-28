@@ -123,6 +123,18 @@ async function main() {
   await assert.rejects(value(free.api.rpc("classfy_prize",{p_user:free.user.id,p_reference:run+"-unauthorized"})));
   const issued=await value(free.api.from("classfy_point_awards").select("points"));
   assert.equal(issued.length,2);
+  const invoice=await value(db.from("classfy_invoices").select("invoice_id").eq("subscription_id","mock-"+quote.id)
+    .order("paid_at",{ascending:true}).limit(1).single());
+  const reversal={p_payment:"payment:"+invoice.invoice_id,p_invoice:invoice.invoice_id,
+    p_event:"refund:"+run,p_kind:"refund",p_amount:2490};
+  const refunded=await Promise.all(Array.from({length:3},()=>value(db.rpc("classfy_reverse_invoice",reversal))));
+  assert.equal(refunded.filter(event=>!event.duplicate).length,1);
+  assert.equal(refunded.find(event=>!event.duplicate).creator_delta,498);
+  assert.equal((await value(remoto.api.from("classfy_wallet_points").select("points")))[0].points,0);
+  assert.equal((await value(remoto.api.from("classfy_creator_monthly_report").select("creator_cents")))
+    .reduce((sum,row)=>sum+Number(row.creator_cents),0),498);
+  await assert.rejects(value(free.api.rpc("classfy_reverse_invoice",reversal)));
+  console.log("OK estorno por pagamento, crédito líquido do creator, Points e duplicação simultânea");
   const report=await value(curado.api.from("classfy_creator_monthly_report").select("*"));
   assert.ok(report.length>0);
   assert.ok(report.every(row=>row.creator_id===curado.user.id));

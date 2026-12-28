@@ -4670,6 +4670,10 @@ export type Database = {
       }
     }
     Views: {
+      classfy_wallet_points: {
+        Row: { user_id: string | null; category: string | null; evidence: string | null; awarded_at: string | null; year_month: string | null; points: number | null }
+        Relationships: []
+      }
       classfy_creator_monthly_report: {
         Row: {
           creator_id: string | null
