@@ -266,6 +266,8 @@
   @supports (grid-template-rows: subgrid) {
     .plans-pricing__grid .plans-price-card { display:grid; grid-row:span 9; grid-template-rows:subgrid; row-gap:0; }
     .plans-pricing__grid .plans-price-card__divider { grid-row:7; }
+    .plans-pricing__grid .plans-price-card__includes { grid-row:8; }
+    .plans-pricing__grid .plans-price-card > ul { grid-row:9; }
   }
 }
 @media (min-width:701px) and (max-width:1050px) {
