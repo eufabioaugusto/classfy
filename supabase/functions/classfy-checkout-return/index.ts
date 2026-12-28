@@ -1,8 +1,8 @@
-import { previewEdge } from "../_shared/classfy-preview.ts";
+import { billingEnvironment } from "../_shared/classfy-release.ts";
 
 // Only the protected tab can check the authenticated membership.
 Deno.serve(request => {
-  try { previewEdge(name => Deno.env.get(name)); }
+  try { billingEnvironment(name => Deno.env.get(name)); }
   catch { return new Response(null, { status: 503 }); }
   if (request.method !== "GET") return new Response(null, { status: 405 });
   const canceled = new URL(request.url).searchParams.get("checkout") === "canceled";

@@ -22,7 +22,7 @@ const db = {
   from(table) {
     const query = {
       select:()=>query, eq:()=>query, is:()=>query, gt:()=>query,
-      single:async()=>({data:table==="classfy_checkouts" ? quote : current}),
+      single:async()=>({data:table==="classfy_checkouts" ? quote : table==="profiles" ? {plan:"free"} : current}),
       maybeSingle:async()=>({data:current}),
       insert:async row=>{
         assert.equal(table,"stripe_events_processed");
@@ -42,13 +42,15 @@ const db = {
   },
 };
 class Stripe {
-  prices={retrieve:async()=>({id:"price_fixture",active:true,livemode:false,currency:"brl",unit_amount:990,recurring:{interval:"month",interval_count:1}})};
+  prices={retrieve:async()=>({id:"price_fixture",active:true,livemode:env.CLASSFY_ENV==="production",currency:"brl",unit_amount:990,recurring:{interval:"month",interval_count:1}})};
   checkout={sessions:{create:async options=>{
-    const callback=env.SUPABASE_URL+"/functions/v1/classfy-checkout-return";
+    const live = env.CLASSFY_ENV==="production";
+    const callback=live ? "https://www.classfy.com.br/planos" : env.SUPABASE_URL+"/functions/v1/classfy-checkout-return";
     assert.equal(options.success_url,callback+"?checkout=returned");
     assert.equal(options.cancel_url,callback+"?checkout=canceled");
     assert.equal(options.subscription_data.metadata.classfy_checkout_id,quote.id);
-    return {id:"cs_test_fixture",livemode:false,url:"https://checkout.stripe.com/c/pay/cs_test_fixture"};
+    const id = live ? "cs_live_fixture" : "cs_test_fixture";
+    return {id,livemode:live,url:"https://checkout.stripe.com/c/pay/"+id};
   }}};
   subscriptions={retrieve:async()=>subscription, update:async()=>({...subscription,cancel_at_period_end:true})};
   webhooks={constructEventAsync:async(body,signature)=>{
@@ -114,3 +116,26 @@ assert.equal(calls[2].args.p_kind,"chargeback");
 assert.equal((await cancel(request())).status,200);
 assert.equal(calls[3].name,"classfy_cancel");
 console.log("OK Edge com adaptadores locais · origem, modo de teste, pagamento, deduplicação, reembolso, disputa e cancelamento");
+
+// Live-shaped fixtures never leave the local adapters.
+delete env.CLASSFY_PREVIEW_PROJECT_ID;
+delete env.CLASSFY_PREVIEW_ORIGIN;
+Object.assign(env,{CLASSFY_ENV:"production",SUPABASE_URL:"https://jeqezibfollsvdknfebj.supabase.co",STRIPE_SECRET_KEY:"sk_live_fixture"});
+current=null;
+const official = () => request("https://www.classfy.com.br");
+assert.equal((await checkout(official())).status,503);
+env.CLASSFY_CHECKOUT_ENABLED="true";
+assert.equal((await checkout(request())).status,503);
+const session = await checkout(official());
+assert.equal(session.status,200);
+assert.match((await session.json()).url,/cs_live_fixture$/);
+assert.equal((await event("wrong-mode","invoice.payment_succeeded",invoice)).status,400);
+subscription.livemode=true;
+assert.equal((await event("live-paid","invoice.payment_succeeded",invoice,"fixture",true)).status,200);
+assert.equal((await cancel(official())).status,200);
+env.STRIPE_SECRET_KEY="sk_test_fixture";
+assert.equal((await checkout(official())).status,503);
+env.STRIPE_SECRET_KEY="sk_live_fixture";
+env.SUPABASE_URL="https://"+project+".supabase.co";
+assert.equal((await checkout(official())).status,503);
+console.log("OK produção simulada · bloqueio por configuração, origem, conta, cobrança e cancelamento");

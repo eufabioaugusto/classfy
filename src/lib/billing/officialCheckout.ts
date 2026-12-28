@@ -2,11 +2,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { clearReferralClaim, readReferralClaim, REFERRAL_WINDOW_MS } from "@/lib/referrals/attribution";
 import type { BillingPeriod, OfficialPlan } from "@/config/officialPlans";
 
-export function isStripeTestCheckout(value: string) {
-  const target = new URL(value);
+export function isStripeCheckout(value: string, live: boolean) {
+  let target: URL;
+  try { target = new URL(value); } catch { return false; }
   return target.origin === "https://checkout.stripe.com" &&
     !target.username && !target.password &&
-    /^\/(?:c|g)\/pay\/cs_test_[a-zA-Z0-9]+$/.test(target.pathname);
+    /^\/(?:c|g)\/pay\/cs_(?:live|test)_[a-zA-Z0-9]+$/.test(target.pathname) &&
+    target.pathname.includes(live ? "/cs_live_" : "/cs_test_");
 }
 
 export async function startOfficialCheckout(plan: OfficialPlan, period: BillingPeriod, installments: number, code: string) {
@@ -21,9 +23,10 @@ export async function startOfficialCheckout(plan: OfficialPlan, period: BillingP
   }
   const result = await supabase.functions.invoke("classfy-checkout", { body: { checkoutId: quote.id } });
   if (result.error || !result.data) throw new Error("Não foi possível confirmar a assinatura.");
-  if (import.meta.env.MODE === "preview" && !result.data.url) throw new Error("O Stripe não retornou uma sessão de teste.");
+  const live = import.meta.env.MODE === "production";
+  if (import.meta.env.MODE !== "staging" && !result.data.url) throw new Error("O Stripe não retornou uma sessão de pagamento.");
   if (result.data.url) {
-    if (!isStripeTestCheckout(result.data.url)) {
+    if ((!live && import.meta.env.MODE !== "preview") || !isStripeCheckout(result.data.url, live)) {
       throw new Error("Destino do checkout recusado.");
     }
   } else clearReferralClaim();

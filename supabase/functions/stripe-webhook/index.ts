@@ -1,4 +1,4 @@
-import { isPreview } from "../_shared/classfy-preview.ts";
+import { billingEnvironment } from "../_shared/classfy-release.ts";
 import { invoiceArguments, billingPrice, reversalArguments } from "../_shared/classfy-billing.ts";
 import { reverseReferralPurchase } from "../_shared/referral-payments.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
@@ -91,10 +91,8 @@ serve(async (req) => {
     );
 
     if (!event) throw new Error("Invalid Stripe event payload");
-    if (isPreview(name => Deno.env.get(name)) &&
-      (event.livemode || !Deno.env.get("STRIPE_SECRET_KEY")?.startsWith("sk_test_"))) {
-      throw new Error("Preview only accepts Stripe test events");
-    }
+    const { live } = billingEnvironment(name => Deno.env.get(name));
+    if (event.livemode !== live) throw new Error("Incorrect Stripe event mode");
 
     console.log(`Received event: ${event.type} (${event.id})`);
 
@@ -334,7 +332,7 @@ serve(async (req) => {
             const paymentId = await getInvoicePaymentIntentId(stripe, invoice);
             if (!paymentId) throw new Error("Missing official payment reference");
             const costs = await getPaymentCosts(stripe, paymentId);
-            const taxes = (invoice.total_tax_amounts || []).reduce((sum, tax) => sum + tax.amount, 0);
+            const taxes = (invoice.total_tax_amounts || []).reduce((sum: number, tax: { amount: number }) => sum + tax.amount, 0);
             const args = invoiceArguments(quote, {
               subscription: subscription.id, invoice: invoice.id,
               paidAt: new Date(invoice.status_transitions.paid_at * 1000),

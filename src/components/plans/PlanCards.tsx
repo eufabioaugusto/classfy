@@ -11,9 +11,12 @@ import { startOfficialCheckout } from "@/lib/billing/officialCheckout";
 export function PlanCards() {
   const staging = import.meta.env.MODE === "staging";
   const preview = import.meta.env.MODE === "preview";
+  const live = import.meta.env.MODE === "production";
   const { user, refreshProfile, profile } = useAuth();
   const navigate = useNavigate();
   const { hash } = useLocation();
+  const existingAccess = live && !profile?.membership && profile?.plan && profile.plan !== "free" &&
+    (!profile.plan_expires_at || Date.parse(profile.plan_expires_at) > Date.now());
   const [busy, setBusy] = useState(false);
   const [installments, setInstallments] = useState(1);
   const [showFounder, setShowFounder] = useState(false);
@@ -22,6 +25,21 @@ export function PlanCards() {
   const [code, setCode] = useState("");
   const [summary, setSummary] = useState("");
   const [pending, setPending] = useState<{ checkoutId: string; userId: string } | null>(null);
+
+  useEffect(() => {
+    if (!live || !user) return;
+    const result = new URLSearchParams(window.location.search).get("checkout");
+    if (result !== "returned" && result !== "canceled") return;
+    const key = "classfy.checkout." + user.id;
+    const checkoutId = sessionStorage.getItem(key);
+    sessionStorage.removeItem(key);
+    window.history.replaceState(window.history.state, "", "/planos");
+    if (result === "canceled") setSummary("Checkout cancelado.");
+    else if (checkoutId) {
+      setPending({ checkoutId, userId: user.id });
+      setSummary("Aguardando a confirmação do pagamento.");
+    } else void refreshProfile();
+  }, [live, user?.id, refreshProfile]);
 
   useEffect(() => {
     if (!pending || pending.userId !== user?.id) return;
@@ -53,11 +71,11 @@ export function PlanCards() {
   useEffect(() => {
     const [key, billing] = hash.slice(1).split("/");
     const offer = officialPlans.find(plan => plan.id === (key === "fundador" ? "standard" : key));
-    if (offer && !profile?.membership) {
+    if (offer && !profile?.membership && !existingAccess) {
       setPeriod(billing === "monthly" ? "monthly" : "annual");
       setSelected(offer);
     }
-  }, [hash, profile?.membership]);
+  }, [hash, profile?.membership, existingAccess]);
 
   const choose = (plan: OfficialPlan) => {
     setSelected(plan);
@@ -111,7 +129,7 @@ export function PlanCards() {
                   {included ? <Check size={18} strokeWidth={2.5} aria-label="Incluído" /> : <Minus size={18} aria-label="Não incluído" />}
                   <span>{text}</span>
                 </li>)}</ul>
-                <button type="button" id={"choose-" + plan.id} disabled={busy || !!pending || (!!profile?.membership && !current)}
+                <button type="button" id={"choose-" + plan.id} disabled={busy || !!pending || !!existingAccess || (!!profile?.membership && !current)}
                   className={`plans-button plans-button--${premium ? "red" : "dark"}`}
                   onClick={() => current ? document.getElementById("plan-checkout")?.scrollIntoView({ block: "center" }) : choose(plan)}>
                   {current ? "Gerenciar assinatura" : "Escolher " + plan.title}
@@ -121,7 +139,11 @@ export function PlanCards() {
           })}
         </div>
         {period === "annual" && <p className="plans-pricing__note">2 meses grátis no anual.</p>}
-        {(staging || preview) && profile?.membership && <div id="plan-checkout" className="plans-checkout plans-price-card">
+        {existingAccess && <div className="plans-checkout plans-price-card">
+          <p>Seu acesso {planTitle(profile?.plan)} está ativo{profile?.plan_expires_at ? " até " + new Date(profile.plan_expires_at).toLocaleDateString("pt-BR") : ""}.</p>
+          <p>Para alterar o plano, fale com o suporte em <a href="/conta">Conta</a>.</p>
+        </div>}
+        {profile?.membership && <div id="plan-checkout" className="plans-checkout plans-price-card">
           <p>Seu plano {planTitle(profile.membership.plan)} {profile.badges?.includes("fundador") && <FounderBadge />} está ativo até {new Date(profile.membership.paid_until).toLocaleDateString("pt-BR")}.</p>
           {profile.membership.canceled_at ? <p>Renovação cancelada. O acesso continua até o vencimento.</p> :
             <button className="plans-button plans-button--dark" disabled={busy} onClick={async () => {
@@ -132,7 +154,7 @@ export function PlanCards() {
               setBusy(false);
             }}>Cancelar renovação</button>}
         </div>}
-        {selected && !profile?.membership && <form id="plan-checkout" className="plans-checkout plans-price-card" onSubmit={event => {
+        {selected && !existingAccess && !profile?.membership && <form id="plan-checkout" className="plans-checkout plans-price-card" onSubmit={event => {
           event.preventDefault();
           if (!user) { navigate("/auth", { state: { from: "/planos#" + selected.id + "/" + period } }); return; }
           if (busy || pending) return;
@@ -148,7 +170,11 @@ export function PlanCards() {
               setSummary("Conclua o pagamento na outra aba. A confirmação aparecerá aqui.");
               return;
             }
-            if (result.url) { window.location.assign(result.url); return; }
+            if (result.url) {
+              sessionStorage.setItem("classfy.checkout." + user.id, result.checkoutId);
+              window.location.assign(result.url);
+              return;
+            }
             await refreshProfile();
             setSummary(`Assinatura simulada de ${selected.title} confirmada. Acesso até ${new Date(result.paid_until).toLocaleDateString("pt-BR")}.`);
           }).catch(error => { payment?.close(); setSummary(error.message); }).finally(() => setBusy(false));

@@ -1,4 +1,5 @@
 import { defineConfig, loadEnv, type Plugin } from "vite";
+import { validateProductionBuild } from "./supabase/functions/_shared/classfy-release";
 import { previewBrowser } from "./supabase/functions/_shared/classfy-preview";
 import { stagingEdge } from "./scripts/staging-edge.mjs";
 import react from "@vitejs/plugin-react-swc";
@@ -56,6 +57,10 @@ function previewConfig() {
 }
 
 export default defineConfig(({ mode }) => {
+  if (process.env.VERCEL_ENV === "production") {
+    if (mode !== "production") throw new Error("Use the production build");
+    validateProductionBuild(process.env);
+  }
   if (process.env.VERCEL_ENV === "preview" && mode !== "preview") {
     throw new Error("Use the isolated preview build");
   }

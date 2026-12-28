@@ -875,7 +875,7 @@ export default function Conta() {
                     <Button variant="ghost" size="sm" onClick={() => changeSection("billing")}><ReceiptText className="h-4 w-4" aria-hidden="true" />Ver cobranças</Button>
                   </div>
                 </div>
-                {["staging", "preview"].includes(import.meta.env.MODE) ? <Button onClick={() => navigate("/planos")}>Ver planos e preços</Button> : <>
+                {["staging", "preview", "production"].includes(import.meta.env.MODE) ? <Button onClick={() => navigate("/planos")}>Ver planos e preços</Button> : <>
                 <div className="account-v2__plan-options-heading"><h3>Encontre seu próximo passo</h3><p>Escolha o plano que acompanha seu jeito de aprender e criar.</p></div>
 
                 {/* Plan Cards Comparison */}

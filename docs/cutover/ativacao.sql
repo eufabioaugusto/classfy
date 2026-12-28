@@ -1429,7 +1429,7 @@ begin
       where id=p_user and (plan_expires_at is null or plan_expires_at>clock_timestamp());
   end if;
   slots:=case tier when 'premium' then 4 when 'plus' then 2
-    when 'standard' then 1 when 'fundador' then 1 when 'pro' then 1 else 0 end;
+    when 'standard' then 1 when 'fundador' then 1 when 'pro' then 2 else 0 end;
   fingerprint:=sha256(convert_to(p_key,'UTF8'));
   if p_remove is not null then
     delete from public.classfy_devices where subscriber_id=p_user and id=p_remove;

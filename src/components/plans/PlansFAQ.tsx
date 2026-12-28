@@ -6,7 +6,7 @@ const faqs = [
   { question: "Quanto custa cada plano?", answer: "Standard Fundador custa R$ 9,90 por mês ou R$ 99,00 por ano. Pro custa R$ 19,90 por mês ou R$ 199,00 por ano. Premium custa R$ 39,90 por mês ou R$ 399,00 por ano." },
   { question: "O que é o selo Fundador?", answer: "A estrela de Fundador aparece no perfil de quem assina a oferta de lançamento do Standard. Ela continua ao trocar de plano e sai ao cancelar a assinatura." },
   { question: "O que posso assistir de graça?", answer: "O Free inclui cortes, podcasts, vlogs, trailers e a primeira lição. As masterclasses completas ficam na área paga. Todos assistem sem anúncios." },
-  { question: "Como funciona a cobrança?", answer: import.meta.env.MODE === "preview" ? "O anual dá 2 meses grátis. Você paga 10 mensalidades em parcela única e tem 12 meses de acesso. O mensal não exige fidelidade." : "O plano anual pode ser parcelado. O mensal tem preço maior e não exige fidelidade." },
+  { question: "Como funciona a cobrança?", answer: "O anual dá 2 meses grátis. Você paga 10 mensalidades em parcela única e tem 12 meses de acesso. O mensal não exige fidelidade." },
   { question: "Como funcionam os Points?", answer: "O fundo recebe 25% da receita líquida de assinaturas e prioriza indicações convertidas, missões e prêmios. A cada 100 Points liberados, R$ 1. O saque via Pix exige identidade verificada e saldo mínimo de R$ 10." },
   { question: "O que a Classy faz no meu estudo?", answer: "A Classy conversa com você sobre os temas que está explorando, ajuda a organizar ideias e sugere caminhos para aprofundar o aprendizado. Os limites de estudos e mensagens dependem do plano escolhido." },
 ];

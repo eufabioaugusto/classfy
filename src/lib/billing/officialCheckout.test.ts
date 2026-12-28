@@ -1,11 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
-import { isStripeTestCheckout } from "./officialCheckout";
+import { isStripeCheckout } from "./officialCheckout";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
 describe("Checkout Stripe de teste", () => {
   it.each(["c", "g"])("aceita o formato /%s/pay do Stripe", path => {
-    expect(isStripeTestCheckout(`https://checkout.stripe.com/${path}/pay/cs_test_123abc#fixture`)).toBe(true);
+    expect(isStripeCheckout(`https://checkout.stripe.com/${path}/pay/cs_test_123abc#fixture`, false)).toBe(true);
+  });
+
+  it("separa sessões reais das sessões de teste", () => {
+    expect(isStripeCheckout("https://checkout.stripe.com/c/pay/cs_live_123", true)).toBe(true);
+    expect(isStripeCheckout("https://checkout.stripe.com/c/pay/cs_test_123", true)).toBe(false);
+    expect(isStripeCheckout("https://checkout.stripe.com.evil.invalid/c/pay/cs_live_123", true)).toBe(false);
   });
 
   it.each([
@@ -14,6 +20,6 @@ describe("Checkout Stripe de teste", () => {
     "https://checkout.stripe.com/c/pay/cs_test_123/other",
     "https://fake.invalid@checkout.stripe.com/c/pay/cs_test_123",
   ])("recusa URL fora do escopo de teste", url => {
-    expect(isStripeTestCheckout(url)).toBe(false);
+    expect(isStripeCheckout(url, false)).toBe(false);
   });
 });

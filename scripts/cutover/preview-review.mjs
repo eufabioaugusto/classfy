@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolveConfig } from "vite";
+import { validateProductionBuild } from "../../supabase/functions/_shared/classfy-release.ts";
 import { previewBrowser, previewEdge } from "../../supabase/functions/_shared/classfy-preview.ts";
 import submitApplication from "../../../classfy-creators/api/creator-application.mjs";
 
@@ -59,6 +60,26 @@ process.env.CLASSFY_PREVIEW_SUPABASE_URL = "http://127.0.0.1:55321";
 assert.equal(await submit(creators),503);
 assert.equal(calls,1);
 console.log("OK candidatura Preview com transporte simulado e bloqueio de destino cruzado");
+const official = "https://jeqezibfollsvdknfebj.supabase.co";
+const production = {
+  VERCEL_ENV: "production", VITE_SUPABASE_URL: official, VITE_SUPABASE_PROJECT_ID: "jeqezibfollsvdknfebj",
+  VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_fixture",
+};
+validateProductionBuild(production);
+assert.throws(() => validateProductionBuild({ ...production, VITE_SUPABASE_URL: url }));
+assert.throws(() => validateProductionBuild({ ...production, VITE_CLASSFY_PREVIEW_ORIGIN: site }));
+Object.assign(process.env, { VERCEL_ENV: "production", CLASSFY_PRODUCTION_SUPABASE_URL: official,
+  CLASSFY_PRODUCTION_PUBLIC_KEY: production.VITE_SUPABASE_PUBLISHABLE_KEY });
+globalThis.fetch = async (target, options) => {
+  assert.equal(target, official + "/rest/v1/waitlist");
+  assert.equal(options.redirect, "error");
+  return new Response(null, { status: 201 });
+};
+assert.equal(await submit("https://sejacreator.classfy.com.br"),201);
+assert.equal(await submit(creators),503);
+process.env.CLASSFY_PRODUCTION_SUPABASE_URL = url;
+assert.equal(await submit("https://sejacreator.classfy.com.br"),503);
+console.log("OK produção simulada · candidatura e isolamento de projetos");
 
 if (process.argv.includes("--build")) {
   execFileSync("npm", ["run","build:preview"], { env: { ...env, PATH: process.env.PATH, HOME: process.env.HOME, npm_config_offline: "true" }, stdio:"pipe", encoding:"utf8", maxBuffer: 1024*1024 });
