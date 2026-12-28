@@ -110,7 +110,7 @@ async function savePoster(url: string, signal: AbortSignal) {
   return canvas.toDataURL("image/jpeg", 0.78);
 }
 
-export async function download(assetId: string, title: string, signal: AbortSignal, progress: (value: number) => void, poster?: string) {
+export async function download(assetId: string, title: string, signal: AbortSignal, progress: (value: number) => void, metadata: Pick<License, "kind" | "creator" | "poster">) {
   const { source, offlineUntil, userId, deviceId } = await videoService.requestPlayback(assetId, true);
   const until = Date.parse(offlineUntil);
   if (!userId || !deviceId || !(until > Date.now()) || source.type !== "hls") throw new Error("Download indisponível.");
@@ -118,14 +118,14 @@ export async function download(assetId: string, title: string, signal: AbortSign
   const store = await storage().catch(() => { throw new Error("Não foi possível acessar a biblioteca offline."); });
   const license: License = {
     id: crypto.randomUUID(), title, assetId, userId, deviceId, created: Date.now(), until,
-    bytes: 0, parts: 0, duration: source.duration,
+    bytes: 0, parts: 0, duration: source.duration, kind: metadata.kind, creator: metadata.creator,
     project: import.meta.env.VITE_SUPABASE_URL,
     publicKey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
     key: await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]),
   };
   try {
     await saveStream(license, source.url, signal, progress);
-    if (poster) license.poster = await savePoster(poster, signal).catch(() => undefined);
+    if (metadata.poster) license.poster = await savePoster(metadata.poster, signal).catch(() => undefined);
     const status = await devices(userId);
     if (signal.aborted || status.current !== deviceId || !status.offlineUntil || Date.parse(status.offlineUntil) < until) {
       throw new Error("Acesso offline indisponível.");

@@ -13,6 +13,8 @@ export interface License {
   bytes: number;
   parts: number;
   poster?: string;
+  kind?: "aula" | "curso" | "podcast" | "short" | "live";
+  creator?: string;
 }
 
 const storagePath = "/offline/storage.js";

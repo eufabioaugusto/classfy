@@ -5,10 +5,10 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { AppShell } from "@/components/layout";
 import { supabase } from "@/integrations/supabase/client";
 import { FeaturedBadge } from "@/components/FeaturedBadge";
-import { Download, History, AlertCircle, Search, Trash2, MoreVertical, Bookmark, Share2, Clock, X, Play, Music, Video, Zap, Filter } from "lucide-react";
+import { History, AlertCircle, Trash2, MoreVertical, Bookmark, Share2, Clock, Play, Music, Video, Zap } from "lucide-react";
 import { UpgradeModal } from "@/components/UpgradeModal";
 import { PurchaseModal } from "@/components/PurchaseModal";
-import { Input } from "@/components/ui/input";
+import { LibraryLayout, type LibraryFilter } from "@/components/layout/LibraryLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -61,17 +61,6 @@ interface HistoryItem {
   };
 }
 
-type ContentTypeFilter = "all" | "aula" | "curso" | "podcast" | "short" | "live";
-
-const contentTypeConfig: Record<ContentTypeFilter, { label: string; icon: typeof Video }> = {
-  all: { label: "Tudo", icon: Filter },
-  aula: { label: "Aulas", icon: Video },
-  curso: { label: "Cursos", icon: Play },
-  podcast: { label: "Podcasts", icon: Music },
-  short: { label: "Shorts", icon: Zap },
-  live: { label: "Lives", icon: Video },
-};
-
 export default function Historico() {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
@@ -84,7 +73,7 @@ export default function Historico() {
   const [requiredUpgradePlan, setRequiredUpgradePlan] = useState<"pro" | "premium">("pro");
   const [selectedContent, setSelectedContent] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [typeFilter, setTypeFilter] = useState<ContentTypeFilter>("all");
+  const [typeFilter, setTypeFilter] = useState<LibraryFilter>("all");
   const [showClearDialog, setShowClearDialog] = useState(false);
   const [itemToRemove, setItemToRemove] = useState<string | null>(null);
 
@@ -342,39 +331,8 @@ export default function Historico() {
 
   return (
     <AppShell title="Histórico">
-      <div className="flex gap-6 max-w-7xl mx-auto px-4 py-8">
-        {/* Main Content */}
-        <div className="flex-1 min-w-0">
-          <div className="mb-6">
-            <div className="flex flex-wrap items-center gap-3 mb-2">
-              <History className="w-8 h-8 text-primary" />
-              <h1 className="text-3xl font-bold text-foreground">Histórico de exibição</h1>
-              <a href="/offline/index.html" className="ml-auto flex items-center gap-2 text-sm font-medium">
-                <Download className="h-4 w-4" /> Downloads
-              </a>
-            </div>
-          </div>
-
-          {/* Type Filters */}
-          <div className="flex gap-2 mb-6 flex-wrap">
-            {(Object.keys(contentTypeConfig) as ContentTypeFilter[]).map((type) => {
-              const config = contentTypeConfig[type];
-              const Icon = config.icon;
-              return (
-                <Button
-                  key={type}
-                  variant={typeFilter === type ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setTypeFilter(type)}
-                  className="rounded-full"
-                >
-                  <Icon className="w-4 h-4 mr-1" />
-                  {config.label}
-                </Button>
-              );
-            })}
-          </div>
-
+      <LibraryLayout title="Histórico de exibição" icon={History} search={searchQuery} onSearch={setSearchQuery}
+        filter={typeFilter} onFilter={setTypeFilter} onClear={() => setShowClearDialog(true)} count={historyItems.length}>
           {isLoading && (
             <div className="space-y-4">
               {[1, 2, 3, 4, 5].map((i) => (
@@ -530,56 +488,7 @@ export default function Historico() {
               </div>
             </div>
           ))}
-        </div>
-
-        {/* Sidebar */}
-        <div className="w-72 flex-shrink-0 hidden lg:block">
-          <div className="sticky top-24 space-y-4">
-            {/* Search */}
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                placeholder="Pesquisar no histórico..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9"
-              />
-              {searchQuery && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
-                  onClick={() => setSearchQuery("")}
-                >
-                  <X className="w-4 h-4" />
-                </Button>
-              )}
-            </div>
-
-            {/* Actions */}
-            <div className="space-y-1">
-              <Button
-                variant="ghost"
-                className="w-full justify-start text-muted-foreground hover:text-foreground"
-                onClick={() => setShowClearDialog(true)}
-                disabled={historyItems.length === 0}
-              >
-                <Trash2 className="w-4 h-4 mr-3" />
-                Limpar todo o histórico
-              </Button>
-            </div>
-
-            {/* Stats */}
-            {historyItems.length > 0 && (
-              <div className="pt-4 border-t border-border">
-                <p className="text-sm text-muted-foreground">
-                  {historyItems.length} {historyItems.length === 1 ? "item" : "itens"} no histórico
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
+      </LibraryLayout>
 
       {/* Clear All Dialog */}
       <AlertDialog open={showClearDialog} onOpenChange={setShowClearDialog}>

@@ -29,6 +29,7 @@ const Index = lazy(() => import("./pages/Index"));
 const Legal = lazy(() => import("./pages/Legal"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Conta = lazy(() => import("./pages/Conta"));
+const DownloadsPage = lazy(() => import("./pages/DownloadsPage"));
 const Historico = lazy(() => import("./pages/Historico"));
 const Favoritos = lazy(() => import("./pages/Favoritos"));
 const Salvos = lazy(() => import("./pages/Salvos"));
@@ -165,6 +166,7 @@ function AppContent() {
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/convite" element={<ResetPassword />} />
       <Route path="/conta" element={<Conta />} />
+      <Route path="/offline/index.html" element={<DownloadsPage />} />
       <Route path="/historico" element={<Historico />} />
       <Route path="/favoritos" element={<Favoritos />} />
       <Route path="/salvos" element={<Salvos />} />

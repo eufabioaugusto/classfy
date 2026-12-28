@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Download } from "lucide-react";
+import type { License } from "@/lib/video/offlineStorage";
 import { download } from "@/lib/video/offline";
 
-export function OfflineDownload({ assetId, title, poster }: { assetId: string; title: string; poster?: string }) {
+export function OfflineDownload({ assetId, title, ...metadata }: { assetId: string; title: string } & Pick<License, "kind" | "creator" | "poster">) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const task = useRef<AbortController>();
@@ -14,7 +15,7 @@ export function OfflineDownload({ assetId, title, poster }: { assetId: string; t
     setBusy(true);
     setMessage("Preparando download…");
     try {
-      await download(assetId, title, controller.signal, value => setMessage("Baixando " + value + "%"), poster);
+      await download(assetId, title, controller.signal, value => setMessage("Baixando " + value + "%"), metadata);
       setMessage("Vídeo salvo neste dispositivo.");
     } catch (error) {
       if (controller.signal.aborted) return;
