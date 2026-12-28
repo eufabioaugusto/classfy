@@ -2014,7 +2014,7 @@ function CourseInfoEditor(props: {
             {payload.visibility === "pro" && <label>Plano mínimo
               <select value={payload.minimumTier} onChange={event => props.setMinimumTier(event.target.value as CoursePublicationDraft["minimumTier"])}>
                 <option value="standard">Standard</option>
-                <option value="plus">Plus</option><option value="premium">Premium</option>
+                <option value="plus">Pro</option><option value="premium">Premium</option>
               </select>
             </label>}
             {visibilityOptions.filter(option => option.id !== "free").map((option) => (

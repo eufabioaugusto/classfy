@@ -1,5 +1,5 @@
 import { classfyPrices, type ClassfyPeriod, type ClassfyPlan } from "../../supabase/functions/_shared/classfy-billing";
-const titles = { standard: "Standard", plus: "Plus", premium: "Premium" };
+const titles = { standard: "Standard", plus: "Pro", premium: "Premium" };
 export const officialPlans = (Object.keys(titles) as Array<keyof typeof titles>).map(id => ({
   id, title: titles[id], ...classfyPrices[id],
 }));

@@ -8,8 +8,9 @@ const PLAN_CROWN_COLORS: Record<"pro" | "premium", string> = {
 type PlanCrownProps = Omit<LucideProps, "color"> & { plan: string };
 
 export function PlanCrown({ plan, style, ...props }: PlanCrownProps) {
-  if (plan === "plus" || plan === "free") return null;
-  const color = plan === "premium" ? PLAN_CROWN_COLORS.premium : PLAN_CROWN_COLORS.pro;
+  if (plan === "free") return null;
+  const standard = plan === "standard" || plan === "fundador";
+  const color = standard ? "var(--standard-crown, #18191d)" : plan === "premium" ? PLAN_CROWN_COLORS.premium : PLAN_CROWN_COLORS.pro;
   return (
     <Crown
       aria-hidden="true"

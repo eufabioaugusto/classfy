@@ -1629,7 +1629,7 @@ function StudioUpload() {
                 {visibility === "pro" && <label>Plano mínimo
                   <select value={minimumTier} onChange={event => setMinimumTier(event.target.value as typeof minimumTier)}>
                     <option value="standard">Standard</option>
-                    <option value="plus">Plus</option><option value="premium">Premium</option>
+                    <option value="plus">Pro</option><option value="premium">Premium</option>
                   </select>
                 </label>}
                 {visibilityOptions.filter(option => contentType !== "aula" || option.id !== "free").map((option) => (

@@ -95,9 +95,9 @@ export function PlanCards() {
               "Masterclasses completas até o nível " + plan.title,
             ];
             return (
-              <article key={plan.id} className={`plans-price-card plans-price-card--${premium ? "premium" : standard ? "pro" : "plus"}`}>
+              <article key={plan.id} className={`plans-price-card plans-price-card--${plan.id}`}>
                 <div className="plans-price-card__topline">
-                  <span className="plans-price-card__icon">{standard || premium ? <PlanCrown plan={plan.id} size={19} /> : <Sparkles size={18} />}</span>
+                  <span className="plans-price-card__icon"><PlanCrown plan={plan.id} size={19} /></span>
                   <span>{current ? "SEU PLANO" : premium ? "EXPERIÊNCIA COMPLETA" : "ACESSO ÀS MASTERCLASSES"}</span>
                 </div>
                 <div className="plans-price-card__head">
@@ -112,7 +112,7 @@ export function PlanCards() {
                   <span>R$</span><strong>{formatBRL(offer[period]).replace(/^R\$\s*/, "")}</strong><span>/ {period === "annual" ? "ano" : "mês"}</span>
                 </div>
                 <button type="button" id={"choose-" + plan.id} disabled={busy || !!pending || (!!profile?.membership && !current)}
-                  className={`plans-button plans-button--${premium ? "red" : "dark"}`}
+                  className={`plans-button plans-button--${premium ? "red" : standard ? "dark" : "yellow"}`}
                   onClick={() => current ? document.getElementById("plan-checkout")?.scrollIntoView({ block: "center" }) : choose(offer)}>
                   {current ? "Gerenciar assinatura" : "Escolher " + plan.title}<ArrowRight size={17} />
                 </button>
@@ -173,7 +173,7 @@ export function PlanCards() {
             <input value={code} onChange={e => { setCode(e.target.value); setSummary(""); }}
               pattern="[A-Za-z0-9_\-]{3,50}" maxLength={50} />
           </label>
-          <button className="plans-button plans-button--dark" type="submit" disabled={busy || !!pending}>{!user ? "Entrar para assinar" : staging ? "Simular checkout" : "Continuar para pagamento"}</button>
+          <button className={`plans-button plans-button--${selected.id === "premium" ? "red" : selected.id === "plus" ? "yellow" : "dark"}`} type="submit" disabled={busy || !!pending}>{!user ? "Entrar para assinar" : staging ? "Simular checkout" : "Continuar para pagamento"}</button>
           {pending && <button type="button" onClick={() => { setPending(null); setSummary("Confira se o pagamento foi concluído antes de tentar novamente."); }}>Parar de acompanhar</button>}
           {summary && <p role="status">{summary}</p>}
         </form>}

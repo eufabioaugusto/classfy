@@ -26,10 +26,10 @@ export const AccessBlockedOverlay = ({
 }: AccessBlockedOverlayProps) => {
   const tier = minimumPlan(requiredPlan, minimumTier);
   const isPremium = tier === "premium";
-  const isPro = tier === "standard";
+  const isPro = tier === "plus";
 
   return (
-    <div className={`relative aspect-video bg-black overflow-hidden ${compact ? "min-h-[220px]" : "rounded-lg"}`}>
+    <div className={`relative aspect-video bg-black overflow-hidden [--standard-crown:#18191d] ${compact ? "min-h-[220px]" : "rounded-lg"}`}>
       {/* Background thumbnail with blur */}
       {thumbnail && (
         <img
@@ -45,8 +45,8 @@ export const AccessBlockedOverlay = ({
       {/* Content */}
       <div className={`absolute inset-0 flex flex-col items-center justify-center text-center ${compact ? "px-8 py-3 gap-2" : "p-6"}`}>
         <div className={compact ? "" : "mb-4"}>
-          {reason === "plan" && tier !== "plus" ? (
-            <div className={`${compact ? "w-9 h-9" : "w-16 h-16"} rounded-full flex items-center justify-center ${isPremium ? "bg-red-500/20" : isPro ? "bg-yellow-500/20" : "bg-white/10"}`}>
+          {reason === "plan" ? (
+            <div className={`${compact ? "w-9 h-9" : "w-16 h-16"} rounded-full flex items-center justify-center ${isPremium ? "bg-red-500/20" : isPro ? "bg-yellow-500/20" : "bg-white/90"}`}>
               <PlanCrown plan={tier} className={compact ? "h-5 w-5" : "h-8 w-8"} />
             </div>
           ) : (
@@ -78,14 +78,14 @@ export const AccessBlockedOverlay = ({
               ? "bg-red-600 hover:bg-red-700" 
               : reason === "plan" && isPro 
                 ? "bg-yellow-500 hover:bg-yellow-600 text-black"
-                : ""
+                : reason === "plan" ? "bg-[#18191d] hover:bg-black text-white" : ""
           }`}
         >
           {reason === "plan" ? (
             <>
-              {tier !== "plus" && <span className="grid h-6 w-6 place-items-center rounded-md bg-white" aria-hidden="true">
+              <span className="grid h-6 w-6 place-items-center rounded-md bg-white" aria-hidden="true">
                 <PlanCrown plan={tier} className="h-4 w-4" />
-              </span>}
+              </span>
               Ver planos
             </>
           ) : (

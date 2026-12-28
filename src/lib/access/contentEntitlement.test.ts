@@ -6,6 +6,7 @@ describe("oferta de lançamento", () => {
   it("usa os mesmos níveis do Standard para os dois preços", () => {
     expect(officialPlans.map(plan => plan.id)).toEqual(["standard", "plus", "premium"]);
     expect(planTitle(founderOffer.id)).toBe("Standard");
+    expect(planTitle("plus")).toBe("Pro");
     expect(minimumPlan("pro", "fundador")).toBe("standard");
     expect(minimumPlan("pro")).toBe("standard");
     for (const plan of officialPlans) {

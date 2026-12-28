@@ -31,11 +31,11 @@ export const UpgradeModal = ({ open, onOpenChange, requiredPlan = "pro", minimum
             </div>
             <div className="upgrade-sheet__cards">
               {officialPlans.filter(plan => includesTier(plan.id, tier)).map(plan => plan.id === "standard" ? founderOffer : plan).map(plan => (
-                <article className={`plans-price-card plans-price-card--${plan.id === "premium" ? "premium" : plan.id === "plus" ? "plus" : "pro"}`} key={plan.id}>
+                <article className={`plans-price-card plans-price-card--${plan.id === "fundador" ? "standard" : plan.id}`} key={plan.id}>
                   <div className="plans-price-card__head"><h3><PlanCrown plan={plan.id} size={18} /> {plan.title} {plan.id === "fundador" && <FounderBadge />}</h3></div>
                   <p className="plans-price-card__intro">{formatBRL(plan.annual)} por ano{import.meta.env.MODE === "preview" ? " em parcela única" : ", parcelável"}</p>
                   <p>{formatBRL(plan.monthly)} por mês, sem fidelidade</p>
-                  <button type="button" className="plans-button plans-button--dark" onClick={() => {
+                  <button type="button" className={`plans-button plans-button--${plan.id === "premium" ? "red" : plan.id === "plus" ? "yellow" : "dark"}`} onClick={() => {
                     onOpenChange(false);
                     navigate("/planos#" + plan.id);
                   }}>Ver oferta <ArrowRight size={16} /></button>

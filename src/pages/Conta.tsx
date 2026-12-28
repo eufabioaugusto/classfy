@@ -862,7 +862,7 @@ export default function Conta() {
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="account-v2__current-plan">
-                  <span className="account-v2__plan-emblem" aria-hidden="true">{effectivePlan === "free" || subscription === "plus" ? <User /> : <PlanCrown plan={subscription} size={28} />}</span>
+                  <span className="account-v2__plan-emblem" aria-hidden="true">{effectivePlan === "free" ? <User /> : <PlanCrown plan={subscription} size={28} />}</span>
                   <div className="account-v2__current-plan-copy">
                     <p className="account-v2__eyebrow">SEU PLANO</p>
                     <div className="account-v2__plan-title"><h3>{planLabel}</h3>{founderBadge}<V2Badge variant={paidPlanActive ? "success" : "neutral"}>{paidPlanActive ? "Ativo" : "Gratuito"}</V2Badge></div>
