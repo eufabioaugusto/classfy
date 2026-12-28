@@ -24,6 +24,9 @@ BEGIN
   INSERT INTO public.user_roles(user_id, role) VALUES (v_admin, 'admin')
   ON CONFLICT DO NOTHING;
 
+  INSERT INTO public.classfy_identity_checks(user_id,verified_at,verification_reference)
+  VALUES (v_user,now(),'qa-user'),(v_creator,now(),'qa-creator');
+
   -- Campos financeiros do perfil nao podem ser manipulados pelo cliente.
   PERFORM set_config('request.jwt.claim.role', 'authenticated', true);
   PERFORM set_config('request.jwt.claim.sub', v_user::text, true);

@@ -1,4 +1,5 @@
-import { creditReferralPurchase, reverseReferralPurchase } from "../_shared/referral-payments.ts";
+import { invoiceArguments, billingPrice } from "../_shared/classfy-billing.ts";
+import { reverseReferralPurchase } from "../_shared/referral-payments.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
@@ -193,6 +194,7 @@ serve(async (req) => {
         }
 
         // Handle subscription
+        if (session.metadata?.classfy_checkout_id) break;
         if (session.mode === "subscription" && session.metadata?.user_id) {
           const subscription = await stripe.subscriptions.retrieve(
             session.subscription as string,
@@ -233,19 +235,21 @@ serve(async (req) => {
           }
         }
 
-        // Subscriptions are attributed on the paid invoice, including the first
-        // payment after a free trial. Checkout completion alone is not payment.
-        if (session.mode === "payment" && session.payment_status === "paid") {
-          await creditReferralPurchase(supabaseClient, stripe, session.metadata?.user_id,
-            (session.amount_total || 0) / 100, "payment", session.payment_intent as string | null);
-        }
-
         break;
       }
 
       case "customer.subscription.updated":
       case "customer.subscription.deleted": {
         const subscription = event.data.object as Stripe.Subscription;
+        if (subscription.metadata?.classfy_checkout_id) {
+          if (event.type === "customer.subscription.deleted" || subscription.cancel_at_period_end) {
+            const { error } = await supabaseClient.rpc("classfy_cancel", {
+              p_subscription: subscription.id, p_subscriber: subscription.metadata.user_id,
+            });
+            if (error) throw new Error("Cancellation failed");
+          }
+          break;
+        }
         const customerId = subscription.customer as string;
 
         const { data: profile } = await supabaseClient
@@ -312,6 +316,29 @@ serve(async (req) => {
             invoiceSubscriptionId,
           );
           const customerId = subscription.customer as string;
+          if (subscription.metadata?.classfy_checkout_id) {
+            const { data: quote, error: quoteError } = await supabaseClient.from("classfy_checkouts").select("*")
+              .eq("id", subscription.metadata.classfy_checkout_id).eq("subscriber_id", subscription.metadata.user_id).single();
+            if (quoteError || !quote || invoice.currency !== "brl" || invoice.status !== "paid" || !invoice.status_transitions.paid_at) {
+              throw new Error("Invalid official invoice");
+            }
+            const price = billingPrice(quote);
+            if (subscription.items.data.length !== 1 || subscription.items.data[0].price.id !== Deno.env.get(price.stripeKey)) {
+              throw new Error("Invoice price mismatch");
+            }
+            const paymentId = await getInvoicePaymentIntentId(stripe, invoice);
+            const costs = await getPaymentCosts(stripe, paymentId);
+            const taxes = (invoice.total_tax_amounts || []).reduce((sum, tax) => sum + tax.amount, 0);
+            const args = invoiceArguments(quote, {
+              subscription: subscription.id, invoice: invoice.id,
+              paidAt: new Date(invoice.status_transitions.paid_at * 1000),
+              until: new Date(subscription.items.data[0].current_period_end * 1000),
+              gross: invoice.amount_paid, net: invoice.amount_paid - Math.round(costs.paymentFee * 100) - taxes,
+            });
+            const { error } = await supabaseClient.rpc("classfy_settle_invoice", args);
+            if (error) throw new Error("Official settlement failed");
+            break;
+          }
 
           let { data: profile, error: profileError } = await supabaseClient
             .from("profiles").select("id").eq("billing_id", customerId).maybeSingle();
@@ -390,8 +417,7 @@ serve(async (req) => {
                     0,
                   ) / 100,
                 });
-                await creditReferralPurchase(supabaseClient, stripe, profile.id,
-                  invoiceAmount, "subscription", paymentIntentId);
+
               }
             }
           }
