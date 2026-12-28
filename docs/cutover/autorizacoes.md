@@ -15,10 +15,10 @@
 
 ## Nomes de variáveis para conferência
 
-- Vercel Preview do produto — `VITE_SUPABASE_PROJECT_ID`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`. Só credenciais públicas no navegador.
-- Landing — `CLASSFY_STAGING_URL`, `CLASSFY_STAGING_PUBLIC_KEY`. O endpoint atual exige loopback. Requer adaptação antes de Preview.
-- Edge — `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, oito nomes de preço listados no [roteiro](./README.md). Conferir origem e URLs por ambiente antes de ativar.
-- Mux — `VIDEO_PROVIDER`, `MUX_TOKEN_ID`, `MUX_TOKEN_SECRET`, `MUX_WEBHOOK_SECRET`, `MUX_SIGNING_KEY_ID`, `MUX_SIGNING_PRIVATE_KEY`. A marcação do asset como teste é requisito do payload.
+- Vercel Preview do produto — `VITE_SUPABASE_PROJECT_ID`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`. Adicionar `VITE_CLASSFY_PREVIEW_ORIGIN`, `VITE_CLASSFY_CREATORS_ORIGIN` e `CLASSFY_PREVIEW_PROJECT_ID`. Confirmar `VERCEL_ENV=preview` e `VERCEL_URL`. Só credenciais públicas no navegador.
+- Landing Preview — `CLASSFY_PREVIEW_ORIGIN`, `CLASSFY_PREVIEW_PROJECT_ID`, `CLASSFY_PREVIEW_SUPABASE_URL` e `CLASSFY_PREVIEW_PUBLIC_KEY`. A origem é a da própria landing. O modo local usa as variáveis `CLASSFY_STAGING_URL` e `CLASSFY_STAGING_PUBLIC_KEY`.
+- Edge — `CLASSFY_ENV=preview`, `CLASSFY_PREVIEW_ORIGIN` (origem do produto), `CLASSFY_PREVIEW_PROJECT_ID`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, oito nomes de preço listados no [roteiro](./README.md). Conferir origem e URLs por ambiente antes de ativar.
+- Mux — `MUX_TEST_ASSETS=true`, `VIDEO_PROVIDER=mux`, `MUX_TOKEN_ID`, `MUX_TOKEN_SECRET`, `MUX_WEBHOOK_SECRET`, `MUX_SIGNING_KEY_ID`, `MUX_SIGNING_PRIVATE_KEY`. A marcação do asset como teste é requisito do payload.
 - Pix e identidade — provedor ainda não conectado. Registrar somente nomes e escopos depois de escolhido.
 
 ## Registro de aceite

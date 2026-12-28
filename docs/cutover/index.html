@@ -36,23 +36,26 @@
       <a href="autorizacoes.md">Autorizações</a>
       <a href="rollback.md">Monitoramento e rollback</a>
       <a href="expansao.sql">Expansão SQL</a>
+      <a href="ativacao.sql">Ativação SQL</a>
       <a href="http://127.0.0.1:3218/planos">Planos locais</a>
       <a href="http://127.0.0.1:3219/">Landing local</a>
     </nav>
   </header>
   <div class="status"><b id="progress" aria-live="polite"></b><button type="button" id="toggle">Expandir tudo</button></div>
   <div id="checklist"></div>
-  <p id="notice">Os resultados locais vêm dos ensaios do candidato 3c1dde4. Os itens externos começam pendentes.</p>
+  <p id="notice">Os resultados locais vêm dos ensaios da branch de oficialização. Os itens externos começam pendentes.</p>
 </main>
 <script>
 const sections = [
   ["Revisão local", [
     "Planos, landing e vídeo local responderam com sucesso.",
-    "As 12 migrations conferem com os arquivos aplicados e o manifesto.",
-    "As 16 verificações agregadas retornaram zero divergências.",
+    "As 16 migrations conferem com os arquivos aplicados e o manifesto.",
+    "As 19 verificações agregadas retornaram zero divergências.",
     "Backup local restaurado em instância sem rede. Dez contagens idênticas.",
-    "Expansão sintética aprovada em instância descartável. Seis colunas, 12 tabelas com RLS e oito preços.",
-    "E2E local, seis suítes SQL, 1.303 testes web e mobile e build passaram.",
+    "Expansão sintética aprovada em instância descartável. Seis colunas, 15 tabelas com RLS e oito preços.",
+    "E2E local, sete suítes SQL, 1.303 testes web e mobile e build passaram.",
+    "A sequência completa e os dois lotes tiveram o mesmo esquema e permissões. O teste bloqueou o catálogo incompatível.",
+    "Preview sintético compilado. Testes de origem, candidatura, Mux e estorno passaram localmente.",
     "Muse revisou o diff, os limites financeiros e os bloqueios."
   ]],
   ["Acesso e backup", [
@@ -92,7 +95,7 @@ const sections = [
     "Revisões de 5 min, 1h, 4h, 24h e fechamento mensal registradas."
   ]]
 ];
-const storeKey = "classfy-review-3c1dde4";
+const storeKey = "classfy-review-local-v2";
 let checked = {};
 try { checked = JSON.parse(localStorage.getItem(storeKey) || "{}"); } catch {}
 const root = document.querySelector("#checklist");
@@ -115,7 +118,7 @@ sections.forEach(([title,items],i)=>{
     const input=document.createElement("input");
     input.type="checkbox";
     const key=i+"-"+j;
-    input.checked=checked[key] ?? (i===0 && j<6);
+    input.checked=checked[key] ?? (i===0 && j<8);
     input.onchange=()=>{
       checked[key]=input.checked;
       try { localStorage.setItem(storeKey,JSON.stringify(checked)); }

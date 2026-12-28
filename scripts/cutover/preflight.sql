@@ -19,21 +19,31 @@ with checks(label, issues) as (
   union all select 'multiple_current_memberships',count(*) from (
     select subscriber_id from public.classfy_memberships where superseded_at is null group by subscriber_id having count(*)>1
   ) q
+  union all select 'unbound_non_mock_invoice',count(*) from public.classfy_invoices i
+    left join public.classfy_invoice_payments p using(invoice_id)
+    where p.invoice_id is null and i.invoice_id not like 'mock-%'
   union all select 'missing_invoice_ledger',count(*) from public.classfy_invoices i
     left join public.classfy_creator_ledger l on l.event_id=i.invoice_id and l.subscription_id=i.subscription_id
     where l.event_id is null or l.kind<>'subscription' or l.base_cents<>i.net_cents
   union all select 'missing_invoice_revenue',count(*) from public.classfy_invoices i
     left join public.revenue_entries r on r.source_id=i.invoice_id
-    where r.id is null or r.net_eligible_amount<>i.net_cents/100.0
+    where r.id is null or r.net_eligible_amount<>(i.net_cents-coalesce((select sum(v.net_delta)
+      from public.classfy_invoice_reversals v where v.invoice_id=i.invoice_id),0))/100.0
   union all select 'access_expiry_drift',count(*) from public.classfy_memberships m
     join public.profiles p on p.id=m.subscriber_id
     where m.superseded_at is null and m.paid_until>now() and
       (p.plan='free' or p.plan_expires_at is distinct from m.paid_until)
-  union all select 'points_over_fund',count(*) from (
-    select year_month from public.classfy_point_awards group by year_month
-      having sum(points)>floor((public.calculate_eligible_revenue_v1(year_month)->>'eligible_net_revenue')::numeric*25)
+  union all select 'points_over_fund',count(*) from public.classfy_fund_reconciliation where points_deficit>0
+  union all select 'royalties_over_fund',count(*) from public.classfy_fund_reconciliation where royalty_net>royalty_cap
+  union all select 'invoice_reversal_drift',count(*) from (
+    select i.invoice_id from public.classfy_invoices i join public.classfy_invoice_reversals v using(invoice_id)
+      join public.classfy_creator_ledger l on l.event_id=i.invoice_id
+    group by i.invoice_id,i.gross_cents,i.net_cents,l.creator_cents
+    having sum(v.gross_delta)>i.gross_cents or sum(v.net_delta)>i.net_cents or sum(v.creator_delta)>l.creator_cents
   ) q
-  union all select 'royalties_over_fund',count(*) from public.classfy_royalty_closures where paid_cents>fund_cents
+  union all select 'missing_reversal_debit',count(*) from public.classfy_invoice_reversals v
+      left join public.wallet_transactions t on t.idempotency_key='classfy-points-reversal:'||v.event_id
+    where v.points_delta>0 and (t.id is null or t.amount<>-v.points_delta/100.0)
   union all select 'missing_points_credit',count(*) from public.classfy_point_awards a
     left join public.wallet_transactions t on t.idempotency_key='classfy-points:'||a.category||':'||a.evidence
     left join public.wallets w on w.id=t.wallet_id where t.id is null or w.user_id<>a.user_id or t.amount<>a.points/100.0
@@ -47,7 +57,7 @@ with checks(label, issues) as (
     and relkind='r' and relname like 'classfy_%' and not relrowsecurity
   union all select 'unsafe_rpc_grants',count(*) from pg_proc where pronamespace='public'::regnamespace
     and proname in ('classfy_settle_invoice','classfy_paid_invoice','classfy_award_points','classfy_internal_award',
-       'classfy_record_subscription','classfy_close_royalties','classfy_cancel','process_referral_commission_v1')
+       'classfy_settle_payment','classfy_reverse_invoice','classfy_record_subscription','classfy_close_royalties','classfy_cancel','process_referral_commission_v1')
     and (has_function_privilege('anon',oid,'execute') or has_function_privilege('authenticated',oid,'execute'))
   union all select 'legacy_commission_enabled',has_function_privilege('service_role',
     'public.process_referral_commission_v1(uuid,numeric,text,text)','execute')::int

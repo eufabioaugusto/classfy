@@ -1,16 +1,16 @@
 # Virada da Classfy • roteiro para Fabio e Muse
 
-**Decisão atual — aguardar.** Revisão local do candidato `3c1dde4` da Classfy e `802d8b2` da landing, ambos em `codex/oficializacao-classfy`. A revisão usa dados fictícios. Nenhuma autorização externa está registrada.
+**Decisão atual — aguardar.** Revisão local dos commits de oficialização, estornos e Preview da Classfy e da landing em `codex/oficializacao-classfy`. A revisão usa dados fictícios. Nenhuma autorização externa está registrada.
 
-[Abrir checklist interativo](./index.html) · [Autorizações](./autorizacoes.md) · [Rascunho de expansão](./expansao.sql) · [Manifesto de migrations](./migrations.sha256) · [Plano de retorno](./rollback.md)
+[Abrir checklist interativo](./index.html) · [Autorizações](./autorizacoes.md) · [Expansão](./expansao.sql) · [Ativação](./ativacao.sql) · [Manifesto de migrations](./migrations.sha256) · [Plano de retorno](./rollback.md)
 
 ## 1. Revisão local
 
 - [x] Conferir [planos](http://127.0.0.1:3218/planos), [landing](http://127.0.0.1:3219/) e [amostra de vídeo](http://127.0.0.1:3218/__classfy/mock.mp4).
-- [x] Conferir as 12 migrations da oficialização contra os arquivos aplicados localmente. O histórico local tem 176 versões. Foram omitidos dois imports, três duplicatas e a prospecção sem tabela inicial.
-- [x] Conferir 16 verificações agregadas com zero divergências. O catálogo contém oito preços. Conferir a saída em `staging/local/cutover-checks.txt`.
+- [x] Conferir as 16 migrations da oficialização contra os arquivos aplicados localmente. O histórico local tem 180 versões. Foram omitidos dois imports, três duplicatas e a prospecção sem tabela inicial.
+- [x] Conferir 19 verificações agregadas com zero divergências. O catálogo contém oito preços. Conferir a saída em `staging/local/cutover-checks.txt`.
 - [x] Ensaiar restauração em PostgreSQL descartável sem rede. A cópia local de cinco schemas teve checksum validado e dez contagens iguais, incluindo 53 perfis, 36 assinaturas, 54 faturas, 54 lançamentos e 3 solicitações de Pix. Storage tinha zero objetos. O arquivo e a evidência ficam fora da raiz do servidor, em `~/.classfy-cutover-local/restore.lR8HNP/`. O arquivo de backup deve ficar fora do Git.
-- [x] Conferir a última execução do E2E local e as seis suítes SQL. Os testes web/mobile passaram em 1.303 casos. Os 18 erros globais de TypeScript já existiam no commit inicial.
+- [x] Conferir a última execução do E2E local e as sete suítes SQL. Os testes web/mobile passaram em 1.303 casos. Os 18 erros globais de TypeScript já existiam no commit inicial.
 - [ ] Muse revisar as mudanças de fornecedor e os limites financeiros. Fabio registrar a autorização por etapa em [autorizações](./autorizacoes.md).
 
 Com os servidores locais ativos, a inspeção é somente leitura. O ensaio de restauração gera um novo arquivo protegido e uma instância descartável sem rede. O E2E cria dados fictícios locais. Executar na raiz da Classfy.
@@ -19,22 +19,25 @@ Com os servidores locais ativos, a inspeção é somente leitura. O ensaio de re
 bash scripts/cutover/local-review.sh
 bash scripts/cutover/local-restore.sh
 bash scripts/cutover/expansion-review.sh
+python3 scripts/cutover/prepare-activation.py
+bash scripts/cutover/activation-review.sh
+node scripts/cutover/preview-review.mjs --build
+node scripts/cutover/stripe-review.mjs
 node scripts/staging-e2e.mjs
 npm run build:staging
 npm test -- --exclude 'supabase/functions/**' --exclude 'staging/**'
 ```
 
-Para reiniciar o ambiente local, usar `colima start classfy --activate=false`, `bash scripts/staging-local.sh`, `npm run dev:staging` e `node scripts/staging-creators.mjs`. Manter os dois servidores em terminais separados. O script de inicialização aplica migrations pendentes **somente** na cópia local. A mesma pasta de homologação é reutilizada.
+Para reiniciar o ambiente local, usar `colima start classfy --activate=false`, `bash scripts/staging-local.sh`, `npm run dev:staging` e `node scripts/staging-creators.mjs`. Manter os dois servidores em terminais separados. O script de inicialização aplica migrations pendentes **somente** na cópia local. A mesma pasta de homologação é reutilizada. A checagem completa de tipos dos endpoints Deno ficou pendente por dependência remota ausente do cache. O teste local dos adaptadores e a checagem de tipos do frontend são independentes.
 
 ## 2. Condições de saída do local
 
 | Bloqueio observado | Evidência exigida para liberar |
 |---|---|
-| Checkout aceita apenas chave de teste, origem e retorno locais. A landing exige o Supabase local. | Preparar origens autorizadas por ambiente, URLs de retorno e destino da candidatura. Testar isolamento do Preview e rejeição de URL inesperada. |
-| A assinatura nova grava a fatura pelo ID da invoice. O estorno legado usa o identificador do pagamento ou a origem do charge. | Correlacionar invoice, pagamento e disputa. Estorno compensatório idempotente do novo ledger, fundos e carteira. Testar inclusive depois do fechamento. |
-| O cancelamento da interface usa o simulador local. | Implementar e testar cancelamento no provedor, retorno de webhook e acesso até a expiração. |
-| Parte das migrations altera funções, gatilhos e permissões em uso. | Separar expansão e ativação. Ensaiar em cópia representativa com dados anonimizados e validar a reversão sem perda de lançamentos. |
-| O Mux atual cria assets comuns. A identidade e o Pix são simulados. | Habilitar modo de teste explícito de vídeo e validar o provedor de identidade e o sandbox Pix antes de qualquer operação financeira. |
+| Checkout, cancelamento e landing têm configuração de Preview isolada. | Executar testes autorizados no Stripe de teste e no Preview protegido. Confirmar os oito preços, retorno, assinatura do webhook, cancelamento e elegibilidade do parcelamento. |
+| O novo ledger reconcilia reembolsos e disputas em testes locais. | Confirmar o vínculo fatura/pagamento com o Stripe e testar estornos reais de sandbox. Validar recebimento antes da fatura e resolução de disputas. |
+| Expansão e ativação deram o mesmo esquema e permissões que a sequência completa em ensaio isolado. | Validar o histórico e o volume real em cópia representativa. Repetir o ensaio com operadores, grants e credenciais do destino. |
+| O Mux exige teste explícito no Preview. Identidade e Pix seguem simulados. | Validar o upload marcado como teste e o provedor de identidade e Pix antes de qualquer operação financeira. |
 | A nova modalidade é registrada apenas na aprovação nova. Os perfis antigos e o catálogo atual não foram inventariados remotamente. | Conferir a associação de creators, acesso legado, publicações, indicações e assinantes. Bloquear conflitos e dados sem classificação. |
 | O arquivo `.env` está versionado. Vite lê variáveis do diretório raiz no build padrão. | Verificar por nome quais variáveis são públicas e remover qualquer entrada confidencial do pacote autorizado. Conferir logs, artefatos e origem do banco antes de abrir o Preview. |
 
@@ -52,7 +55,9 @@ Para reiniciar o ambiente local, usar `colima start classfy --activate=false`, `
 
 ## 4. Migrations e compatibilidade
 
-O [rascunho de expansão](./expansao.sql) passou em um PostgreSQL descartável com uma base sintética mínima. Ele adiciona seis colunas opcionais, 12 tabelas com RLS e os oito preços. Mantém as tabelas novas sem acesso da aplicação e deixa fora gatilhos, alterações de saldos e trocas de funções. O ensaio preservou a linha preexistente e confirmou ausência de permissões antecipadas. O arquivo está fora do caminho automático de migrations. É necessário gerar um lote de ativação complementar e validar a equivalência com o candidato completo. Não misturar o rascunho com a sequência integral.
+O [lote de expansão](./expansao.sql) acrescenta seis colunas opcionais, 15 tabelas com RLS e oito preços. As tabelas novas ficam sem acesso da aplicação até a [ativação](./ativacao.sql). O pacote é gerado a partir dos arquivos verificados pelo [manifesto](./migrations.sha256). Os dois lotes ficam fora do caminho automático de migrations. São uma alternativa à sequência integral, com histórico próprio a revisar antes da execução. Não misturar os dois métodos.
+
+O ensaio reconstrói uma base mínima a partir do esquema local, sem copiar dados de usuários. Compara a sequência integral com expansão seguida de ativação em dois bancos descartáveis. Um terceiro banco testa o bloqueio com um curso Free incompatível. Passaram a comparação de esquema, permissões e verificações agregadas, a preservação do assinante Pro e os testes transacionais. A base é sintética e não representa o volume ou o histórico remoto.
 
 A lista abaixo é um inventário do candidato. **Nenhum lote está aprovado para aplicação remota.** Não aplicar todo o diretório. Verificar a árvore, as versões realmente presentes no destino e o [manifesto](./migrations.sha256). Os números indicam o sufixo após `20261228`.
 
@@ -64,15 +69,17 @@ A lista abaixo é um inventário do candidato. **Nenhum lote está aprovado para
 | 150000, 151000, 152000 | Catálogo, cotações, assinaturas, invoices, pontos, identidade, Pix, royalties e liquidação. O gatilho de identidade já muda o saque antigo. |
 | 153000, 154000 | Vínculo da candidatura, etapas de creators, acesso, classificação, eventos e fechamento dos fundos. O índice único de pedidos pendentes exige pré-checagem. |
 | 155000, 160000 | Reconciliação, revogações e proteção de eventos. Validar permissões e fechamento com a versão final. |
+| 161000, 162000, 163000, 164000 | Vínculo de pagamento, estornos, fundos líquidos, ordem do fechamento e saldo de Points com RLS. |
 
-- [ ] Separar em novo pacote revisado **expansão** (tabelas, colunas opcionais, RLS, funções novas com privilégios mínimos) e **ativação** (gatilhos, restrições, revogações, trocas de função, alteração de configuração). Preservar os arquivos já aplicados. Recalcular os hashes do pacote novo.
+- [x] Separar expansão e ativação, preservando os arquivos já aplicados. O lote de ativação incorpora gatilhos, restrições, revogações e mudanças de configuração. Conferir os hashes antes da revisão.
+- [ ] Verificar o histórico do destino e escolher uma única sequência. A ativação recusa duplicidade de pedidos pendentes, catálogo Free incompatível, ciclo em distribuição, ciclo aberto com pontos e Pix pendente.
 - [ ] Ensaiar em cópia com mesmo histórico e volume. Medir tempo e bloqueios. Conferir duplicatas em solicitações pendentes, aulas Free, usuários antigos, ciclos abertos, saques pendentes e privilégios. Evitar alteração automática de saldos anteriores.
 - [ ] Confirmar explicitamente permissões de leitura e escrita, RLS, isolamento de creator e ausência de RPC privilegiada para anon/authenticated. Revalidar as rotas antigas e novas antes de ativar.
 - [ ] Preservar a decisão de acesso dos assinantes antigos. Aplicar mudanças de comportamento somente na janela aprovada, com plano de retorno compatível. Revalidar a integridade das linhas e a contagem de eventos após cada lote.
 
 ## 5. Stripe, migração de assinantes e estornos
 
-Usar somente o ambiente de teste autorizado. O código resolve os oito nomes abaixo. Conferir preço ativo, moeda BRL, intervalo 1 ano ou 1 mês e valor em centavos. Guardar IDs e segredos exclusivamente nos serviços autorizados.
+Usar somente o ambiente de teste autorizado. O código resolve os oito nomes abaixo. O ensaio local executou os handlers de checkout, webhook e cancelamento com adaptadores em memória. Isso cobre roteamento e rejeições, sem comprovar assinaturas reais, respostas de rede ou elegibilidade de cartão. Conferir preço ativo, moeda BRL, intervalo 1 ano ou 1 mês e valor em centavos. Guardar IDs e segredos exclusivamente nos serviços autorizados.
 
 | Plano | Anual parcelável | Mensal sem fidelidade |
 |---|---:|---:|
@@ -92,9 +99,15 @@ Usar somente o ambiente de teste autorizado. O código resolve os oito nomes aba
 
 [Stripe Checkout](https://docs.stripe.com/api/checkout/sessions/create) · [Parcelamento](https://docs.stripe.com/payments/installments) · [Webhooks](https://docs.stripe.com/webhooks) · [Estornos](https://docs.stripe.com/refunds)
 
+### Política de estorno ensaiada
+
+A liquidação vincula o pagamento à invoice na mesma transação. O webhook usa o identificador do pagamento e rejeita uma invoice contraditória. O estorno parcial é cumulativo por fatura e desconta proporcionalmente o líquido original. A exposição por disputa é somada até o limite bruto. Eventos repetidos e fora de ordem não repetem o débito. Os lançamentos originais e as fotos de fechamento permanecem preservados. O relatório mensal considera os ajustes de comissão e royalties, e a carteira desconta os Points da conversão original.
+
+O déficit residual causado por prêmios de terceiros é sinalizado para revisão em `classfy_fund_reconciliation`. Não há débito automático em terceiros. A emissão adicional respeita a capacidade líquida, e o fechamento com excesso exige conciliação. O tratamento de disputa vencida e a recuperação de valores já pagos exigem política aprovada antes da virada. As faturas fictícias criadas antes da mudança não têm vínculo de pagamento. Qualquer fatura real sem vínculo bloqueia a conferência.
+
 ## 6. Mux, Points e Pix
 
-- [ ] Mux em ambiente de teste isolado. Exigir `new_asset_settings.test=true` explicitamente e validar a resposta. Usar apenas vídeo sintético de até 10 segundos. Os assets de teste recebem marca d’água e expiram em 24 horas. Bloquear upload se faltar a marcação de teste.
+- [ ] Mux em ambiente de teste isolado. Exigir `new_asset_settings.test=true` explicitamente e validar a resposta. Usar apenas vídeo sintético de até 10 segundos e 20 MB (limite local). Os assets de teste recebem marca d’água e expiram em 24 horas. Bloquear upload se faltar a marcação de teste.
 - [ ] Validar upload, processamento, webhook assinado, duplicação, erro e recuperação, reprodução assinada, expiração e bloqueio de acesso. Testar amostra Free, masterclass paga, primeira lição, janela de 12 meses e três peças de probação. Conferir status do asset no banco e ausência de originais pesados.
 - [ ] Verificar 100 Points por R$ 1, mínimo de R$ 10 e identidade confirmada. Testar menor valor, saldo insuficiente, identidade ausente/revogada, tentativa repetida, saque simultâneo, reserva e devolução por rejeição. Conferir autorização de operador e conciliação de resposta do provedor.
 - [ ] Validar 25% sobre receita líquida de assinaturas e 5% em royalties de conclusões elegíveis. Excluir boost e venda avulsa do fundo. Testar centavos, teto diário, antifraude e fechamento idempotente. Conferir 80/20 em compras e produtos. A calibração local de emissão requer aceite antes do uso real.
@@ -105,7 +118,7 @@ Usar somente o ambiente de teste autorizado. O código resolve os oito nomes aba
 ## 7. Vercel Preview e autorização da virada
 
 - [ ] Depois do aceite de Fabio, identificar os dois projetos e a conta correta. Verificar plano, custo, automações Git, domínios e proteção de acesso. Aprovar o método de publicação do Preview e o commit exato. Push e deploy precisam de autorizações próprias.
-- [ ] Separar variáveis por ambiente. Conferir a configuração da branch e o destino de Auth, APIs, mídia, formulário e webhooks. O modo `staging` exige loopback e o modo normal usa o diretório raiz. Preparar configuração dedicada antes de qualquer Preview remoto.
+- [ ] Separar variáveis por ambiente. Conferir a configuração da branch e o destino de Auth, APIs, mídia, formulário e webhooks. O modo `staging` exige loopback. O Preview exige `npm run build:preview` com saída `dist-preview`, origens Vercel exatas, Supabase dedicado e chave pública. O build padrão é recusado se Vercel indicar Preview. O teste local usou valores sintéticos, e nenhum serviço externo foi chamado.
 - [ ] Validar em Preview protegido a home, planos, termos, privacidade, onboarding, candidatura e painel. Conferir endpoints de rede, callback de autenticação, transações de teste e ausência de credenciais de servidor no navegador. Repetir a jornada em desktop e mobile.
 - [ ] Muse assinar a revisão do diff e da evidência. Fabio autorizar separadamente backup, migrations, Edge, sites, eventual gasto, virada e rollback. Registrar versão de retorno e operador de plantão.
 - [ ] Na janela autorizada, congelar alterações concorrentes, registrar o último evento, pausar novas compras e saques durante a troca sem perder webhooks, tirar backup fresco, validar expansão, publicar componentes compatíveis, ativar o lote autorizado e verificar uma coorte antes de ampliar.

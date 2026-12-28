@@ -1,6 +1,4 @@
--- DRAFT • Expansion only. Review in an isolated database, outside the migration path.
-
--- Existing tables receive nullable fields only. No automatic migrations, triggers or funds.
+-- Rascunho de expansão. Aplicar apenas no ensaio isolado.
 
 begin;
 set local lock_timeout = '2s';
@@ -147,5 +145,32 @@ create table public.classfy_creator_pieces(
 alter table public.classfy_creator_pieces enable row level security;
 revoke all on public.classfy_creator_pieces from public,anon,authenticated,service_role;
 
--- Keep all new tables inaccessible until role grants and policies are reviewed.
+create table public.classfy_invoice_payments (
+  invoice_id text primary key references public.classfy_invoices(invoice_id),
+  payment_id text not null unique check (btrim(payment_id)<>'')
+);
+create table public.classfy_invoice_reversals (
+  event_id text primary key,
+  invoice_id text not null references public.classfy_invoice_payments(invoice_id),
+  kind text not null check(kind in ('refund','chargeback')),
+  reported_cents integer not null check(reported_cents>0),
+  gross_delta integer not null check(gross_delta>=0),
+  net_delta integer not null check(net_delta>=0),
+  creator_delta integer not null check(creator_delta>=0),
+  points_delta integer not null check(points_delta>=0),
+  created_at timestamptz not null default now()
+);
+create index classfy_reversals_invoice on public.classfy_invoice_reversals(invoice_id);
+create table public.classfy_royalty_reversals (
+  event_id text not null references public.classfy_invoice_reversals(event_id),
+  ledger_id text not null references public.classfy_creator_ledger(event_id),
+  cents integer not null check(cents>0),
+  primary key(event_id,ledger_id)
+);
+alter table public.classfy_invoice_payments enable row level security;
+alter table public.classfy_invoice_reversals enable row level security;
+alter table public.classfy_royalty_reversals enable row level security;
+revoke all on public.classfy_invoice_payments,public.classfy_invoice_reversals,
+  public.classfy_royalty_reversals from public,anon,authenticated,service_role;
+
 commit;
