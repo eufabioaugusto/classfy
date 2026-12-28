@@ -1,8 +1,8 @@
 # Classfy | Revisão visual e autorização da virada
 
-28/12/2026 · Produto fb029fc · Landing e715390 · Branch codex/oficializacao-classfy
+28/12/2026 · Produto 6d3d444 · Landing e715390 · Branch codex/oficializacao-classfy
 
-[Preview protegido](https://classfy-3vilm3qcw-fabio-augustos-projects-26db7bf3.vercel.app/) · [Planos](https://classfy-3vilm3qcw-fabio-augustos-projects-26db7bf3.vercel.app/planos) · [Landing](https://classfy-creators-n7sahbmfk-fabio-augustos-projects-26db7bf3.vercel.app/) · [Checklist](./index.html)
+[Preview protegido](https://classfy-ppg9lzzmp-fabio-augustos-projects-26db7bf3.vercel.app/) · [Planos](https://classfy-ppg9lzzmp-fabio-augustos-projects-26db7bf3.vercel.app/planos) · [Landing](https://classfy-creators-n7sahbmfk-fabio-augustos-projects-26db7bf3.vercel.app/) · [Checklist](./index.html)
 
 **Estado da virada** — Aguardar autorização. O Preview usa CLASSFY-PREVIEW, a Área restrita do Stripe e mídia de teste. A referência visual foi a página pública de planos e a landing pública, além do código anterior. Produção e staging antigo ficam fora do ensaio.
 
