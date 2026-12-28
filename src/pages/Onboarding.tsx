@@ -282,8 +282,7 @@ export default function Onboarding() {
                   <span className="ob-eyebrow">BEM-VINDO À CLASSFY</span>
                   <h1>O que traz você até aqui?</h1>
                   <p>
-                    Vamos preparar seu espaço para descobrir, aprender e ganhar
-                    Points.
+                    Vamos preparar seu espaço para descobrir e aprender.
                   </p>
                   <div className="ob-options">
                     <button
@@ -327,8 +326,7 @@ export default function Onboarding() {
                     </button>
                   </div>
                   <div className="ob-note">
-                    <Coins /> Na Classfy, quem aprende e quem ensina pode
-                    ganhar.
+                    <Coins /> Acompanhe seu progresso e consulte as regras dos Points.
                   </div>
                 </>
               )}
@@ -394,10 +392,9 @@ export default function Onboarding() {
               {step === 2 && (
                 <>
                   <span className="ob-eyebrow">EXPERIMENTE NA PRÁTICA</span>
-                  <h1 className="ob-demo-heading">Aprenda e ganhe.</h1>
+                  <h1 className="ob-demo-heading">Experimente uma aula.</h1>
                   <p>
-                    Assistir é evoluir. Dê play, descubra algo novo e veja suas
-                    ações virarem Points.
+                    Dê play, salve a aula e converse com a Classy. Esta demonstração não gera créditos na carteira.
                   </p>
                   <OnboardingDemo
                     actions={actions}
@@ -419,15 +416,15 @@ export default function Onboarding() {
               {step === 3 && (
                 <>
                   <span className="ob-eyebrow">VOCÊ JÁ ESTÁ NO GAME</span>
-                  <h1>Aprenda. Participe. Ganhe.</h1>
+                  <h1>Como funcionam os Points</h1>
                   <p>
                     Points mostram sua participação. Continue assistindo,
                     interagindo e estudando para evoluir.
                   </p>
                   <div className="ob-level">
                     <img className="ob-achievement" src="/onboarding/golden-achievement.svg" alt="Medalha dourada de conquista" />
-                    <strong className="ob-earned-title">Você <b>GANHOU</b> 20 pontos de experiência</strong>
-                    <span>Seu bônus de boas-vindas ao concluir</span>
+                    <strong className="ob-earned-title">Progresso da demonstração</strong>
+                    <span>Acompanhe as atividades em Recompensas.</span>
                     <div className="ob-track">
                       <i style={{ width: "100%" }} />
                     </div>
@@ -448,16 +445,14 @@ export default function Onboarding() {
                       <span>
                         <strong>Points em dinheiro</strong> Indicações convertidas,
                         missões e prêmios são as principais formas de ganhar.
-                        A cada 100 Points liberados, você recebe R$ 1,00.
+                        A cada 100 Points liberados, R$ 1. Confira o saldo na carteira.
                       </span>
                     </div>
                     {isCreator && (
                       <div>
                         <Video />
                         <span>
-                          <strong>Você também é creator</strong> Além dos User
-                          Points, conheça os Creator Points e os ganhos ligados
-                          ao seu conteúdo no Studio.
+                          <strong>Você também é creator</strong> Veja os Creator Points no Studio e as participações no relatório mensal de indicações.
                         </span>
                       </div>
                     )}
@@ -506,14 +501,14 @@ export default function Onboarding() {
                   <div className="ob-success">
                     <img className="ob-success-medal" src="/onboarding/golden-achievement.svg" alt="Medalha dourada de conquista" />
                     <strong>
-                      {preview ? "Demonstração concluída" : "+20 pontos de experiência"}
+                      {preview ? "Demonstração concluída" : "Perfil preparado"}
                     </strong>
                     <span>
                       {preview
-                        ? "Seu bônus original permanece o mesmo."
+                        ? "Veja sua evolução em Recompensas."
                         : completed
-                          ? "Bônus de boas-vindas registrado na sua conta."
-                          : "Conclua as etapas para receber seu bônus."}
+                          ? "Consulte os registros da sua conta em Recompensas."
+                          : "Conclua as etapas para salvar seu progresso."}
                     </span>
                     <OnboardingCelebration />
                   </div>

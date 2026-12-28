@@ -25,18 +25,18 @@ export const ConversionModal = ({ open, onOpenChange, reason = "premium" }: Conv
       icon: Lock,
     },
     rewards: {
-      title: "Ganhe Recompensas",
-      description: "Você já aprende. Agora também ganha por isso! Crie sua conta e comece a ganhar dinheiro por cada vídeo, curso e interação.",
+      title: "Conheça os Points",
+      description: "Crie sua conta para acompanhar seu progresso. O fundo de Points prioriza indicações convertidas, missões e prêmios. Consulte na carteira os Points liberados para conversão.",
       icon: TrendingUp,
     },
     save: {
       title: "Salve seus Favoritos",
-      description: "Crie sua conta para salvar conteúdos, acompanhar seu progresso e ganhar Points por tudo que você aprende.",
+      description: "Crie sua conta para salvar conteúdos, acompanhar seu progresso.",
       icon: Sparkles,
     },
     progress: {
       title: "Acompanhe seu Progresso",
-      description: "Entre na Classfy para continuar de onde parou, salvar seu histórico e ganhar recompensas por concluir cursos.",
+      description: "Entre na Classfy para continuar de onde parou, salvar seu histórico.",
       icon: TrendingUp,
     },
   };

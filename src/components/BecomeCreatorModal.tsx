@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { creatorRules } from "@/content/legal";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -86,14 +87,14 @@ export function BecomeCreatorModal({ open, onOpenChange, initialValues }: Become
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent overlayClassName={initialValues ? "ob-creator-overlay" : undefined} className={initialValues ? "ob-creator-dialog sm:max-w-md" : "sm:max-w-md"}>
+      <DialogContent overlayClassName={initialValues ? "ob-creator-overlay" : undefined} className={`max-h-[90dvh] overflow-y-auto sm:max-w-lg ${initialValues ? "ob-creator-dialog" : ""}`}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-cinematic-accent" />
             Torne-se Creator
           </DialogTitle>
           <DialogDescription>
-            Compartilhe seu conhecimento e ganhe com seus conteúdos
+            Conheça as duas modalidades e apresente sua proposta.
           </DialogDescription>
         </DialogHeader>
 
@@ -103,12 +104,34 @@ export function BecomeCreatorModal({ open, onOpenChange, initialValues }: Become
             <div>
               <p className="font-medium text-foreground mb-1">Solicitação enviada!</p>
               <p className="text-sm text-muted-foreground">
-                Aguarde a análise do admin
+                A equipe da Classfy vai analisar sua proposta.
               </p>
             </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
+            <section className="space-y-3 text-sm leading-relaxed" aria-label="Programa de creators">
+              <div className="rounded-lg bg-muted p-3">
+                <p className="font-medium">Participação no líquido das assinaturas atribuídas</p>
+                <table className="mt-2 w-full text-left tabular-nums">
+                  <thead className="text-xs text-muted-foreground">
+                    <tr><th>Modalidade</th><th>1º ano</th><th>Renovação</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th className="py-1 font-medium">Perfil Creator</th><td>20%</td><td>10%</td></tr>
+                    <tr><th className="font-medium">Curado</th><td>30%</td><td>15%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p><strong>Perfil Creator.</strong> {creatorRules.remote}</p>
+              <p><strong>Curado.</strong> {creatorRules.curated}</p>
+              <p>{creatorRules.formats}</p>
+              <p>{creatorRules.royalty}</p>
+              <details className="text-muted-foreground">
+                <summary className="cursor-pointer font-medium">Indicações, vendas e relatório</summary>
+                <p className="mt-2">{creatorRules.attribution} {creatorRules.sales} Consulte o relatório mensal no programa de indicações.</p>
+              </details>
+            </section>
             <div className="space-y-2">
               <Label htmlFor="channel-name">Nome do Canal *</Label>
               <Input
@@ -125,11 +148,11 @@ export function BecomeCreatorModal({ open, onOpenChange, initialValues }: Become
               <Label htmlFor="bio">Bio (opcional)</Label>
               <Textarea
                 id="bio"
-                placeholder="Conte um pouco sobre você e seu conteúdo..."
+                placeholder="O que você ensina e qual seria o tema do episódio-teste?"
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 disabled={isSubmitting}
-                rows={4}
+                rows={2}
                 className="bg-muted border-border resize-none"
               />
             </div>
@@ -141,7 +164,7 @@ export function BecomeCreatorModal({ open, onOpenChange, initialValues }: Become
               </div>
             )}
 
-            <div className="flex gap-3 pt-2">
+            <div className="flex flex-wrap gap-3 pt-2">
               <Button
                 type="button"
                 variant="outline"
@@ -162,7 +185,7 @@ export function BecomeCreatorModal({ open, onOpenChange, initialValues }: Become
                     Enviando
                   </>
                 ) : (
-                  "Enviar Solicitação"
+                  "Enviar proposta"
                 )}
               </Button>
             </div>

@@ -3,7 +3,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 const faqs = [
   { question: "O que posso assistir de graça?", answer: "O Free inclui cortes, podcasts, vlogs, trailers e a primeira lição. As masterclasses completas ficam na área paga. Todos assistem sem anúncios." },
   { question: "Como funciona a cobrança?", answer: "O plano anual pode ser parcelado. O mensal tem preço maior e não exige fidelidade." },
-  { question: "Como funcionam os Points?", answer: "Os Points viram dinheiro. O fundo recebe 25% da receita líquida de assinaturas, com prioridade para indicações, missões e prêmios." },
+  { question: "Como funcionam os Points?", answer: "O fundo recebe 25% da receita líquida de assinaturas e prioriza indicações convertidas, missões e prêmios. A cada 100 Points liberados, R$ 1. O saque via Pix exige identidade verificada e saldo mínimo de R$ 10." },
   { question: "O que a Classy faz no meu estudo?", answer: "A Classy conversa com você sobre os temas que está explorando, ajuda a organizar ideias e sugere caminhos para aprofundar o aprendizado. Os limites de estudos e mensagens dependem do plano escolhido." },
 ];
 

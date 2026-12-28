@@ -74,7 +74,7 @@ export default function Carteira() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [verified, setVerified] = useState(false);
-  const [redeemablePoints, setRedeemablePoints] = useState(0);
+  const [redeemablePoints, setRedeemablePoints] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [wallet, setWallet] = useState<WalletRow | null>(null);
   const [withdrawAmount, setWithdrawAmount] = useState("");
@@ -102,11 +102,11 @@ export default function Carteira() {
 
       if (configRes.data?.value && typeof configRes.data.value === "object" && !Array.isArray(configRes.data.value)) {
         const configuredMinimum = (configRes.data.value as Record<string, unknown>).minimum_withdrawal_amount;
-        if (typeof configuredMinimum === "number") setMinWithdrawalAmount(configuredMinimum);
+        if (typeof configuredMinimum === "number") setMinWithdrawalAmount(Math.max(10, configuredMinimum));
       }
 
-      setVerified(Boolean(identity.data));
-      setRedeemablePoints((awards.data || []).reduce((sum, award) => sum + Number(award.points), 0));
+      setVerified(!identity.error && Boolean(identity.data));
+      setRedeemablePoints(awards.error ? null : (awards.data || []).reduce((sum, award) => sum + Number(award.points), 0));
       setWithdrawHistory(withdrawalsRes.data || []);
       const rewards = rewardsRes.data || [];
       setRewardHistory(rewards);
@@ -214,7 +214,7 @@ export default function Carteira() {
           <PageHeader
             eyebrow="Carteira Classfy"
             title="Acompanhe seu saldo e seus saques."
-            description="Veja o que já está disponível, o que ainda aguarda liberação e todas as movimentações da sua carteira."
+            description="Confira o saldo disponível, os valores em análise e o histórico de saques."
             action={<V2Badge variant="success">Conta ativa</V2Badge>}
           />
         }
@@ -229,7 +229,7 @@ export default function Carteira() {
                 <small>R$</small> {availableBalance.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </div>
               <div className="economy-balance-hero__meta">
-                <span><span className="economy-status-dot" />Pronto para solicitar</span>
+                <span><span className="economy-status-dot" />{!verified ? "Identidade pendente" : availableBalance < minWithdrawalAmount ? "Saldo abaixo do mínimo" : "Pronto para solicitar"}</span>
                 <span>{formatMoney(Number(wallet.pending_balance || 0))} aguardando liberação</span>
               </div>
             </div>
@@ -257,8 +257,8 @@ export default function Carteira() {
               <V2Badge variant="neutral">PIX</V2Badge>
             </V2CardHeader>
             <V2CardContent>
-              <p>Points convertidos em dinheiro: {redeemablePoints.toLocaleString("pt-BR")} · 100 Points = R$ 1,00</p>
-              <p>{verified ? "Identidade verificada" : "Identidade pendente de verificação"}</p>
+              <p>{redeemablePoints === null ? "Não foi possível consultar os Points liberados." : `Points liberados após estornos: ${redeemablePoints.toLocaleString("pt-BR")} · 100 Points = R$ 1,00`}</p>
+              <p>{verified ? "Identidade verificada" : "Verifique sua identidade para sacar via Pix"}</p>
               {!verified && import.meta.env.MODE === "staging" && <button type="button" onClick={async () => {
                 const { error } = await supabase.functions.invoke("classfy-verify-identity", { body: {} });
                 if (!error) await fetchData();
@@ -287,7 +287,7 @@ export default function Carteira() {
                 />
                 <div className="economy-form-actions">
                   <span className="economy-form-note">Após o envio, você poderá acompanhar a análise no histórico abaixo.</span>
-                  <V2Button type="submit" disabled={submitting}>
+                  <V2Button type="submit" disabled={submitting || !verified || availableBalance < minWithdrawalAmount}>
                     {submitting ? "Enviando..." : "Solicitar saque"}
                   </V2Button>
                 </div>
@@ -300,14 +300,14 @@ export default function Carteira() {
           <V2SectionHeader
             eyebrow="Resumo da carteira"
             title="Confira seus valores"
-            description="Veja quanto está disponível, aguardando liberação e já foi sacado. Points continuam separados dos valores em reais."
+            description="Veja quanto está disponível, aguardando liberação e já foi sacado. O histórico de atividade inclui Points de experiência. A conversão em reais considera apenas os Points liberados pelo fundo."
           />
           <div className="economy-metric-grid">
             {[
               { Icon: Clock, label: "Aguardando liberação", value: formatMoney(Number(wallet.pending_balance || 0)), detail: "Ainda não disponível para saque" },
               { Icon: ArrowUpRight, label: "Total gerado", value: formatMoney(Number(wallet.total_earned || 0)), detail: "Desde a abertura da conta" },
               { Icon: ArrowDownRight, label: "Total sacado", value: formatMoney(Number(wallet.total_withdrawn || 0)), detail: "Já recebido por você" },
-              { Icon: Calendar, label: "Points neste mês", value: Math.floor(stats.thisMonth).toLocaleString("pt-BR"), detail: "Acumulados no ciclo atual" },
+              { Icon: Calendar, label: "Points de atividade no mês", value: Math.floor(stats.thisMonth).toLocaleString("pt-BR"), detail: "Nos 50 registros mais recentes" },
             ].map(({ Icon, label, value, detail }) => (
               <V2Card key={label} className="economy-metric">
                 <div className="economy-metric__top">
@@ -325,11 +325,11 @@ export default function Carteira() {
           <V2SectionHeader
             eyebrow="Movimentações"
             title="Confira cada movimentação"
-            description={`Últimos 7 dias: ${Math.floor(stats.last7Days).toLocaleString("pt-BR")} Points · últimos 30 dias: ${Math.floor(stats.last30Days).toLocaleString("pt-BR")} Points`}
+            description={`Nos 50 registros mais recentes · Últimos 7 dias: ${Math.floor(stats.last7Days).toLocaleString("pt-BR")} Points · últimos 30 dias: ${Math.floor(stats.last30Days).toLocaleString("pt-BR")} Points`}
           />
           <Tabs defaultValue="ganhos">
             <TabsList className="economy-tabs-list mb-4">
-              <TabsTrigger value="ganhos"><TrendingUp className="mr-2 h-4 w-4" />Points recebidos</TabsTrigger>
+              <TabsTrigger value="ganhos"><TrendingUp className="mr-2 h-4 w-4" />Histórico de atividade</TabsTrigger>
               <TabsTrigger value="saques"><History className="mr-2 h-4 w-4" />Solicitações de saque</TabsTrigger>
             </TabsList>
 
@@ -338,7 +338,7 @@ export default function Carteira() {
                 <V2CardHeader>
                   <div className="economy-panel-heading">
                     <span className="economy-icon economy-icon--success"><Zap aria-hidden="true" /></span>
-                    <div><h2 className="economy-panel-title">Points recebidos</h2><p className="economy-panel-copy">As 50 recompensas mais recentes</p></div>
+                    <div><h2 className="economy-panel-title">Histórico de atividade</h2><p className="economy-panel-copy">Os 50 registros mais recentes</p></div>
                   </div>
                 </V2CardHeader>
                 <V2CardContent>
@@ -362,7 +362,7 @@ export default function Carteira() {
                               </p>
                             </div>
                           </div>
-                          <strong className="economy-activity-points">+{Math.floor(Number(reward.points || 0))} pts</strong>
+                          <strong className="economy-activity-points">{Number(reward.points) > 0 ? "+" : ""}{Number(reward.points || 0).toLocaleString("pt-BR")} pts</strong>
                         </div>
                       ))}
                     </div>

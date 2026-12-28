@@ -32,7 +32,7 @@ export const CreatorStatsCard = ({ userId, collapsed, showCreatorStats = true }:
       if (!userId) return;
       const version = ++requestVersion.current;
       const [walletRes, eventsRes, contentsRes] = await Promise.all([
-        supabase.from("wallets").select("balance").eq("user_id", userId).single(),
+        supabase.from("wallets").select("balance,reserved_balance").eq("user_id", userId).single(),
         supabase.from("reward_events").select("points, point_type").eq("user_id", userId),
         supabase.from("contents").select("*", { count: "exact", head: true }).eq("creator_id", userId),
       ]);
@@ -47,13 +47,13 @@ export const CreatorStatsCard = ({ userId, collapsed, showCreatorStats = true }:
       let level = 1;
       while (getPointsForLevel(level + 1) <= totalPoints) level++;
 
-      if (version !== requestVersion.current || eventsRes.error) return;
+      if (version !== requestVersion.current || eventsRes.error || walletRes.error) return;
       const nextStats = {
         totalPoints,
         creatorPoints,
         level,
         contentCount: contentsRes.count || 0,
-        balance: walletRes.data?.balance || 0,
+        balance: Number(walletRes.data.balance) - Number(walletRes.data.reserved_balance || 0),
       };
       statsRef.current = nextStats;
       setStats(nextStats);
@@ -127,7 +127,7 @@ export const CreatorStatsCard = ({ userId, collapsed, showCreatorStats = true }:
         <Link to="/recompensas#nivel" aria-label={`Ver nível ${stats.level} e progresso`} title={`Nível ${stats.level} · Ver progresso`} className={`flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--cf2-accent-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--cf2-accent)] ${highlight === "user" ? "cf2-reward-card__pulse" : ""}`}>
           <span className="text-[11px] font-bold text-[var(--cf2-accent)]">N{stats.level}</span>
         </Link>
-        <Link to="/carteira" aria-label="Ver saldo na carteira" title="Ver carteira" className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--cf2-surface-raised)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--cf2-accent)]">
+        <Link to="/carteira" aria-label="Ver saldo disponível na carteira" title="Ver carteira" className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--cf2-surface-raised)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--cf2-accent)]">
           <Wallet className="h-3.5 w-3.5 text-[var(--cf2-ink-muted)]" />
         </Link>
       </div>
@@ -136,7 +136,7 @@ export const CreatorStatsCard = ({ userId, collapsed, showCreatorStats = true }:
 
   return (
     <section className="cf-v2 cf2-sidebar-progress" aria-label={`Nível ${stats.level}, evolução e saldo`}>
-      <Link to="/recompensas#nivel" className="cf2-sidebar-progress__level-link" aria-label={`Ver nível ${stats.level}, ${remaining.toLocaleString("pt-BR")} Points para o próximo nível`}>
+      <Link to="/recompensas#nivel" className="cf2-sidebar-progress__level-link" aria-label={`Ver nível ${stats.level}, ${remaining.toLocaleString("pt-BR")} Points de experiência para o próximo nível`}>
         <div className={`cf2-sidebar-progress__level ${highlight === "user" ? "cf2-reward-card__pulse" : ""}`}>
           <span className="cf2-sidebar-progress__badge">N{stats.level}</span>
           <div className="cf2-sidebar-progress__level-copy">
@@ -158,8 +158,8 @@ export const CreatorStatsCard = ({ userId, collapsed, showCreatorStats = true }:
           <span><Zap aria-hidden="true" /> Creator Points</span>
           <strong>{stats.creatorPoints.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}</strong>
         </Link>}
-        <Link to="/carteira" aria-label="Ver saldo na carteira">
-          <span><Wallet aria-hidden="true" /> Saldo</span>
+        <Link to="/carteira" aria-label="Ver saldo disponível na carteira">
+          <span><Wallet aria-hidden="true" /> Disponível</span>
           <strong>
             R$&nbsp;{stats.balance.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </strong>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { creatorRules } from "@/content/legal";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -10,7 +11,7 @@ import { REFERRAL_ARTWORKS, createReferralArtwork } from "@/lib/referrals/artwor
 import "./AffiliateModal.css";
 
 interface AffiliateModalProps { open: boolean; onOpenChange: (open: boolean) => void }
-interface ReferralStats { code: string; clicks: number; conversions: number; credited: number; pending: number }
+interface ReferralStats { code: string; clicks: number; conversions: number; subscriptions: number; other: number }
 interface Material { id: string; title: string; description: string | null; type: string; file_url: string | null; thumbnail_url: string | null; category: string }
 const money = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 const inviteText = (url: string) => `Encontrei conteúdos e creators interessantes na Classfy. Conheça a plataforma e descubra o que combina com você: ${url}`;
@@ -26,7 +27,7 @@ export function AffiliateModal({ open, onOpenChange }: AffiliateModalProps) {
   const [materials, setMaterials] = useState<Material[]>([]);
   const [materialsError, setMaterialsError] = useState(false);
   const [report, setReport] = useState<{year_month: string; kind: string; creator_cents: number}[]>([]);
-  const [terms, setTerms] = useState<{ commission_percent: number; enabled: boolean } | null>(null);
+  const [terms, setTerms] = useState<{ enabled: boolean } | null>(null);
   const [artworkUrls, setArtworkUrls] = useState<Record<string, string>>({});
   const [artworkError, setArtworkError] = useState(false);
   const [artworkRetry, setArtworkRetry] = useState(0);
@@ -35,29 +36,32 @@ export function AffiliateModal({ open, onOpenChange }: AffiliateModalProps) {
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    setStats(null); setTerms(null); setMaterials([]); setCopied(null); setError(false); setMaterialsError(false); setLoading(true);
+    setStats(null); setReport([]); setTerms(null); setMaterials([]); setCopied(null); setError(false); setMaterialsError(false); setLoading(true);
     if (!user) { setError(true); setLoading(false); return; }
     const load = async () => {
       try {
         const { data: code, error: rpcError } = await supabase.rpc('get_or_create_referral_link', { p_user_id: user.id });
         if (rpcError || !code) throw rpcError || new Error('Missing code');
-        const [links, commissions, program, kit, monthly] = await Promise.all([
+        const [links, program, kit, monthly] = await Promise.all([
           supabase.from('referral_links').select('total_clicks,total_conversions').eq('user_id', user.id).single(),
-          supabase.from('referral_commissions').select('commission_amount,status,reversed_amount').eq('referrer_id', user.id),
           supabase.rpc('get_referral_program_terms_v1'),
           supabase.from('marketing_materials').select('id,title,description,type,file_url,thumbnail_url,category').eq('active', true).order('category'),
           supabase.from('classfy_creator_monthly_report').select('year_month,kind,creator_cents').eq('creator_id', user.id).order('year_month', { ascending: false }),
         ]);
         if (cancelled) return;
-        if (links.error || commissions.error || program.error) throw links.error || commissions.error || program.error;
-        const rows = commissions.data || [];
-        setStats({ code, clicks: links.data.total_clicks || 0, conversions: links.data.total_conversions || 0,
-          credited: rows.filter(c => c.status === 'paid').reduce((sum, c) => sum + Number(c.commission_amount) - Number(c.reversed_amount || 0), 0),
-          pending: rows.filter(c => c.status === 'pending').reduce((sum, c) => sum + Number(c.commission_amount), 0) });
+        if (links.error || monthly.error || program.error) throw links.error || monthly.error || program.error;
+        const rows = monthly.data || [];
+        const total = (subscriptions: boolean) => rows
+          .filter(row => (row.kind === "subscription") === subscriptions)
+          .reduce((sum, row) => sum + Number(row.creator_cents), 0) / 100;
+        setStats({
+          code, clicks: links.data.total_clicks || 0, conversions: links.data.total_conversions || 0,
+          subscriptions: total(true), other: total(false),
+        });
         setReport((monthly.data || []).filter(row => row.year_month && row.kind).map(row => ({
           year_month: row.year_month!, kind: row.kind!, creator_cents: Number(row.creator_cents),
         })));
-        setTerms(program.data as unknown as { commission_percent: number; enabled: boolean });
+        setTerms(program.data as unknown as { enabled: boolean });
         setMaterialsError(!!kit.error); setMaterials(kit.data || []);
       } catch { if (!cancelled) setError(true); }
       finally { if (!cancelled) setLoading(false); }
@@ -98,7 +102,7 @@ export function AffiliateModal({ open, onOpenChange }: AffiliateModalProps) {
       <div className="cf-referral-sheet-inner">
       <DialogHeader className="cf-referral-header">
         <div><span className="cf-referral-eyebrow">PROGRAMA DE INDICAÇÕES</span>
-          <DialogTitle>Indique a Classfy.<br />Ganhe com suas indicações.</DialogTitle>
+          <DialogTitle>Indique a Classfy.<br />Acompanhe suas indicações.</DialogTitle>
           <DialogDescription>Compartilhe seu link ou código. A atribuição continua na renovação da assinatura.</DialogDescription>
         </div>
         <img src="/referrals/sharing-illustration.svg" className="cf-referral-illustration" alt="" />
@@ -110,25 +114,28 @@ export function AffiliateModal({ open, onOpenChange }: AffiliateModalProps) {
             {!terms.enabled && <p className="cf-referral-notice">O programa está pausado. Seus registros anteriores continuam disponíveis.</p>}
             <div className="cf-referral-columns">
             <section className="cf-referral-content cf-referral-overview" aria-labelledby="referral-overview-title">
-              <div className="cf-referral-column-heading"><span>01 / INDIQUE E GANHE</span><h3 id="referral-overview-title">Seu próximo ganho começa aqui.</h3></div>
+              <div className="cf-referral-column-heading"><span>INDICAÇÕES</span><h3 id="referral-overview-title">Seu link e seu relatório</h3></div>
               <section className="cf-referral-link-card">
                 <div className="cf-referral-section-label"><Share2 size={16} /><label htmlFor="classfy-referral-url">Seu link de convite</label></div>
                 <div className="cf-referral-link-row"><input id="classfy-referral-url" readOnly value={link} onFocus={e => e.target.select()} /><Button disabled={!terms.enabled} onClick={() => void copy(link, 'link')}><CopyIcon size={16} />{copied === 'link' ? 'Copiado' : 'Copiar link'}</Button></div>
+                <p>Seu código de indicação: <strong>{stats.code}</strong></p>
                 <div className="cf-referral-share"><Button disabled={!terms.enabled} variant="outline" onClick={() => share('whatsapp')}><Share2 size={15} /> WhatsApp <ArrowUpRight size={14} /></Button><Button disabled={!terms.enabled} variant="outline" onClick={() => share('x')}><ExternalLink size={15} /> Compartilhar no X</Button></div>
               </section>
               <section aria-label="Seus ganhos e indicações" className="cf-referral-metrics">
-                {[{ icon: MousePointer2, label: 'Cliques', value: stats.clicks.toLocaleString('pt-BR') }, { icon: Users, label: 'Cadastros indicados', value: stats.conversions.toLocaleString('pt-BR') }, { icon: Wallet, label: 'Ganhos creditados', value: money(stats.credited) }, { icon: Wallet, label: 'Ganhos pendentes', value: money(stats.pending) }].map(({ icon: Icon, label, value }) => <div key={label}><Icon size={15} /><strong>{value}</strong><span>{label}</span></div>)}
+                {[{ icon: MousePointer2, label: 'Cliques', value: stats.clicks.toLocaleString('pt-BR') }, { icon: Users, label: 'Cadastros indicados', value: stats.conversions.toLocaleString('pt-BR') }, { icon: Wallet, label: 'Assinaturas após estornos', value: money(stats.subscriptions) }, { icon: Wallet, label: 'Royalties e vendas', value: money(stats.other) }].map(({ icon: Icon, label, value }) => <div key={label}><Icon size={15} /><strong>{value}</strong><span>{label}</span></div>)}
               </section>
               <section className="cf-referral-journey" aria-label="Como funciona">
                 <div><span>1</span><strong>Compartilhe seu link</strong></div><ArrowUpRight size={14} />
                 <div><span>2</span><strong>A pessoa se cadastra e compra</strong></div><ArrowUpRight size={14} />
-                <div><span>3</span><strong>Você ganha {terms.commission_percent.toLocaleString('pt-BR')}%</strong></div>
+                <div><span>3</span><strong>Confira a atribuição no relatório</strong></div>
               </section>
-              {report.length > 0 && <details className="cf-referral-rules">
+              <details className="cf-referral-rules">
                 <summary>Relatório mensal</summary>
-                {report.map(row => <p key={row.year_month + row.kind}>{row.year_month} · {row.kind === "subscription" ? "Assinaturas" : row.kind === "royalty" ? "Royalties" : "Vendas"} · {money(row.creator_cents / 100)}</p>)}
-              </details>}
-              <details className="cf-referral-rules"><summary>Regras do programa<ChevronDown size={14} /></summary><p>O primeiro toque válido conta por 30 dias. O código informado no checkout prevalece sobre o clique. A renovação mantém a atribuição. Acompanhe as indicações no relatório mensal.</p></details>
+                <p>Valores após estornos. Consulte o saldo disponível na carteira.</p>
+                {!report.length && <p>Sem lançamentos até agora.</p>}
+                {report.map(row => <p key={row.year_month + row.kind}>{row.year_month} · {row.kind === "subscription" ? "Assinaturas" : row.kind === "royalty" ? "Royalties" : row.kind === "product" ? "Produtos" : "Avulsos"} · {money(row.creator_cents / 100)}</p>)}
+              </details>
+              <details className="cf-referral-rules"><summary>Regras do programa<ChevronDown size={14} /></summary><p>{creatorRules.attribution}</p><p>{creatorRules.rates}</p><p>{creatorRules.royalty} {creatorRules.sales}</p></details>
             </section>
             <section className="cf-referral-content cf-referral-materials" aria-labelledby="referral-kit-title">
               <div className="cf-referral-kit-heading cf-referral-column-heading"><span>02 / KIT DE DIVULGAÇÃO</span><h3 id="referral-kit-title">Pronto para compartilhar.</h3><p>Artes com seu link e QR code. No story, adicione também o sticker de link.</p></div>

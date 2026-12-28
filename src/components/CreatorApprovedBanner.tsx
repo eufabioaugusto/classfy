@@ -77,7 +77,7 @@ export function CreatorApprovedBanner() {
           <div className="cf2-creator-approved__copy">
             <span>Perfil aprovado</span>
             <h2>Seu Studio está pronto.</h2>
-            <p>Publique seu primeiro conteúdo e comece sua jornada como Creator Classfy.</p>
+            <p>Confira as etapas do seu canal no Studio. No Perfil Creator, comece pelo episódio-teste remoto.</p>
           </div>
 
           <button type="button" onClick={handleGoToStudio} className="cf2-creator-approved__action">

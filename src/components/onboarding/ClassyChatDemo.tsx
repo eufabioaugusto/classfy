@@ -98,10 +98,10 @@ export function ClassyChatDemo({ name, actions, busy, onStudy }: Props) {
           </strong>
           <small>
             {studied
-              ? "+5 Points conquistados"
+              ? "Resposta registrada"
               : busy
                 ? "Enviando…"
-                : "Enviar resposta · +5 Points"}
+                : "Enviar resposta"}
           </small>
         </span>
         <span className="ob-classy-send-icon" aria-hidden="true">

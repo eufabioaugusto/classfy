@@ -47,11 +47,11 @@ export function OnboardingDemo({ actions, chat, busy, onAction }: Props) {
     setWatched(ratio);
     if (ratio >= 0.5 && !half) {
       setHalf(true);
-      celebrate("50% assistido · +5 Points");
+      celebrate("50% assistido");
     }
     if (ratio >= 0.98 && !finished) {
       setFinished(true);
-      void record("view", "100% assistido · +5 Points");
+      void record("view", "100% assistido");
     }
   };
   const togglePlayback = async () => {
@@ -72,17 +72,17 @@ export function OnboardingDemo({ actions, chat, busy, onAction }: Props) {
   useEffect(() => {
     if (actions.includes("study") && !studyCelebrated.current) {
       studyCelebrated.current = true;
-      celebrate("Aprendizado em ação · +5 Points");
+      celebrate("Aprendizado em ação");
     }
   }, [actions]);
-  const points = actions.length * 5 + (half ? 5 : 0);
+  const completed = actions.length + Number(half || has("view"));
   return (
     <>
       <div className="ob-demo ob-real-demo">
-        <div className="ob-watch-points" aria-label="Points deste vídeo">
+        <div className="ob-watch-points" aria-label="Progresso da demonstração">
           <div className="ob-watch-points-row">
-            <strong key={points} className={points ? "earned" : ""}>
-              <Coins /> +{points} Points
+            <strong key={completed} className={completed ? "earned" : ""}>
+              {completed} de 6 etapas
             </strong>
             <div className="ob-watch-action-dots">
               {[
@@ -126,7 +126,7 @@ export function OnboardingDemo({ actions, chat, busy, onAction }: Props) {
                 <span
                   key={key}
                   className={earned ? "earned" : ""}
-                  title={`${label} · +5 Points`}
+                  title={`${label}`}
                   aria-label={`${label}: ${earned ? "conquistado" : "disponível"}`}
                 >
                   <Icon />
@@ -134,9 +134,9 @@ export function OnboardingDemo({ actions, chat, busy, onAction }: Props) {
               ))}
             </div>
             <small>
-              {points === 30
-                ? "Tudo conquistado!"
-                : `Disponíveis: +${30 - points}`}
+              {completed === 6
+                ? "Demonstração concluída"
+                : `Faltam ${6 - completed}`}
             </small>
           </div>
           <div
@@ -235,9 +235,9 @@ export function OnboardingDemo({ actions, chat, busy, onAction }: Props) {
           </div>
           <span
             className="ob-video-total"
-            title="Total de Points disponíveis neste vídeo"
+            title="Demonstração sem créditos na carteira"
           >
-            <Coins /> 30 Points
+            Demonstração
           </span>
         </div>
         <div className="ob-demo-creator">
@@ -263,7 +263,7 @@ export function OnboardingDemo({ actions, chat, busy, onAction }: Props) {
           <button
             disabled={!has("view") || busy || has("like")}
             className={has("like") ? "active" : ""}
-            onClick={() => void record("like", "Você curtiu · +5 Points")}
+            onClick={() => void record("like", "Você curtiu")}
           >
             <Heart fill={has("like") ? "currentColor" : "none"} />
             Curtir
@@ -271,7 +271,7 @@ export function OnboardingDemo({ actions, chat, busy, onAction }: Props) {
           <button
             disabled={!has("like") || busy || has("save")}
             className={has("save") ? "active" : ""}
-            onClick={() => void record("save", "Ideia salva · +5 Points")}
+            onClick={() => void record("save", "Ideia salva")}
           >
             <Bookmark fill={has("save") ? "currentColor" : "none"} />
             Salvar
@@ -313,7 +313,7 @@ export function OnboardingDemo({ actions, chat, busy, onAction }: Props) {
                 onClick={async () => {
                   const sent = await record(
                     "share",
-                    "Descoberta compartilhada · +5 Points",
+                    "Descoberta compartilhada",
                   );
                   if (sent) setShareOpen(false);
                 }}
@@ -326,13 +326,13 @@ export function OnboardingDemo({ actions, chat, busy, onAction }: Props) {
         )}
         {has("study") && (
           <div className="ob-demo-done">
-            <Check /> Você aprendeu, participou e ganhou!
+            <Check /> Você concluiu a atividade com a Classy.
           </div>
         )}
         {finished && !has("view") && !busy && (
           <button
             className="ob-primary ob-watch-retry"
-            onClick={() => void record("view", "100% assistido · +5 Points")}
+            onClick={() => void record("view", "100% assistido")}
           >
             Registrar vídeo assistido
           </button>

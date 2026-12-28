@@ -603,8 +603,8 @@ export function ContentRewardProgress({
         </SheetTrigger>
         <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-2xl pb-[max(1.5rem,env(safe-area-inset-bottom))]">
           <SheetHeader className="text-left">
-            <SheetTitle>Points desta aula</SheetTitle>
-            <SheetDescription>{earnedPoints} conquistados{allDone ? " · Todas as ações concluídas." : ` · Mais ${availablePoints} disponíveis.`}</SheetDescription>
+            <SheetTitle>Points de atividade nesta aula</SheetTitle>
+            <SheetDescription>{earnedPoints} conquistados{allDone ? " · Todas as ações concluídas." : ` · Até ${availablePoints} em atividades.`} Consulte na carteira quais Points foram liberados para conversão.</SheetDescription>
           </SheetHeader>
           <div className="mt-4 divide-y divide-border/50">
             {actions.map((action) => {
@@ -740,7 +740,7 @@ export function ContentRewardProgress({
         <>
           {!compact && <div className="w-px h-4 bg-border/60 shrink-0" />}
           <span className={cn("text-xs text-muted-foreground shrink-0", compact && "ml-auto")}>
-            {compact ? "Disponíveis" : "Ainda disponíveis"}: +{availablePoints} Points
+            {compact ? "Disponíveis" : "Atividades restantes"}: +{availablePoints} Points
           </span>
         </>
       )}

@@ -93,11 +93,8 @@ export default function Conta() {
   const [dataOwner, setDataOwner] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [walletError, setWalletError] = useState<string | null>(null);
-  const [withdrawAmount, setWithdrawAmount] = useState("");
-  const [pixKey, setPixKey] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [creatorModalOpen, setCreatorModalOpen] = useState(false);
-  const [minWithdrawalAmount, setMinWithdrawalAmount] = useState(10);
   const [withdrawHistory, setWithdrawHistory] = useState<Tables<"withdraw_requests">[]>([]);
   const [isEditingChannel, setIsEditingChannel] = useState(false);
   const [channelName, setChannelName] = useState("");
@@ -131,10 +128,9 @@ export default function Conta() {
     const sequence = ++requestSequence.current;
     const current = () => isCurrent(owner, epoch) && requestSequence.current === sequence;
     try {
-      const [walletRes, profileRes, configRes, withdrawalsRes] = await Promise.all([
+      const [walletRes, profileRes, withdrawalsRes] = await Promise.all([
         supabase.from("wallets").select("*").eq("user_id", owner).single(),
         supabase.from("profiles").select("*").eq("id", owner).single(),
-        supabase.from("platform_settings").select("*").eq("key", "economic_v1").maybeSingle(),
         supabase.from("withdraw_requests").select("*").eq("user_id", owner).order("created_at", { ascending: false }),
       ]);
       if (!current()) return;
@@ -144,8 +140,6 @@ export default function Conta() {
       setProfile(profileRes.data);
       setDataOwner(owner);
       setLoadError(null);
-      const config = configRes.data?.value as { minimum_withdrawal_amount?: number } | undefined;
-      if (typeof config?.minimum_withdrawal_amount === "number") setMinWithdrawalAmount(config.minimum_withdrawal_amount);
       setWithdrawHistory(withdrawalsRes.data ?? []);
       setChannelName(profileRes.data?.creator_channel_name ?? "");
       setEditDisplayName(profileRes.data?.display_name ?? "");
@@ -159,10 +153,10 @@ export default function Conta() {
 
   useEffect(() => {
     setProfile(null); setWallet(null); setDataOwner(null); setLoadError(null); setWalletError(null);
-    setWithdrawHistory([]); setWithdrawAmount(""); setPixKey("");
+    setWithdrawHistory([]);
     setIsEditingProfile(false); setIsEditingChannel(false);
     setSavingProfile(false); setSavingChannel(false); setSubmitting(false); setCreatorModalOpen(false);
-    setMinWithdrawalAmount(10); setLoading(true);
+    setLoading(true);
     if (!authLoading && !user?.id) navigate("/auth", { replace: true });
     else if (user?.id && !authLoading) void fetchData(user.id);
   }, [user?.id, authLoading, navigate, fetchData]);
@@ -243,34 +237,6 @@ export default function Conta() {
       if (isCurrent(owner, epoch)) toast({ title: "Erro ao salvar canal", description: accountError(error, "Não foi possível atualizar o nome do canal."), variant: "destructive" });
     } finally {
       if (isCurrent(owner, epoch)) { actionBusy.current = false; setSavingChannel(false); }
-    }
-  };
-
-  const handleWithdraw = async (event: React.FormEvent) => {
-    event.preventDefault();
-    const owner = user?.id;
-    const epoch = ownerScope.current.epoch;
-    if (!owner || !isCurrent(owner, epoch) || actionBusy.current) return;
-    const amount = Number(withdrawAmount);
-    const key = pixKey.trim();
-    const available = Number(wallet?.balance || 0) - Number(wallet?.reserved_balance || 0);
-    if (!Number.isFinite(amount) || amount <= 0) { toast({ title: "Valor inválido", description: "Insira um valor válido para saque.", variant: "destructive" }); return; }
-    if (amount < minWithdrawalAmount) { toast({ title: "Valor abaixo do mínimo", description: `O valor mínimo para saque é R$ ${minWithdrawalAmount.toFixed(2)}.`, variant: "destructive" }); return; }
-    if (amount > available) { toast({ title: "Saldo insuficiente", description: "Você não tem saldo suficiente para este saque.", variant: "destructive" }); return; }
-    if (!key) { toast({ title: "Chave PIX obrigatória", description: "Insira sua chave PIX para receber o pagamento.", variant: "destructive" }); return; }
-    actionBusy.current = true; setSubmitting(true);
-    try {
-      if (!await verifyOwner(owner, epoch)) return;
-      const { error } = await supabase.rpc("request_withdrawal", { p_amount: amount, p_pix_key: key });
-      if (!isCurrent(owner, epoch)) return;
-      if (error) throw error;
-      toast({ title: "Solicitação enviada!", description: "Seu saque será analisado pela equipe." });
-      setWithdrawAmount(""); setPixKey("");
-      await fetchData(owner);
-    } catch (error) {
-      if (isCurrent(owner, epoch)) toast({ title: "Erro ao solicitar saque", description: accountError(error, "Tente novamente."), variant: "destructive" });
-    } finally {
-      if (isCurrent(owner, epoch)) { actionBusy.current = false; setSubmitting(false); }
     }
   };
 
@@ -776,67 +742,8 @@ export default function Conta() {
 
                   {/* Withdraw Tab */}
                   <TabsContent value="withdraw">
-                    <form onSubmit={handleWithdraw} className="space-y-6">
-                      <div className="p-4 rounded-lg bg-muted/50 border">
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-sm text-muted-foreground">Saldo disponível</span>
-                          <span className="text-lg font-bold text-primary">
-                            R$ {(Number(wallet?.balance || 0) - Number(wallet?.reserved_balance || 0)).toFixed(2)}
-                          </span>
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                          Valor mínimo para saque: R$ {minWithdrawalAmount.toFixed(2)}
-                        </p>
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label htmlFor="amount">Valor do Saque (R$)</Label>
-                        <Input
-                          id="amount"
-                          type="number"
-                          step="0.01"
-                          min="0.01"
-                          placeholder="0.00"
-                          value={withdrawAmount}
-                          onChange={(e) => setWithdrawAmount(e.target.value)}
-                          required
-                          disabled={busy}
-                          className="text-lg"
-                        />
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label htmlFor="pix">Chave PIX</Label>
-                        <Input
-                          id="pix"
-                          type="text"
-                          placeholder="CPF, email, telefone ou chave aleatória"
-                          value={pixKey}
-                          onChange={(e) => setPixKey(e.target.value)}
-                          required
-                          disabled={busy}
-                        />
-                        <p className="text-xs text-muted-foreground">
-                          Insira a chave PIX onde deseja receber o pagamento
-                        </p>
-                      </div>
-
-                      <Button
-                        type="submit"
-                        className="w-full"
-                        size="lg"
-                        disabled={busy || (Number(wallet?.balance || 0) - Number(wallet?.reserved_balance || 0)) <= 0}
-                      >
-                        {submitting ? (
-                          <>
-                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                            Processando...
-                          </>
-                        ) : (
-                          "Solicitar Saque"
-                        )}
-                      </Button>
-                    </form>
+                    <p>Para sacar via Pix, verifique sua identidade e confira se tem pelo menos R$ 10 disponíveis.</p>
+                    <Button onClick={() => navigate("/carteira")}>Consultar saldo e solicitar saque</Button>
                   </TabsContent>
 
                   {/* History Tab */}
@@ -1105,14 +1012,14 @@ export default function Conta() {
                     <div>
                       <h3 className="text-lg font-semibold mb-2">Tornar-se Creator</h3>
                       <p className="text-sm text-muted-foreground mb-4">
-                        Crie e monetize conteúdo na plataforma. Compartilhe seu conhecimento e ganhe dinheiro!
+                        Conheça o Perfil Creator e o Curado, as etapas de aprovação e as regras de participação nas assinaturas.
                       </p>
                       <Button 
                         onClick={() => setCreatorModalOpen(true)}
                         className="w-full sm:w-auto"
                       >
                         <Sparkles className="w-4 h-4 mr-2" />
-                        Solicitar Acesso de Creator
+                        Conhecer o programa e me candidatar
                       </Button>
                     </div>
                   </div>
