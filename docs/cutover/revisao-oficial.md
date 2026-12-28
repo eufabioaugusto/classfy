@@ -1,8 +1,8 @@
 # Classfy | Revisão visual e autorização da virada
 
-28/12/2026 · Produto 6d3d444 · Landing e715390 · Branch codex/oficializacao-classfy
+28/12/2026 · Produto a954ec2 · Landing e715390 · Branch codex/oficializacao-classfy
 
-[Preview protegido](https://classfy-ppg9lzzmp-fabio-augustos-projects-26db7bf3.vercel.app/) · [Planos](https://classfy-ppg9lzzmp-fabio-augustos-projects-26db7bf3.vercel.app/planos) · [Landing](https://classfy-creators-n7sahbmfk-fabio-augustos-projects-26db7bf3.vercel.app/) · [Checklist](./index.html)
+[Preview protegido](https://classfy-aslhdxwgm-fabio-augustos-projects-26db7bf3.vercel.app/) · [Planos](https://classfy-aslhdxwgm-fabio-augustos-projects-26db7bf3.vercel.app/planos) · [Landing](https://classfy-creators-n7sahbmfk-fabio-augustos-projects-26db7bf3.vercel.app/) · [Checklist](./index.html)
 
 **Estado da virada** — Aguardar autorização. O Preview usa CLASSFY-PREVIEW, a Área restrita do Stripe e mídia de teste. A referência visual foi a página pública de planos e a landing pública, além do código anterior. Produção e staging antigo ficam fora do ensaio.
 
@@ -15,6 +15,13 @@
 - Login e cadastro usam a imagem local de apoio e texto sobre a plataforma. A contagem fictícia de alunos foi removida. Conferidos onboarding, termos, FAQ, carteira, relatório e modal Creator. O relatório foi conferido com a conta sem lançamentos. O saldo de experiência aparece separado dos Points liberados para Pix.
 - Landing recuperou Bebas Neue, Inter e Cormorant Garamond, as oito fotos da referência e o vídeo original. Atalhos Vantagens e Aplicar agora corrigidos. O formulário foi inspecionado e o transporte foi testado com adaptador local.
 - Build de Preview, 27 testes de acesso e cobrança, ensaio completo e dividido das 19 migrations e 23 verificações agregadas passaram. A compra autenticada de R$ 19,90, renovação e estornos foram testados no sandbox na revisão anterior. Nesta revisão foram conferidos os preços e a assinatura existente. O teste do checkout real continua pendente.
+
+## Validação do Pro no sandbox
+
+- Oito sessões conferidas. A compra anual autenticada do Pro por R$ 399,00 retornou à Classfy e ativou o acesso até 28/12/2027. O nome Pro aparece no perfil, na carteira e no relatório do assinante.
+- Assinatura registrada com chave plus. Acesso permitido para Standard e Pro e bloqueado para Premium. A aula Standard reproduziu o vídeo de teste do Mux. A verificação das três faixas usou uma transação revertida.
+- Fatura vinculada ao pagamento. Líquido de R$ 382,69. A indicação de Perfil Creator gerou R$ 76,54 (20%) e apareceu no relatório mensal como Pro. Os 23 controles e o ensaio das 19 migrations passaram.
+- No sandbox, o anual custa 10 mensalidades. Economia de R$ 39,80 na oferta Fundador, R$ 49,80 no Standard regular, R$ 79,80 no Pro e R$ 119,80 no Premium. O preço anual é cobrado em parcela única. Os novos preços requerem aprovação antes da virada.
 
 ## Preços e contrato
 
