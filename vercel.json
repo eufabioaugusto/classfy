@@ -1,5 +1,4 @@
 {
-  "git": { "deploymentEnabled": { "codex/oficializacao-classfy": false } },
   "buildCommand": "node scripts/vercel-build.mjs",
   "installCommand": "ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm install",
   "rewrites": [
