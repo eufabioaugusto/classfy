@@ -154,7 +154,7 @@ function StudioUpload() {
   const [description, setDescription] = useState("");
   const [visibility, setVisibility] = useState<PublicationVisibility>(contentType === "aula" ? "pro" : "free");
   const [sampleFormat, setSampleFormat] = useState<StandalonePublicationDraft["sampleFormat"]>("cut");
-  const [minimumTier, setMinimumTier] = useState<StandalonePublicationDraft["minimumTier"]>("fundador");
+  const [minimumTier, setMinimumTier] = useState<StandalonePublicationDraft["minimumTier"]>("standard");
   const [price, setPrice] = useState("0");
   const [discount, setDiscount] = useState("0");
   const [tags, setTags] = useState<string[]>([]);
@@ -340,7 +340,7 @@ function StudioUpload() {
       setDescription(restored.description ?? "");
       setVisibility(restored.visibility ?? "free");
       setSampleFormat(restored.sampleFormat ?? "cut");
-      setMinimumTier(restored.minimumTier ?? "fundador");
+      setMinimumTier(restored.minimumTier === "fundador" ? "standard" : restored.minimumTier ?? "standard");
       setPrice(restored.price ?? "0");
       setDiscount(restored.discount ?? "0");
       setTags(restored.tags ?? []);
@@ -1628,7 +1628,7 @@ function StudioUpload() {
                 </label>}
                 {visibility === "pro" && <label>Plano mínimo
                   <select value={minimumTier} onChange={event => setMinimumTier(event.target.value as typeof minimumTier)}>
-                    <option value="fundador">Fundador</option><option value="standard">Standard</option>
+                    <option value="standard">Standard</option>
                     <option value="plus">Plus</option><option value="premium">Premium</option>
                   </select>
                 </label>}

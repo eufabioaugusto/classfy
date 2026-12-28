@@ -297,7 +297,7 @@ export function DesktopShortsView({
                   <p className="text-sm text-white/70 mb-5 max-w-[200px] mx-auto">
                     {currentShort.visibility === "paid"
                       ? `Adquira por R$ ${currentShort.price?.toFixed(2)}`
-                      : `Assine o plano ${currentShort.visibility === "pro" ? "Pro" : "Premium"}`}
+                      : "Veja os planos que incluem este conteúdo."}
                   </p>
                   <Button 
                     onClick={onAccessBlocked}

@@ -28,6 +28,7 @@ import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { GlobalLoader } from "@/components/GlobalLoader";
 import { toast } from "sonner";
+import { includesTier, minimumPlan } from "@/config/officialPlans";
 import { UpgradeModal } from "@/components/UpgradeModal";
 import { PurchaseModal } from "@/components/PurchaseModal";
 import { WatchNotes } from "@/components/WatchNotes";
@@ -70,6 +71,7 @@ interface Content {
   file_url: string;
   thumbnail_url: string;
   visibility: "free" | "pro" | "premium" | "paid";
+  minimum_tier?: string | null;
   price: number;
   duration_seconds: number;
   views_count: number;
@@ -107,6 +109,7 @@ interface NextContent {
   duration_seconds?: number | null;
   views_count?: number | null;
   visibility?: Content["visibility"] | null;
+  minimum_tier?: string | null;
   price?: number | null;
   creator_id: string;
   creator?: { display_name?: string | null } | null;
@@ -334,7 +337,7 @@ function WatchContent() {
           .select(
             `
             id, content_type, title, description, file_url, thumbnail_url,
-            visibility, price, duration_seconds, views_count, likes_count,
+            visibility, minimum_tier, price, duration_seconds, views_count, likes_count,
             status, creator_id, category_id, tags, created_at,
             is_curated, attribution_text, license_type, source_url,
             video_provider, bunny_library_id, bunny_video_id, media_asset_id,
@@ -347,7 +350,7 @@ function WatchContent() {
           .from("courses")
           .select(
             `
-            id, title, description, thumbnail_url, visibility, price,
+            id, title, description, thumbnail_url, visibility, minimum_tier, price,
             total_duration_seconds, views_count, likes_count, status,
             creator_id, tags, total_lessons, level, what_you_learn,
             requirements, created_at,
@@ -520,7 +523,7 @@ function WatchContent() {
     const { data } = await supabase
       .from("contents")
       .select(
-        "id, title, thumbnail_url, duration_seconds, views_count, visibility, price, creator_id, creator:profiles!creator_id(display_name)",
+        "id, title, thumbnail_url, duration_seconds, views_count, visibility, minimum_tier, price, creator_id, creator:profiles!creator_id(display_name)",
       )
       .eq("status", "approved")
       .neq("id", content.id)
@@ -859,6 +862,12 @@ function WatchContent() {
         isPurchased: purchased,
       });
 
+      const tier = minimumPlan(nextContent.visibility, nextContent.minimum_tier);
+      if (profile?.membership && nextContent.visibility !== "free" && nextContent.visibility !== "paid" &&
+          !includesTier(profile.membership.plan, tier) && nextContent.creator_id !== user?.id) {
+        entitlement.hasAccess = false;
+        entitlement.reason = "plan";
+      }
       if (active) {
         setNextContentAccess({ ...entitlement, checking: false });
       }
@@ -868,7 +877,7 @@ function WatchContent() {
     return () => {
       active = false;
     };
-  }, [nextContent, profile?.plan, role, user]);
+  }, [nextContent, profile?.plan, profile?.membership, role, user]);
 
   const handleFindAccessibleContent = () => {
     setShowAutoplayOverlay(false);
@@ -1124,6 +1133,7 @@ function WatchContent() {
               compact
               reason={accessBlockedReason}
               requiredPlan={requiredUpgradePlan}
+              minimumTier={content.minimum_tier}
               price={content.price}
               thumbnail={content.thumbnail_url}
               onUpgradeClick={() => setShowUpgradeModal(true)}
@@ -1174,6 +1184,7 @@ function WatchContent() {
             open={showUpgradeModal}
             onOpenChange={setShowUpgradeModal}
             requiredPlan={requiredUpgradePlan}
+              minimumTier={content.minimum_tier}
           />
           <PurchaseModal
             open={showPurchaseModal}
@@ -1417,6 +1428,7 @@ function WatchContent() {
           open={showUpgradeModal}
           onOpenChange={setShowUpgradeModal}
           requiredPlan={requiredUpgradePlan}
+              minimumTier={content.minimum_tier}
         />
 
         {content && (
@@ -1459,6 +1471,7 @@ function WatchContent() {
                   <AccessBlockedOverlay
                     reason={accessBlockedReason}
                     requiredPlan={requiredUpgradePlan}
+              minimumTier={content.minimum_tier}
                     price={content.price}
                     thumbnail={content.thumbnail_url}
                     onUpgradeClick={() => setShowUpgradeModal(true)}
@@ -1688,7 +1701,7 @@ function WatchContent() {
                   onClick={() => setDescExpanded(!descExpanded)}
                 >
                   <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-1">
-                    {formatCount(content.views_count || 0)} visualizações •{" "}
+                    {formatCount(content.views_count || 0)} {content.views_count === 1 ? "visualização" : "visualizações"} •{" "}
                     {formatDistanceToNow(
                       new Date(content.created_at || Date.now()),
                       { addSuffix: true, locale: ptBR },

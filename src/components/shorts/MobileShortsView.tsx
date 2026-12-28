@@ -235,7 +235,7 @@ export function MobileShortsView({
                   <p className="text-gray-300 mb-4">
                     {short.visibility === "paid"
                       ? `Este short custa R$ ${short.price?.toFixed(2)}`
-                      : `Assine o plano ${short.visibility === "pro" ? "Pro" : "Premium"} para acessar`}
+                      : "Veja os planos que incluem este conteúdo."}
                   </p>
                   <Button onClick={onAccessBlocked}>
                     {short.visibility === "paid" ? "Comprar Agora" : "Assinar"}

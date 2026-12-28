@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { NotificationBell } from "@/components/NotificationBell";
 import { DirectMessagesButton } from "@/components/DirectMessagesButton";
+import { FounderBadge } from "@/components/plans/PlanCrown";
+import { planTitle } from "@/config/officialPlans";
 import { AffiliateModal } from "@/components/AffiliateModal";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { useState } from "react";
@@ -38,7 +40,7 @@ export function Header({ variant = "home", title, showSearch = false, isExploreM
   const { activeCount, limits } = useStudies();
   const [affiliateModalOpen, setAffiliateModalOpen] = useState(false);
   
-  const currentPlan = profile?.plan || 'free';
+  const currentPlan = profile?.membership?.plan ?? profile?.plan ?? 'free';
   const limitText = limits.studies === Infinity ? 'ilimitados' : `${activeCount}/${limits.studies}`;
 
   return (
@@ -152,7 +154,7 @@ export function Header({ variant = "home", title, showSearch = false, isExploreM
                 <div className="px-2 py-1.5 text-sm">
                   <div className="font-medium">{profile?.display_name || 'Usuário'}</div>
                   <div className="text-xs text-muted-foreground">
-                    Plano: {currentPlan.toUpperCase()} • Estudos: {limitText}
+                    Plano: {planTitle(currentPlan)} {currentPlan === "fundador" && <FounderBadge />} • Estudos: {limitText}
                   </div>
                 </div>
                 <DropdownMenuSeparator />

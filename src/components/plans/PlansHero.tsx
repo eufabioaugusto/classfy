@@ -20,7 +20,7 @@ export function PlansHero() {
               <button type="button" className="plans-button plans-button--red" onClick={() => document.getElementById("plans")?.scrollIntoView({ behavior: "smooth" })}>
                 Conhecer os planos <ArrowRight size={17} />
               </button>
-              <span>A partir de R$ 118,80 por ano · Parcelável</span>
+              <span>Standard Fundador · R$ 118,80 por ano · {import.meta.env.MODE === "preview" ? "Parcela única" : "Parcelável"}</span>
             </div>
           </div>
           <div className="plans-hero__visual" aria-hidden="true">

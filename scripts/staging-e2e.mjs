@@ -96,7 +96,7 @@ async function main() {
     assert.equal((await buyer.edge("classfy-checkout",{checkoutId:quote.id})).duplicate,true);
     assert.equal((await buyer.edge("video-playback",long)).source.type,"mp4");
     for (const [index,item] of gated.entries()) {
-      const expected=index<=["fundador","standard","plus","premium"].indexOf(price.plan);
+      const expected=index<=["fundador","standard","plus","premium"].indexOf(price.plan === "fundador" ? "standard" : price.plan);
       assert.equal(await value(buyer.api.rpc("classfy_my_access",{p_item:item.id})),expected);
     }
     assert.equal(await value(db.rpc("classfy_can_watch",{p_item:long.id,p_user:buyer.user.id,p_at:result.expires_at})),false);

@@ -1,5 +1,6 @@
 import { ArrowRight, Clock, Play } from "lucide-react";
 import { PlanCrown } from "@/components/plans/PlanCrown";
+import { minimumPlan, planTitle } from "@/config/officialPlans";
 import heroFallbackImage from "@/assets/front-v2/hero-educadora.jpg";
 
 type CreatorProfile = {
@@ -14,6 +15,7 @@ export type HomeHeroContent = {
   thumbnail_url?: string | null;
   content_type?: string | null;
   visibility?: "free" | "pro" | "premium" | "paid" | null;
+  minimum_tier?: string | null;
   duration_minutes?: number | null;
   duration_seconds?: number | null;
   profiles?: CreatorProfile | CreatorProfile[] | null;
@@ -40,7 +42,7 @@ interface HomeHeroProps {
 
 const visibilityLabel: Record<string, string> = {
   free: "Acesso Free",
-  pro: "Seleção PRO",
+  pro: "Seleção Classfy",
   premium: "Seleção Premium",
   paid: "Conteúdo exclusivo",
 };
@@ -80,8 +82,10 @@ export function HomeHero({ content, onPlay, onOpenFocus, primaryLabel }: HomeHer
           <span>{content.eyebrow_label || "Em destaque"}</span>
           {content.show_chip !== false && (
             <span className={`cf2-home-hero__plan cf2-home-hero__plan--${plan}`}>
-              {(plan === "pro" || plan === "premium") && <PlanCrown plan={plan} className="h-3 w-3" />}
-              {content.context_label || visibilityLabel[plan] || "Seleção Classfy"}
+              {(plan === "pro" || plan === "premium") && <PlanCrown plan={minimumPlan(plan, content.minimum_tier)} className="h-3 w-3" />}
+              {plan === "pro" || plan === "premium"
+                ? `Seleção ${planTitle(minimumPlan(plan, content.minimum_tier))}`
+                : content.context_label || visibilityLabel[plan] || "Seleção Classfy"}
             </span>
           )}
         </div>

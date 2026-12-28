@@ -252,7 +252,7 @@ export function MobileWatchLayout({
       >
         <div className="p-3">
           <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
-            <span className="font-medium">{formatCount(content.views_count || 0)} views</span>
+            <span className="font-medium">{formatCount(content.views_count || 0)} {content.views_count === 1 ? "visualização" : "visualizações"}</span>
             <span>•</span>
             <span>
               {formatDistanceToNow(new Date(content.created_at || Date.now()), {
@@ -382,7 +382,7 @@ export function MobileWatchLayout({
                     {item.creator?.display_name || "Criador"}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {formatCount(item.views_count)} views
+                    {formatCount(item.views_count)} {item.views_count === 1 ? "visualização" : "visualizações"}
                   </p>
                 </div>
               </button>

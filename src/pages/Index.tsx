@@ -17,6 +17,7 @@ import { useStudies } from "@/hooks/useStudies";
 import { GlobalLoader } from "@/components/GlobalLoader";
 import { supabase } from "@/integrations/supabase/client";
 import { UpgradeModal } from "@/components/UpgradeModal";
+import { includesTier, minimumPlan } from "@/config/officialPlans";
 import { PurchaseModal } from "@/components/PurchaseModal";
 import { CreatorApprovedBanner } from "@/components/CreatorApprovedBanner";
 import { ContentCardSkeleton } from "@/components/ContentCardSkeleton";
@@ -251,8 +252,9 @@ export default function Index() {
   const canAccessHero = (content: any) => {
     const visibility = content.visibility || "free";
     if (visibility === "free") return true;
-    if (visibility === "pro") return currentPlan === "pro" || currentPlan === "premium";
-    if (visibility === "premium") return currentPlan === "premium";
+    if (visibility === "pro" || visibility === "premium") {
+      return includesTier(profile?.membership?.plan ?? currentPlan, minimumPlan(visibility, content.minimum_tier));
+    }
     return false;
   };
   const featuredHeroCreator = featuredCreators[0];
@@ -260,7 +262,8 @@ export default function Index() {
   const fallbackContentHero = heroCandidates.find(
     (content) => content.thumbnail_url && canAccessHero(content),
   ) || null;
-  const featuredContentHero = configuredContentHero || fallbackContentHero;
+  const featuredContentHero = configuredContentHero || fallbackContentHero ||
+    heroCandidates.find(content => content.thumbnail_url && content.visibility !== "paid");
   // The public catalog already contains safe metadata for signed-out visitors.
   // A direct contents query is blocked for anon by design.
   const editorialCatalogContent = editorialHeroSettings
@@ -349,7 +352,7 @@ export default function Index() {
           )}
           {/* Modals */}
           <ConversionModal open={modalOpen} onOpenChange={setModalOpen} reason={modalReason} />
-          <UpgradeModal open={showUpgradeModal} onOpenChange={setShowUpgradeModal} requiredPlan={requiredUpgradePlan} />
+          <UpgradeModal open={showUpgradeModal} onOpenChange={setShowUpgradeModal} requiredPlan={requiredUpgradePlan} minimumTier={selectedContent?.minimum_tier} />
           {selectedContent && (
             <PurchaseModal
               open={showPurchaseModal}
@@ -649,10 +652,9 @@ export default function Index() {
                       />
                     )}
 
-                    {/* PRO closes the feed as a subtle membership discovery moment. */}
                     {proContents.length > 0 && (
                       <ContentSection
-                        title="Mais para membros PRO"
+                        title="Mais para assinantes"
                         contents={proContents}
                         onContentClick={handleContentClick}
                         userPlan={currentPlan}
@@ -673,7 +675,7 @@ export default function Index() {
                           <BookOpen aria-hidden="true" />
                           <div>
                             <h3>Nenhum conteúdo disponível</h3>
-                            <p>Conteúdos serão exibidos aqui quando disponíveis.</p>
+                            <p>Conheça os planos da Classfy enquanto o catálogo é atualizado.</p>
                           </div>
                         </div>
                       )}

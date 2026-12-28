@@ -22,7 +22,6 @@ import {
   Mail,
   Lock,
   User,
-  CheckCircle2
 } from "lucide-react";
 
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string;
@@ -313,17 +312,17 @@ export default function Auth() {
     {
       icon: GraduationCap,
       title: "Aprenda no seu ritmo",
-      description: "Conteúdos exclusivos dos melhores criadores"
+      description: "Cortes, trailers, vlogs e podcasts no Free."
     },
     {
       icon: TrendingUp,
-      title: "Evolua sua carreira",
-      description: "Desenvolva habilidades que o mercado valoriza"
+      title: "Estude com a Classy",
+      description: "Organize suas ideias e tire dúvidas sobre a aula."
     },
     {
       icon: Wallet,
-      title: "Ganhe com conhecimento",
-      description: "Monetize seu conhecimento como criador"
+      title: "Ensine na Classfy",
+      description: "Conheça as modalidades de creator e envie sua proposta."
     }
   ];
 
@@ -374,19 +373,7 @@ export default function Auth() {
                   src={currentVideo}
                 />
               ) : (
-                <video
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="w-full h-full object-cover"
-                  poster="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1200&q=80"
-                >
-                  <source 
-                    src="https://cdn.coverr.co/videos/coverr-typing-on-a-laptop-5765/1080p.mp4" 
-                    type="video/mp4" 
-                  />
-                </video>
+                <img src="/onboarding/learning-demo.jpg" alt="" className="w-full h-full object-cover" />
               )}
             </motion.div>
           </AnimatePresence>
@@ -416,7 +403,7 @@ export default function Auth() {
                 <span className="text-white/90">conhecimento em sucesso</span>
               </h1>
               <p className="text-lg text-white/80 max-w-md">
-                Junte-se a milhares de pessoas que estão aprendendo e crescendo com os melhores criadores de conteúdo.
+                Assista às aulas, salve suas descobertas e aprofunde seus estudos com a Classy.
               </p>
             </motion.div>
 
@@ -442,31 +429,7 @@ export default function Auth() {
             </motion.div>
           </div>
 
-          {/* Social Proof */}
-          <motion.div variants={itemVariants} className="flex items-center gap-6">
-            <div className="flex -space-x-3">
-              {[
-                "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face",
-                "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face",
-                "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=100&h=100&fit=crop&crop=face",
-                "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face"
-              ].map((src, i) => (
-                <img
-                  key={i}
-                  src={src}
-                  alt={`Usuário ${i + 1}`}
-                  className="w-10 h-10 rounded-full border-2 border-white/40 object-cover"
-                />
-              ))}
-            </div>
-            <div>
-              <div className="flex items-center gap-1">
-                <span className="font-bold text-lg">10.000+</span>
-                <CheckCircle2 className="w-4 h-4 text-green-400" />
-              </div>
-              <p className="text-sm text-white/70">pessoas já estão aprendendo</p>
-            </div>
-          </motion.div>
+          <p className="text-sm text-white/80">Todos os planos são sem anúncios.</p>
         </motion.div>
       </div>
 

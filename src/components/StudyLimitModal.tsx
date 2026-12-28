@@ -76,9 +76,7 @@ export function StudyLimitModal({
                 <div className="text-left min-w-0">
                   <div className="font-medium">Fazer upgrade</div>
                   <div className="text-sm opacity-90 whitespace-normal break-words">
-                    {plan === "free"
-                      ? "Pro: 30 msgs/estudo • Premium: ilimitado"
-                      : "Premium: mensagens e estudos ilimitados"}
+                    Veja os planos e as condições de acesso.
                   </div>
                 </div>
               </div>

@@ -31,7 +31,8 @@ import {
   ReceiptText,
   ShieldCheck
 } from "lucide-react";
-import { PlanCrown } from "@/components/plans/PlanCrown";
+import { planTitle } from "@/config/officialPlans";
+import { FounderBadge, PlanCrown } from "@/components/plans/PlanCrown";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -177,7 +178,9 @@ export default function Conta() {
   const storeLabel = storeProvider === 'apple' ? 'App Store' : 'Google Play';
   const showStoreManagement = () => toast({ title: `Assinatura pela ${storeLabel}`, description: `Abra as assinaturas da ${storeLabel} para alterar ou cancelar o plano. Seu acesso é compartilhado com a web.` });
   const effectivePlan = paidPlanActive && (profile?.plan === "premium" || profile?.plan === "pro") ? profile.plan : "free";
-  const planLabel = authProfile?.membership?.plan ? authProfile.membership.plan.charAt(0).toUpperCase() + authProfile.membership.plan.slice(1) : effectivePlan === "premium" ? "Premium" : effectivePlan === "pro" ? "Pro" : "Free";
+  const subscription = authProfile?.membership?.plan ?? effectivePlan;
+  const planLabel = planTitle(subscription);
+  const founderBadge = subscription === "fundador" ? <FounderBadge /> : null;
 
   const verifyOwner = async (owner: string, epoch: number) => {
     const session = await supabase.auth.getSession();
@@ -354,7 +357,7 @@ export default function Conta() {
           </div>
           <div className="account-v2__account-summary">
             <span className="account-v2__avatar" aria-hidden="true">{(profile?.display_name || user.email || "C").slice(0, 1).toUpperCase()}</span>
-            <div><strong>{profile?.display_name || "Sua conta"}</strong><span>{planLabel}{isCreator ? " · Creator" : ""}</span></div>
+            <div><strong>{profile?.display_name || "Sua conta"}</strong><span>{planLabel} {founderBadge}{isCreator ? " · Creator" : ""}</span></div>
           </div>
         </header>
         <Tabs value={activeSection} onValueChange={changeSection} orientation="vertical" className="account-v2__layout">
@@ -406,8 +409,8 @@ export default function Conta() {
                     <div className="account-v2__identity-copy">
                       <p className="account-v2__identity-name">{profile?.display_name}</p>
                       <V2Badge variant={effectivePlan === "premium" ? "premium" : effectivePlan === "pro" ? "accent" : "neutral"}>
-                        {effectivePlan !== "free" && <PlanCrown plan={effectivePlan} className="h-3 w-3" />}
-                        {planLabel}
+                        {effectivePlan !== "free" && <PlanCrown plan={subscription} className="h-3 w-3" />}
+                        {planLabel} {founderBadge}
                       </V2Badge>
                     </div>
                   </div>
@@ -858,10 +861,10 @@ export default function Conta() {
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="account-v2__current-plan">
-                  <span className="account-v2__plan-emblem" aria-hidden="true">{effectivePlan === "free" ? <User /> : <PlanCrown plan={effectivePlan} size={28} />}</span>
+                  <span className="account-v2__plan-emblem" aria-hidden="true">{effectivePlan === "free" || subscription === "plus" ? <User /> : <PlanCrown plan={subscription} size={28} />}</span>
                   <div className="account-v2__current-plan-copy">
                     <p className="account-v2__eyebrow">SEU PLANO</p>
-                    <div className="account-v2__plan-title"><h3>{planLabel}</h3><V2Badge variant={paidPlanActive ? "success" : "neutral"}>{paidPlanActive ? "Ativo" : "Gratuito"}</V2Badge></div>
+                    <div className="account-v2__plan-title"><h3>{planLabel}</h3>{founderBadge}<V2Badge variant={paidPlanActive ? "success" : "neutral"}>{paidPlanActive ? "Ativo" : "Gratuito"}</V2Badge></div>
                     {paidPlanActive && profile?.plan_expires_at && <p className="account-v2__plan-validity"><Clock aria-hidden="true" />Acesso até {new Date(profile.plan_expires_at).toLocaleDateString("pt-BR")}</p>}
                     {!paidPlanActive && profile?.plan && profile.plan !== "free" && <p className="account-v2__plan-validity">O período do {profile.plan === "premium" ? "Premium" : "Pro"} terminou.</p>}
                     {effectivePlan === "free" && profile?.plan === "free" && <p className="account-v2__plan-validity">Explore conteúdos gratuitos e comece a aprender.</p>}

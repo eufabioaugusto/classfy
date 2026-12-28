@@ -2,6 +2,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Play, Clock, BookOpen, Lock, ShoppingCart, Zap, Sparkles } from "lucide-react";
 import { PlanCrown } from "@/components/plans/PlanCrown";
+import { includesTier, minimumPlan, planTitle } from "@/config/officialPlans";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -86,7 +87,9 @@ export const ContentCard = ({
   const isPurchased = propIsPurchased !== undefined ? propIsPurchased : false;
   const navigate = useNavigate();
   const location = useLocation();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  const tier = minimumPlan(visibility, content?.minimum_tier);
+  const subscribedPlan = profile?.membership?.plan ?? userPlan;
   const isRestricted = !isFree || requiredPlan;
   const isPaid = visibility === "paid";
   const [isBoosted, setIsBoosted] = useState(propIsBoosted ?? false);
@@ -104,10 +107,9 @@ export const ContentCard = ({
   const canPreview = useMemo(() => {
     if (visibility === "free") return true;
     if (visibility === "paid") return isPurchased;
-    if (visibility === "pro") return ["pro", "premium"].includes(userPlan);
-    if (visibility === "premium") return userPlan === "premium";
+    if (visibility === "pro" || visibility === "premium") return includesTier(subscribedPlan, tier);
     return true;
-  }, [visibility, isPurchased, userPlan]);
+  }, [visibility, isPurchased, subscribedPlan, tier]);
   // Disable video hover previews globally to save Supabase CDN bandwidth as requested
   const hasPreviewableVideo = false;
   const publishedAt = content?.published_at || content?.created_at;
@@ -176,22 +178,13 @@ export const ContentCard = ({
       return true;
     }
 
-    // For restricted content, user must be logged in
-    if (!userPlan || userPlan === "free") {
-      return false;
-    }
-
     // Check if content is paid and user has purchased it
     if (visibility === "paid") {
       return isPurchased;
     }
 
     // Check plan-based access
-    if (visibility === "pro") {
-      return ["pro", "premium"].includes(userPlan);
-    } else if (visibility === "premium") {
-      return userPlan === "premium";
-    }
+    if (visibility === "pro" || visibility === "premium") return includesTier(subscribedPlan, tier);
 
     return true;
   };
@@ -297,16 +290,16 @@ export const ContentCard = ({
         {visibility === "premium" && !isPurchased && (
           <div className="absolute top-2 right-2">
             <div className="bg-black/55 backdrop-blur-[2px] text-white border border-white/10 font-bold text-[9px] px-1.5 py-0.5 rounded flex items-center gap-1 shadow-md">
-              <span className="text-white/90">PREMIUM</span>
-              <PlanCrown plan="premium" className="w-3 h-3" />
+              <span className="text-white/90">{planTitle(tier).toUpperCase()}</span>
+              <PlanCrown plan={tier} className="w-3 h-3" />
             </div>
           </div>
         )}
         {visibility === "pro" && !isPurchased && (
           <div className="absolute top-2 right-2">
             <div className="bg-black/55 backdrop-blur-[2px] text-white border border-white/10 font-bold text-[9px] px-1.5 py-0.5 rounded flex items-center gap-1 shadow-md">
-              <span className="text-white/90">PRO</span>
-              <PlanCrown plan="pro" className="w-3 h-3" />
+              <span className="text-white/90">{planTitle(tier).toUpperCase()}</span>
+              <PlanCrown plan={tier} className="w-3 h-3" />
             </div>
           </div>
         )}

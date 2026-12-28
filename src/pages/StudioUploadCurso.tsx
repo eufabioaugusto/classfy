@@ -323,7 +323,7 @@ function StudioUploadCurso() {
   const [description, setDescription] = useState("");
   const [thumbnailUrl, setThumbnailUrl] = useState("");
   const [thumbnailPreview, setThumbnailPreview] = useState("");
-  const [minimumTier, setMinimumTier] = useState<CoursePublicationDraft["minimumTier"]>("fundador");
+  const [minimumTier, setMinimumTier] = useState<CoursePublicationDraft["minimumTier"]>("standard");
   const [visibility, setVisibility] = useState<PublicationVisibility>("pro");
   const [price, setPrice] = useState("0");
   const [discount, setDiscount] = useState("0");
@@ -409,7 +409,7 @@ function StudioUploadCurso() {
     setThumbnailUrl(saved.thumbnailUrl ?? "");
     setThumbnailPreview(saved.thumbnailUrl ?? "");
     setVisibility(saved.visibility ?? "pro");
-    setMinimumTier(saved.minimumTier ?? "fundador");
+    setMinimumTier(saved.minimumTier === "fundador" ? "standard" : saved.minimumTier ?? "standard");
     setPrice(saved.price ?? "0");
     setDiscount(saved.discount ?? "0");
     setLevel(saved.level ?? "beginner");
@@ -2013,7 +2013,7 @@ function CourseInfoEditor(props: {
           <div className="studio-access-options">
             {payload.visibility === "pro" && <label>Plano mínimo
               <select value={payload.minimumTier} onChange={event => props.setMinimumTier(event.target.value as CoursePublicationDraft["minimumTier"])}>
-                <option value="fundador">Fundador</option><option value="standard">Standard</option>
+                <option value="standard">Standard</option>
                 <option value="plus">Plus</option><option value="premium">Premium</option>
               </select>
             </label>}

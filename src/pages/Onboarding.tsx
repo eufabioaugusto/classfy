@@ -29,7 +29,8 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { OnboardingDemo } from "@/components/onboarding/OnboardingDemo";
 import { OnboardingCelebration } from "@/components/onboarding/OnboardingCelebration";
 import { RankingPodium } from "@/components/onboarding/RankingPodium";
-import { formatBRL, officialPlans } from "@/config/officialPlans";
+import { FounderBadge, PlanCrown } from "@/components/plans/PlanCrown";
+import { formatBRL, founderOffer, officialPlans } from "@/config/officialPlans";
 import "./onboarding.css";
 const topics = [
   "Desenvolvimento pessoal",
@@ -245,11 +246,11 @@ export default function Onboarding() {
             ) : step === 3 ? (
               <RankingPodium name={name} />
             ) : step === 4 ? (
-              <aside className="ob-editorial" aria-label="Prévia de uma aula da seleção Pro">
+              <aside className="ob-editorial" aria-label="Prévia de uma aula da seleção Classfy">
                 <img src="/onboarding/classroom-creator.jpg" alt="Homem sorrindo, de óculos e camisa jeans, conversando diante de um laptop" />
                 <div className="ob-editorial-shade" />
                 <div className="ob-editorial-copy">
-                  <div className="ob-editorial-eyebrow"><span>Em destaque</span><span className="ob-editorial-pro"><Crown /> Seleção PRO</span></div>
+                  <div className="ob-editorial-eyebrow"><span>Em destaque</span><span className="ob-editorial-pro"><Crown /> Seleção Classfy</span></div>
                   <h2>Comunicação<br />que conecta.</h2>
                   <p>Aprenda a expressar suas ideias com mais clareza e confiança.</p>
                   <div className="ob-editorial-meta"><strong>Rafael Santos</strong><span><Clock /> 3 min</span><span>Aula</span></div>
@@ -474,9 +475,9 @@ export default function Onboarding() {
                   </p>
                   {officialPlans.map(plan => (
                     <div className="ob-plan" key={plan.id}>
-                      <Crown />
-                      <div><strong>{plan.title}</strong><span>{import.meta.env.MODE === "preview" ? "Anual em parcela única" : "Anual parcelável"}</span></div>
-                      <div className="ob-plan-price"><b>{formatBRL(plan.annual)}</b><small>/ano</small></div>
+                      {plan.id === "plus" ? <Sparkles /> : <PlanCrown plan={plan.id} />}
+                      <div><strong>{plan.title} {plan.id === "standard" && <FounderBadge />}</strong><span>{import.meta.env.MODE === "preview" ? "Anual em parcela única" : "Anual parcelável"}</span></div>
+                      <div className="ob-plan-price"><b>{formatBRL(plan.id === "standard" ? founderOffer.annual : plan.annual)}</b><small>/ano</small></div>
                     </div>
                   ))}
                   <p className="ob-disclaimer">

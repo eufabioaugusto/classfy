@@ -10,6 +10,7 @@ import { PlanCrown } from "@/components/plans/PlanCrown";
 import { Badge } from "@/components/ui/badge";
 import { useMiniPlayer } from "@/contexts/MiniPlayerContext";
 import { useAuth } from "@/contexts/AuthContext";
+import { includesTier, minimumPlan } from "@/config/officialPlans";
 import { UpgradeModal } from "@/components/UpgradeModal";
 import { PurchaseModal } from "@/components/PurchaseModal";
 import { Database } from "@/integrations/supabase/types";
@@ -42,6 +43,7 @@ interface RelatedContent {
   views_count: number;
   content_type: "aula" | "short" | "podcast" | "curso" | "live";
   visibility: ContentVisibility | null;
+  minimum_tier?: string | null;
   price: number | null;
   is_free: boolean;
   discount?: number | null;
@@ -101,6 +103,7 @@ export const WatchRelated = ({ embedded = false, contentId, categoryId, tags, co
           views_count,
           content_type,
           visibility,
+          minimum_tier,
           price,
           is_free,
           discount,
@@ -129,7 +132,7 @@ export const WatchRelated = ({ embedded = false, contentId, categoryId, tags, co
       if (!data?.length && (categoryId || tags?.length)) {
         const { data: fallback, error: fallbackError } = await supabase
           .from('contents')
-          .select('id, title, thumbnail_url, duration_seconds, views_count, content_type, visibility, price, is_free, discount, creator_id, creator:profiles!creator_id(display_name)')
+          .select('id, title, thumbnail_url, duration_seconds, views_count, content_type, visibility, minimum_tier, price, is_free, discount, creator_id, creator:profiles!creator_id(display_name)')
           .eq('status', 'approved').eq('content_type', contentType).neq('id', contentId)
           .order('views_count', { ascending: false }).limit(6);
         if (fallbackError) throw fallbackError;
@@ -156,15 +159,13 @@ export const WatchRelated = ({ embedded = false, contentId, categoryId, tags, co
       return { hasAccess: true };
     }
 
-    const userPlan = profile?.plan || 'free';
+    const userPlan = profile?.membership?.plan ?? profile?.plan ?? 'free';
     const visibility = content.visibility || 'free';
     const isPaid = !content.is_free && content.price && content.price > 0;
     
     // Check plan-based access
-    if (visibility === 'premium' && userPlan !== 'premium') {
-      return { hasAccess: false, reason: 'plan' };
-    }
-    if (visibility === 'pro' && userPlan === 'free') {
+    if ((visibility === 'premium' || visibility === 'pro') &&
+        !includesTier(userPlan, minimumPlan(visibility, content.minimum_tier))) {
       return { hasAccess: false, reason: 'plan' };
     }
     
@@ -264,7 +265,7 @@ export const WatchRelated = ({ embedded = false, contentId, categoryId, tags, co
           {/* Plan indicator - Top Right */}
           {(isPro || isPremium) && (
             <div className="absolute top-1 right-1">
-              <PlanCrown plan={isPro ? "pro" : "premium"} className="w-4 h-4 drop-shadow-lg" />
+              <PlanCrown plan={minimumPlan(content.visibility, content.minimum_tier)} className="w-4 h-4 drop-shadow-lg" />
             </div>
           )}
           
@@ -334,6 +335,7 @@ export const WatchRelated = ({ embedded = false, contentId, categoryId, tags, co
         open={upgradeModalOpen} 
         onOpenChange={setUpgradeModalOpen}
         requiredPlan={requiredPlan}
+        minimumTier={selectedContent?.minimum_tier}
       />
 
       {selectedContent && (

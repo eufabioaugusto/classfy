@@ -10,7 +10,8 @@ import { BecomeCreatorModal } from "@/components/BecomeCreatorModal";
 import { UpgradeModal } from "@/components/UpgradeModal";
 import { RewardAvatar } from "@/components/RewardAvatar";
 import { CreatorStatsCard } from "@/components/CreatorStatsCard";
-import { PlanCrown } from "@/components/plans/PlanCrown";
+import { FounderBadge, PlanCrown } from "@/components/plans/PlanCrown";
+import { planTitle } from "@/config/officialPlans";
 import { Badge } from "@/components/ui/badge";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -311,9 +312,9 @@ export function AppSidebar() {
                     <span className="text-sm font-medium truncate">{profile?.display_name}</span>
                     <span className="text-xs text-muted-foreground capitalize flex items-center gap-1.5">
                       {profile?.plan === 'free' && <Circle className="h-3 w-3 text-emerald-500 fill-emerald-500" />}
-                      {profile?.plan === 'pro' && <PlanCrown plan="pro" className="h-3 w-3" />}
-                      {profile?.plan === 'premium' && <PlanCrown plan="premium" className="h-3 w-3" />}
-                      {profile?.plan}
+                      <PlanCrown plan={profile?.membership?.plan ?? profile?.plan ?? "free"} className="h-3 w-3" />
+                      {planTitle(profile?.membership?.plan ?? profile?.plan)}
+                      {profile?.membership?.plan === "fundador" && <FounderBadge />}
                     </span>
                   </div>
                 </div>

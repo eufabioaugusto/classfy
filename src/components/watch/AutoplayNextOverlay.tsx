@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Check, Loader2, Lock, Play, X } from "lucide-react";
+import { minimumPlan, planTitle } from "@/config/officialPlans";
 import { PlanCrown } from "@/components/plans/PlanCrown";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -17,6 +18,7 @@ interface AutoplayNextOverlayProps {
       display_name?: string;
     };
     visibility?: "free" | "pro" | "premium" | "paid" | null;
+    minimum_tier?: string | null;
     price?: number | null;
   } | null;
   show: boolean;
@@ -143,7 +145,7 @@ export function AutoplayNextOverlay({
                   {blockReason === "purchase" ? (
                     <Lock className="h-7 w-7" />
                   ) : (
-                    <PlanCrown plan={requiredPlan === "premium" ? "premium" : "pro"} className="h-8 w-8" />
+                    <PlanCrown plan={minimumPlan(requiredPlan, nextContent.minimum_tier)} className="h-8 w-8" />
                   )}
                 </div>
 
@@ -154,7 +156,7 @@ export function AutoplayNextOverlay({
                   <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
                     {blockReason === "purchase"
                       ? "Sua próxima aula está pronta"
-                      : `A próxima aula faz parte do plano ${requiredPlan === "premium" ? "Premium" : "Pro"}`}
+                      : `A próxima aula faz parte do plano ${planTitle(minimumPlan(requiredPlan, nextContent.minimum_tier))}`}
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-white/70 sm:text-base">
                     {blockReason === "purchase"
@@ -174,7 +176,7 @@ export function AutoplayNextOverlay({
                   >
                     {blockReason === "purchase"
                       ? `Comprar por R$ ${Number(nextContent.price || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`
-                      : `Assinar ${requiredPlan === "premium" ? "Premium" : "Pro"}`}
+                      : "Ver planos"}
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                   <Button
