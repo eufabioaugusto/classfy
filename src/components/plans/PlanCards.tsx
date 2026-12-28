@@ -51,8 +51,10 @@ export function PlanCards() {
   }, [pending, user?.id, refreshProfile]);
 
   useEffect(() => {
-    const offer = hash === "#fundador" ? founderOffer : officialPlans.find(plan => hash === "#" + plan.id);
+    const [key, billing] = hash.slice(1).split("/");
+    const offer = key === "fundador" ? founderOffer : officialPlans.find(plan => plan.id === key);
     if (offer && !profile?.membership) {
+      setPeriod(billing === "monthly" ? "monthly" : "annual");
       if (offer.id === "fundador" || offer.id === "standard") setLaunch(offer.id === "fundador");
       setSelected(offer);
     }
@@ -139,7 +141,7 @@ export function PlanCards() {
         </div>}
         {selected && !profile?.membership && <form id="plan-checkout" className="plans-checkout plans-price-card" onSubmit={event => {
           event.preventDefault();
-          if (!user) { navigate("/auth", { state: { from: "/planos" } }); return; }
+          if (!user) { navigate("/auth", { state: { from: "/planos#" + selected.id + "/" + period } }); return; }
           if (busy || pending) return;
           const payment = preview ? window.open("about:blank", "_blank") : null;
           if (preview && !payment) { setSummary("Permita a abertura de uma nova aba para pagar."); return; }

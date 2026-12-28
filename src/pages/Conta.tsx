@@ -410,8 +410,9 @@ export default function Conta() {
                       <p className="account-v2__identity-name">{profile?.display_name}</p>
                       <V2Badge variant={effectivePlan === "premium" ? "premium" : effectivePlan === "pro" ? "accent" : "neutral"}>
                         {effectivePlan !== "free" && <PlanCrown plan={subscription} className="h-3 w-3" />}
-                        {planLabel} {founderBadge}
+                        {planLabel}
                       </V2Badge>
+                      {founderBadge}
                     </div>
                   </div>
 

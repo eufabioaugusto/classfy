@@ -1,5 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { evaluateContentEntitlement } from "./contentEntitlement";
+import { founderOffer, includesTier, minimumPlan, officialPlans, planTitle } from "@/config/officialPlans";
+
+describe("oferta de lançamento", () => {
+  it("usa os mesmos níveis do Standard para os dois preços", () => {
+    expect(officialPlans.map(plan => plan.id)).toEqual(["standard", "plus", "premium"]);
+    expect(planTitle(founderOffer.id)).toBe("Standard");
+    expect(minimumPlan("pro", "fundador")).toBe("standard");
+    expect(minimumPlan("pro")).toBe("standard");
+    for (const plan of officialPlans) {
+      expect(includesTier(founderOffer.id, plan.id)).toBe(includesTier("standard", plan.id));
+    }
+    expect(includesTier("fundador", "standard")).toBe(true);
+    expect(includesTier("fundador", "plus")).toBe(false);
+    expect(includesTier("free", "standard")).toBe(false);
+  });
+});
 
 describe("controle de acesso a conteúdo", () => {
   it("bloqueia conteúdo Pro para conta Free", () => {

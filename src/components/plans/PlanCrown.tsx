@@ -1,6 +1,5 @@
 import { Crown, type LucideProps } from "lucide-react";
 
-
 const PLAN_CROWN_COLORS: Record<"pro" | "premium", string> = {
   pro: "#e5aa25",
   premium: "var(--brand-red)",

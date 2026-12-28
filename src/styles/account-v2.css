@@ -89,7 +89,7 @@
 .account-v2__plan-emblem > svg { width:1.75rem; height:1.75rem; }
 .account-v2__current-plan-copy { flex:1 1 auto; min-width:0; }
 .account-v2__current-plan-copy .account-v2__eyebrow { margin-bottom:.4rem; font-size:.5625rem; }
-.account-v2__plan-title { display:flex; align-items:center; gap:.65rem; }
+.account-v2__plan-title { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; }
 .account-v2__plan-title h3 { margin:0; font-size:1.5rem; font-weight:650; line-height:1.2; }
 .account-v2__plan-validity { display:flex; align-items:center; gap:.35rem; margin:.5rem 0 0; color:var(--cf2-ink-muted); font-size:.75rem; line-height:1.45; }
 .account-v2__plan-validity svg { width:.8rem; height:.8rem; flex-shrink:0; }
@@ -179,6 +179,8 @@
   .account-v2__identity > div:first-child > div:last-child { flex:1; }
   .account-v2__identity .relative.flex.rounded-full { width:4rem; height:4rem; flex-shrink:0; }
   .account-v2__identity-copy { align-items:flex-end; text-align:right; }
+  .account-v2__identity { grid-template-columns:minmax(0,1fr) auto; gap:.6rem; }
+  .account-v2__identity > div:first-child { gap:.6rem; min-width:0; }
   .account-v2__identity-name { display:none; }
   .account-v2__identity button { padding-inline:.5rem; }
   .account-v2__identity p.text-xs { font-size:.625rem; }
