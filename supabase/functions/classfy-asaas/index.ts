@@ -11,7 +11,7 @@ const methods = ["PAYMENT_CONFIRMED", "PAYMENT_RECEIVED", "PAYMENT_PARTIALLY_REF
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const cents = (value: number) => Math.round(value * 100);
 type Payment = {
-  id: string; externalReference?: string; deleted?: boolean; checkoutSession?: string; subscription?: string; installment?: string;
+  id: string; pixTransaction?: string; externalReference?: string; deleted?: boolean; checkoutSession?: string; subscription?: string; installment?: string;
   billingType: string; status: string; value: number; netValue: number;
   paymentDate?: string; confirmedDate?: string; dueDate: string; customer: string;
   refunds?: { status: string; value: number }[];
@@ -59,13 +59,13 @@ async function reconcile(db: ReturnType<typeof database>, id: string) {
   if (!/^pay_[a-zA-Z0-9_-]+$/.test(id)) throw new Error("invalid_payment");
   const payment: Payment = await asaas("/payments/" + id);
   const lookup = db.from("classfy_asaas_orders").select("*");
-  const customer = !payment.checkoutSession && !payment.subscription
+  const customer = !payment.checkoutSession && (!payment.subscription || payment.billingType === "PIX")
     ? await asaas("/customers/" + encodeURIComponent(payment.customer)) : null;
   const directId = customer?.externalReference;
-  if (!payment.checkoutSession && !payment.subscription && !uuid.test(directId)) return;
+  if (customer && !uuid.test(directId)) return;
   const { data, error } = await (payment.checkoutSession
     ? lookup.eq("session_id", payment.checkoutSession)
-    : payment.subscription ? lookup.eq("subscription_ref", payment.subscription)
+    : payment.subscription && !customer ? lookup.eq("subscription_ref", payment.subscription)
     : lookup.eq("checkout_id", directId)).maybeSingle();
   if (error) throw error;
   if (!data && payment.subscription && !payment.checkoutSession && uuid.test(payment.externalReference || "")) throw new Error("awaiting_subscription");
@@ -88,8 +88,14 @@ async function reconcile(db: ReturnType<typeof database>, id: string) {
       if (!order.subscription_ref.startsWith("pix:")) throw new Error("wrong_authorization");
       const auth = await asaas("/pix/automatic/authorizations/" + encodeURIComponent(order.subscription_ref.slice(4)));
       if (auth.status !== "ACTIVE" || auth.customerId !== payment.customer || cents(auth.value) !== quote.price_cents ||
-          auth.contractId !== quote.id.replaceAll("-", "") || payment.subscription || payment.installment) {
+          auth.contractId !== quote.id.replaceAll("-", "") || payment.installment ||
+          (payment.subscription && payment.subscription !== auth.subscriptionId)) {
         throw new Error("invalid_authorization");
+      }
+      if (!payment.subscription) {
+        if (!payment.pixTransaction || !auth.endToEndIdentifier) throw new Error("missing_pix_reference");
+        const transaction = await asaas("/pix/transactions/" + encodeURIComponent(payment.pixTransaction));
+        if (transaction.endToEndIdentifier !== auth.endToEndIdentifier) throw new Error("wrong_pix_transaction");
       }
     } else if (order.subscription_ref !== (payment.subscription || payment.installment || id)) {
       throw new Error("wrong_charge");

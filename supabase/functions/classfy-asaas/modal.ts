@@ -34,13 +34,17 @@ export async function createPayment(api: Api, quote: Checkout, payment: RequestP
     (monthly ? " mensal" : " anual");
   if (!card && monthly) {
     const start = new Date(today);
+    const day = start.getUTCDate();
+    start.setUTCDate(1);
     start.setUTCMonth(start.getUTCMonth() + 1);
+    const lastDay = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 0)).getUTCDate();
+    start.setUTCDate(Math.min(day, lastDay));
     const auth = await api("/pix/automatic/authorizations", {
       customerId: customer, contractId: quote.id.replaceAll("-", ""), frequency: "MONTHLY",
-      startDate: start.toISOString().slice(0, 10), value, description, paymentCreationMode: "MANUAL",
+      startDate: start.toISOString().slice(0, 10), value, description, paymentCreationMode: "SUBSCRIPTION",
       retryPolicy: "NOT_ALLOWED", immediateQrCode: { originalValue: value, expirationSeconds: 3600 },
     });
-    if (auth.customerId !== customer || auth.value !== value || auth.paymentCreationMode !== "MANUAL" ||
+    if (auth.customerId !== customer || auth.value !== value || auth.paymentCreationMode !== "SUBSCRIPTION" ||
         !auth.encodedImage || !auth.payload) throw new Error("invalid_authorization");
     return { reference: auth.id, qr: { image: auth.encodedImage, payload: auth.payload } };
   }
