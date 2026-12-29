@@ -63,6 +63,7 @@ import { CreatorAchievementBadge } from "@/components/CreatorAchievementBadge";
 import { UserAchievementsCard } from "@/components/rewards/UserAchievementsCard";
 import "@/styles/economy-v2.css";
 import "@/styles/account-v2.css";
+import { AsaasInvoices } from "@/components/billing/AsaasInvoices";
 
 type AccountSection = "profile" | "channel" | "plan" | "billing" | "wallet" | "account";
 const ACCOUNT_SECTIONS = [
@@ -845,7 +846,9 @@ export default function Conta() {
           </TabsContent>
 
           <TabsContent value="billing" className="account-v2__billing">
-            <SubscriptionBillingPanel key={user.id} ownerId={user.id} onViewPlan={() => changeSection("plan")} />
+            {authProfile?.membership?.subscription_id.startsWith("asaas:") ?
+              <AsaasInvoices subscriptionId={authProfile.membership.subscription_id} /> :
+              <SubscriptionBillingPanel key={user.id} ownerId={user.id} onViewPlan={() => changeSection("plan")} />}
           </TabsContent>
 
           {/* Plan Tab */}
@@ -871,7 +874,7 @@ export default function Conta() {
                   </div>
                   <div className="account-v2__plan-management">
                     {authProfile?.membership && <Button variant="outline" onClick={() => navigate("/planos")}>Gerenciar assinatura</Button>}
-                    {!authProfile?.membership && (profile?.plan === "pro" || profile?.plan === "premium") && <Button variant="outline" size="sm" disabled={busy} onClick={() => storeProvider ? showStoreManagement() : void openBillingPortal()}><CreditCard className="h-4 w-4" aria-hidden="true" />{storeProvider ? `Gerenciar na ${storeLabel}` : 'Gerenciar na Stripe'}<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></Button>}
+                    {!authProfile?.membership && (profile?.plan === "pro" || profile?.plan === "premium") && (storeProvider || !["legacy","admin"].includes(profile.entitlement_source ?? "")) && <Button variant="outline" size="sm" disabled={busy} onClick={() => storeProvider ? showStoreManagement() : void openBillingPortal()}><CreditCard className="h-4 w-4" aria-hidden="true" />{storeProvider ? `Gerenciar na ${storeLabel}` : 'Gerenciar na Stripe'}<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></Button>}
                     <Button variant="ghost" size="sm" onClick={() => changeSection("billing")}><ReceiptText className="h-4 w-4" aria-hidden="true" />Ver cobranças</Button>
                   </div>
                 </div>

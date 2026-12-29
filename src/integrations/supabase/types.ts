@@ -4292,6 +4292,12 @@ export type Database = {
           },
         ]
       }
+      classfy_invoices: {
+        Row: { paid_at: string; gross_cents: number; period_end: string; subscription_id: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       classfy_memberships: {
         Row: {
           subscriber_id: string

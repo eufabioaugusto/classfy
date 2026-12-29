@@ -26,6 +26,11 @@ serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+  if (Deno.env.get("CLASSFY_ENV") === "production" && Deno.env.get("CLASSFY_ASAAS_ENABLED") === "true") {
+    return new Response(JSON.stringify({ error: "Use a página de planos da Classfy." }), {
+      status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
 
   const supabaseClient = createClient(
     Deno.env.get("SUPABASE_URL") ?? "",

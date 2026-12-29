@@ -21,7 +21,7 @@ export function PlansHero() {
               <button type="button" className="plans-button plans-button--red" onClick={() => document.getElementById("plans")?.scrollIntoView({ behavior: "smooth" })}>
                 Conhecer os planos <ArrowRight size={17} />
               </button>
-              <span>Standard Fundador · {formatBRL(founderOffer.annual)} por ano · {import.meta.env.MODE === "preview" ? "Pix ou até 10x no cartão" : "Parcela única"}</span>
+              <span>Standard Fundador · {formatBRL(founderOffer.annual)} por ano · {["preview", "production"].includes(import.meta.env.MODE) ? "Pix ou até 10x no cartão" : "Parcela única"}</span>
             </div>
           </div>
           <div className="plans-hero__visual" aria-hidden="true">

@@ -11,7 +11,7 @@ import { startOfficialCheckout } from "@/lib/billing/officialCheckout";
 
 export function PlanCards() {
   const staging = import.meta.env.MODE === "staging";
-  const preview = import.meta.env.MODE === "preview";
+  const asaas = ["preview", "production"].includes(import.meta.env.MODE);
   const live = import.meta.env.MODE === "production";
   const { user, refreshProfile, profile, signOut } = useAuth();
   const navigate = useNavigate();
@@ -80,22 +80,22 @@ export function PlanCards() {
   }, [hash, profile?.membership, existingAccess]);
 
   const choose = (plan: OfficialPlan) => {
-    if (preview && pending) return;
+    if (asaas && pending) return;
     setSelected(plan);
     setSummary("");
     setCode("");
   };
   useEffect(() => {
-    if (preview && selected && user && !pending) setModal(selected);
+    if (asaas && selected && user && !pending) setModal(selected);
     else if (selected) document.getElementById("plan-checkout")?.scrollIntoView({ block: "center", behavior: "smooth" });
-  }, [selected, preview, user?.id]);
+  }, [selected, asaas, user?.id]);
 
   return (
     <section id="plans" className="plans-pricing" aria-labelledby="plans-pricing-title">
       <div className="plans-container">
         <div className="plans-section-heading plans-section-heading--center">
           <h2 id="plans-pricing-title">Um plano para cada jornada<span>.</span></h2>
-          <p>{preview ? "Anual no Pix à vista ou em até 10x no cartão." : "Plano anual em parcela única."} Plano mensal sem fidelidade.</p>
+          <p>{asaas ? "Anual no Pix à vista ou em até 10x no cartão." : "Plano anual em parcela única."} Plano mensal sem fidelidade.</p>
           <div className="plans-period" role="group" aria-label="Período de cobrança">
             <button disabled={busy || !!pending} aria-pressed={period === "monthly"} onClick={() => { setPeriod("monthly"); setSelected(null); setInstallments(1); setSummary(""); }}>Mensal</button>
             <button disabled={busy || !!pending} aria-pressed={period === "annual"} onClick={() => { setPeriod("annual"); setSelected(null); setSummary(""); }}>Anual</button>
@@ -149,22 +149,22 @@ export function PlanCards() {
         </div>}
         {profile?.membership && <div id="plan-checkout" className="plans-checkout plans-price-card">
           <p>Seu plano {planTitle(profile.membership.plan)} {profile.badges?.includes("fundador") && <FounderBadge />} está ativo até {new Date(profile.membership.paid_until).toLocaleDateString("pt-BR")}.</p>
-          {profile.membership.canceled_at ? <p>Renovação cancelada. O acesso continua até o vencimento.</p> :
+          {profile.membership.subscription_id.startsWith("asaas:") && !profile.membership.subscription_id.startsWith("asaas:pix:") && !profile.membership.subscription_id.startsWith("asaas:sub_") ? <p>Plano anual sem renovação automática.</p> : profile.membership.canceled_at ? <p>Renovação cancelada. O acesso continua até o vencimento.</p> :
             <button className="plans-button plans-button--dark" disabled={busy} onClick={async () => {
               setBusy(true);
-              const { error } = await supabase.functions.invoke(preview && profile.membership?.subscription_id.startsWith("asaas:") ? "classfy-asaas" : "classfy-cancel", { body: { action: "cancel" } });
+              const { error } = await supabase.functions.invoke(asaas && profile.membership?.subscription_id.startsWith("asaas:") ? "classfy-asaas" : "classfy-cancel", { body: { action: "cancel" } });
               if (error) setSummary("Não foi possível cancelar.");
               else await refreshProfile();
               setBusy(false);
             }}>Cancelar renovação</button>}
         </div>}
-        {preview && modal && user && <PaymentModal plan={modal} period={period} email={user.email ?? ""}
+        {asaas && modal && user && <PaymentModal plan={modal} period={period} email={user.email ?? ""}
           changePeriod={setPeriod} switchAccount={signOut}
           close={() => { setModal(null); setSelected(null); }}
           confirmed={summary === "Assinatura confirmada."}
           pending={checkoutId => setPending({ checkoutId, userId: user.id })} />}
-        {preview && !modal && pending && <p role="status">Aguardando confirmação do pagamento.</p>}
-        {selected && (!preview || !user) && !existingAccess && !profile?.membership && <form id="plan-checkout" className="plans-checkout plans-price-card" onSubmit={event => {
+        {asaas && !modal && pending && <p role="status">Aguardando confirmação do pagamento.</p>}
+        {selected && (!asaas || !user) && !existingAccess && !profile?.membership && <form id="plan-checkout" className="plans-checkout plans-price-card" onSubmit={event => {
           event.preventDefault();
           if (!user) { navigate("/auth", { state: { from: "/planos#" + selected.id + "/" + period } }); return; }
           if (busy || pending) return;

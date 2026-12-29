@@ -68,7 +68,7 @@ serve(async (req) => {
     if (storeProfileError) throw storeProfileError;
     if (Deno.env.get("CLASSFY_ENV") === "production") {
       const { data: active, error } = await supabaseClient.from("classfy_memberships")
-        .select("plan,paid_until").eq("subscriber_id",user.id).is("superseded_at",null)
+        .select("plan,paid_until,subscription_id").eq("subscriber_id",user.id).is("superseded_at",null)
         .gt("paid_until", new Date().toISOString()).maybeSingle();
       if (error) throw error;
       const legacy = storeProfile && ["admin","legacy"].includes(storeProfile.entitlement_source) &&
@@ -78,7 +78,7 @@ serve(async (req) => {
         return new Response(JSON.stringify({
           hasSubscription: plan !== "free", plan,
           subscriptionEnd: active?.paid_until ?? storeProfile?.plan_expires_at,
-          provider: active ? "stripe" : storeProfile?.entitlement_source,
+          provider: active ? (active.subscription_id.startsWith("asaas:") ? "asaas" : "stripe") : storeProfile?.entitlement_source,
         }), {headers: {...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store"}, status: 200});
       }
     }

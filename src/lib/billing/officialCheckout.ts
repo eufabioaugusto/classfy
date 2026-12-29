@@ -31,8 +31,10 @@ export async function startOfficialCheckout(plan: OfficialPlan, period: BillingP
     throw new Error(error?.message.includes("invalid_creator_code") ? "Código de indicação inválido." : "Confira o preço e tente novamente.");
   }
   const preview = import.meta.env.MODE === "preview";
-  const result = await supabase.functions.invoke(preview ? "classfy-asaas" : "classfy-checkout", { body: { checkoutId: quote.id, ...(preview && payment ? { payment } : {}) } });
-  if (preview && payment) {
+  const asaas = preview || import.meta.env.MODE === "production";
+  if (asaas && !payment) throw new Error("Escolha uma forma de pagamento.");
+  const result = await supabase.functions.invoke(asaas ? "classfy-asaas" : "classfy-checkout", { body: { checkoutId: quote.id, ...(asaas ? { payment } : {}) } });
+  if (asaas) {
     if (result.error || !result.data?.accepted) throw new Error("Não foi possível confirmar. Consulte o pagamento antes de tentar novamente.");
     return { ...result.data, checkoutId: quote.id };
   }

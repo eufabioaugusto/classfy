@@ -4,14 +4,17 @@ import { billingPrice, type Checkout } from "../_shared/classfy-billing.ts";
 
 import { createPayment, validPayment } from "./modal.ts";
 
-const project = "rnvhjiokccewxusgdqok";
-const base = "https://api-sandbox.asaas.com/v3";
+const productionProject = "jeqezibfollsvdknfebj";
+const previewProject = "rnvhjiokccewxusgdqok";
+const live = Deno.env.get("CLASSFY_ENV") === "production";
+const base = live ? "https://api.asaas.com/v3" : "https://api-sandbox.asaas.com/v3";
+const keyName = live ? "ASAAS_LIVE_KEY" : "ASAAS_SANDBOX_KEY";
 const env = (key: string) => Deno.env.get(key);
 const methods = ["PAYMENT_CONFIRMED", "PAYMENT_RECEIVED", "PAYMENT_PARTIALLY_REFUNDED", "PAYMENT_REFUNDED"];
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const cents = (value: number) => Math.round(value * 100);
 type Payment = {
-  id: string; pixTransaction?: string; externalReference?: string; deleted?: boolean; checkoutSession?: string; subscription?: string; installment?: string;
+  id: string; pixQrCodeId?: string; pixTransaction?: string; externalReference?: string; deleted?: boolean; checkoutSession?: string; subscription?: string; installment?: string;
   billingType: string; status: string; value: number; netValue: number;
   paymentDate?: string; confirmedDate?: string; dueDate: string; customer: string;
   refunds?: { status: string; value: number }[];
@@ -21,7 +24,7 @@ type Order = { checkout_id: string; session_id: string; subscription_ref?: strin
 async function asaas(path: string, data?: object, method = data ? "POST" : "GET") {
   const response = await fetch(base + path, {
     method, redirect: "error", signal: AbortSignal.timeout(12000),
-    headers: { "Content-Type": "application/json", "User-Agent": "Classfy-Preview/1.0", access_token: env("ASAAS_SANDBOX_KEY")! },
+    headers: { "Content-Type": "application/json", "User-Agent": "Classfy/1.0", access_token: env(keyName)! },
     body: data ? JSON.stringify(data) : undefined,
   });
   if (!response.ok) throw new Error("asaas_" + response.status);
@@ -68,7 +71,11 @@ async function reconcile(db: ReturnType<typeof database>, id: string) {
     : payment.subscription && !customer ? lookup.eq("subscription_ref", payment.subscription)
     : lookup.eq("checkout_id", directId)).maybeSingle();
   if (error) throw error;
-  if (!data && payment.subscription && !payment.checkoutSession && uuid.test(payment.externalReference || "")) throw new Error("awaiting_subscription");
+  if (!data && payment.subscription && !payment.checkoutSession && uuid.test(payment.externalReference || "")) {
+    const { data: reserved } = await db.from("classfy_asaas_orders").select("checkout_id")
+      .eq("checkout_id", payment.externalReference).maybeSingle();
+    if (reserved) throw new Error("awaiting_subscription");
+  }
   if (!data) return;
   if (payment.id !== id || payment.deleted) throw new Error("invalid_payment");
   const order = data as Order;
@@ -93,9 +100,12 @@ async function reconcile(db: ReturnType<typeof database>, id: string) {
         throw new Error("invalid_authorization");
       }
       if (!payment.subscription) {
-        if (!payment.pixTransaction || !auth.endToEndIdentifier) throw new Error("missing_pix_reference");
+        const reference = auth.immediateQrCode?.conciliationIdentifier;
+        if (!payment.pixTransaction || !reference || payment.pixQrCodeId !== reference) throw new Error("missing_pix_reference");
         const transaction = await asaas("/pix/transactions/" + encodeURIComponent(payment.pixTransaction));
-        if (transaction.endToEndIdentifier !== auth.endToEndIdentifier) throw new Error("wrong_pix_transaction");
+        if (transaction.payment !== payment.id || transaction.conciliationIdentifier !== reference) {
+          throw new Error("wrong_pix_transaction");
+        }
       }
     } else if (order.subscription_ref !== (payment.subscription || payment.installment || id)) {
       throw new Error("wrong_charge");
@@ -133,15 +143,25 @@ async function reconcile(db: ReturnType<typeof database>, id: string) {
 Deno.serve(async request => {
   let origin: string;
   try {
-    origin = previewEdge(env);
-    if (env("CLASSFY_PREVIEW_PROJECT_ID") !== project || !env("ASAAS_SANDBOX_KEY")?.startsWith("$aact_hmlg_")) throw new Error();
+    if (live) {
+      if (env("SUPABASE_URL") !== "https://" + productionProject + ".supabase.co" ||
+          env("CLASSFY_PREVIEW_PROJECT_ID") || env("CLASSFY_PREVIEW_ORIGIN") ||
+          !env(keyName)?.startsWith("$aact_prod_") || !env("ASAAS_WEBHOOK_TOKEN")) throw new Error();
+      origin = request.headers.get("Origin") || "";
+      if (!["https://classfy.com.br", "https://www.classfy.com.br", "https://app.classfy.com.br"].includes(origin)) {
+        origin = "";
+      }
+    } else {
+      origin = previewEdge(env);
+      if (env("CLASSFY_PREVIEW_PROJECT_ID") !== previewProject || !env(keyName)?.startsWith("$aact_hmlg_")) throw new Error();
+    }
   } catch { return new Response(null, { status: 503 }); }
   const headers = { "Access-Control-Allow-Origin": origin, "Vary": "Origin",
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Content-Type": "application/json" };
   const reply = (status: number, body: object = {}) => new Response(JSON.stringify(body), { status, headers });
   const hook = request.headers.has("asaas-access-token");
   if (hook && !authorized(request.headers.get("asaas-access-token"))) return reply(401);
-  if (!hook && request.headers.get("Origin") !== origin) return reply(403);
+  if (!hook && (!origin || request.headers.get("Origin") !== origin)) return reply(403);
   if (request.method === "OPTIONS") return reply(200);
   if (request.method !== "POST") return reply(405);
   const db = database();
@@ -149,6 +169,25 @@ Deno.serve(async request => {
     const body = await request.json();
     if (hook) {
       if (methods.includes(body.event)) await reconcile(db, body.payment?.id);
+      if (body.event === "PIX_AUTOMATIC_RECURRING_AUTHORIZATION_CANCELLED") {
+        const id = body.authorization?.id;
+        if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) return reply(400);
+        const { data: order, error } = await db.from("classfy_asaas_orders")
+          .select("checkout_id").eq("subscription_ref", "pix:" + id).maybeSingle();
+        if (error) throw error;
+        if (order) {
+          const auth = await asaas("/pix/automatic/authorizations/" + encodeURIComponent(id));
+          if (auth.status !== "CANCELLED" && auth.status !== "CANCELED") throw new Error("awaiting_cancellation");
+          const { data: member, error: lookupError } = await db.from("classfy_memberships")
+            .select("subscriber_id,canceled_at").eq("checkout_id", order.checkout_id)
+            .eq("subscription_id", "asaas:pix:" + id).maybeSingle();
+          if (lookupError) throw lookupError;
+          if (member && !member.canceled_at) {
+            const { error: canceled } = await db.rpc("classfy_cancel", { p_subscription: "asaas:pix:" + id, p_subscriber: member.subscriber_id });
+            if (canceled) throw canceled;
+          }
+        }
+      }
       return reply(200);
     }
     const token = request.headers.get("Authorization")?.replace(/^Bearer /, "");
@@ -162,6 +201,7 @@ Deno.serve(async request => {
       const { data: order } = await db.from("classfy_asaas_orders").select("subscription_ref,session_id")
         .eq("checkout_id", member.checkout_id).single();
       if (!order || "asaas:" + order.subscription_ref !== member.subscription_id) return reply(409);
+      if (order.session_id === order.subscription_ref) return reply(409);
       if (order.subscription_ref.startsWith("pix:")) {
         await asaas("/pix/automatic/authorizations/" + encodeURIComponent(order.subscription_ref.slice(4)), undefined, "DELETE");
       } else if (order.subscription_ref !== order.session_id && !order.subscription_ref.startsWith("pay_") &&
@@ -172,6 +212,7 @@ Deno.serve(async request => {
       if (error) throw error;
       return reply(200);
     }
+    if (live && (env("CLASSFY_ASAAS_ENABLED") !== "true" || !body.payment)) return reply(503);
     if (!uuid.test(body.checkoutId)) return reply(400);
     const { data: quote } = await db.from("classfy_checkouts").select("*")
       .eq("id", body.checkoutId).eq("subscriber_id", user.id).single();
@@ -180,12 +221,16 @@ Deno.serve(async request => {
     const { data: member, error: accessError } = await db.from("classfy_memberships").select("subscription_id")
       .eq("subscriber_id", user.id).is("superseded_at", null).gt("paid_until", new Date().toISOString()).maybeSingle();
     if (accessError || member) return reply(409);
+    if (live) {
+      const { data: profile, error } = await db.from("profiles").select("plan,plan_expires_at").eq("id", user.id).single();
+      if (error || !profile || (profile.plan !== "free" && (!profile.plan_expires_at || Date.parse(profile.plan_expires_at) > Date.now()))) return reply(409);
+    }
     if (body.payment) {
       const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim();
       if (!user.email || !validPayment(body.payment, quote) || (body.payment.card && !ip)) return reply(400);
-      const { error: reserveError } = await db.from("classfy_asaas_orders").insert({
-        checkout_id: quote.id, session_id: "modal:" + quote.id,
-      });
+      const { error: reserveError } = live
+        ? await db.rpc("classfy_asaas_reserve", { p_checkout: quote.id, p_subscriber: user.id })
+        : await db.from("classfy_asaas_orders").insert({ checkout_id: quote.id, session_id: "modal:" + quote.id });
       if (reserveError) return reply(409);
       const result = await createPayment(asaas, quote, body.payment, user.email, ip || "");
       const reference = quote.period === "monthly" && !body.payment.card ? "pix:" + result.reference : result.reference;
@@ -206,7 +251,7 @@ Deno.serve(async request => {
     if (error) throw error;
     return reply(200, { url: session.link });
   } catch (error) {
-    console.error("Asaas Preview", error instanceof Error && /^asaas_\d+$/.test(error.message) ? error.message : "payment_error");
+    console.error("Asaas", error instanceof Error && /^asaas_\d+$/.test(error.message) ? error.message : "payment_error");
     return reply(503);
   }
 });
