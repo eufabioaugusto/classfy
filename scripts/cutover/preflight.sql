@@ -75,8 +75,12 @@ with checks(label, issues) as (
     and (has_function_privilege('anon',oid,'execute') or has_function_privilege('authenticated',oid,'execute'))
   union all select 'legacy_commission_enabled',has_function_privilege('service_role',
     'public.process_referral_commission_v1(uuid,numeric,text,text)','execute')::int
-  union all select 'invalid_free_masterclasses',count(*) from public.contents where visibility='free' and content_type='aula'
-  union all select 'invalid_free_courses',count(*) from public.courses where visibility='free'
+  union all select 'missing_publication_guards',3-count(*) from pg_constraint
+    where (conrelid='public.contents'::regclass and conname in ('classfy_free_format','full_lessons_paid_access'))
+      or (conrelid='public.courses'::regclass and conname='courses_paid_access')
+  union all select 'invalid_free_masterclasses',count(*) from public.contents
+    where visibility='free' and status='approved' and content_type not in ('short','podcast','aula')
+  union all select 'invalid_free_courses',count(*) from public.courses where visibility='free' and status<>'approved'
 )
 select label,issues from checks order by label;
 rollback;

@@ -48,11 +48,14 @@ cat > "$work/fixtures.sql" <<'SQL'
 insert into public.platform_settings(key,value) values('economic_v1','{"pool_percentage":40,"minimum_withdrawal_amount":10}');
 insert into auth.users(id,email,raw_user_meta_data) values('11111111-1111-4111-8111-111111111111','legacy@example.invalid','{"display_name":"Legacy"}');
 select set_config('request.jwt.claim.role','service_role',false);
+insert into public.courses(creator_id,title,visibility,status) values('11111111-1111-4111-8111-111111111111','Legado','free','approved');
 select public.sync_subscription_state_v1('11111111-1111-4111-8111-111111111111','active','pro',now()+interval '1 month','qa-existing',null);
 SQL
 cat > "$work/verify.sql" <<'SQL'
 do $$
 begin
+ if not public.classfy_can_watch((select id from public.courses where title='Legado'),'22222222-2222-4222-8222-222222222222')
+   then raise exception 'legacy_free_access_changed'; end if;
  if (select plan from public.profiles where id='11111111-1111-4111-8111-111111111111')<>'pro'
    or (select plan_expires_at from public.profiles where id='11111111-1111-4111-8111-111111111111')<=now()
    then raise exception 'legacy_access_changed'; end if;
@@ -89,7 +92,7 @@ tar -C "$work" -cf - setup.sql baseline.sql full.sql expansao.sql ativacao.sql v
   run split ativacao.sql
   run blocked expansao.sql
   psql -X -qAt -d blocked -v ON_ERROR_STOP=1 <<\SQL
-  insert into public.courses(creator_id,title,visibility) values ($$11111111-1111-4111-8111-111111111111$$,$$QA$$,$$free$$);
+  insert into public.courses(creator_id,title,visibility,status) values ($$11111111-1111-4111-8111-111111111111$$,$$QA$$,$$free$$,$$pending$$);
 SQL
   if run blocked ativacao.sql 2>/tmp/blocked.log; then exit 1; fi
   grep -q legacy_free_catalog_requires_review /tmp/blocked.log

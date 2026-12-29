@@ -54,12 +54,21 @@ begin
   then raise exception 'expansion_missing_or_already_active'; end if;
   if exists (select 1 from public.creator_requests where status='pending' group by user_id having count(*)>1)
     then raise exception 'duplicate_pending_creators'; end if;
-  if exists(select 1 from public.courses where visibility='free')
-    or exists(select 1 from public.contents where visibility='free' and content_type not in ('short','podcast'))
+  if exists(select 1 from public.courses where visibility='free' and status<>'approved')
+    or exists(select 1 from public.contents where visibility='free' and content_type not in ('short','podcast','aula')
+      and status='approved')
     then raise exception 'legacy_free_catalog_requires_review'; end if;
   if exists(select 1 from public.economic_cycles where status='distributing')
-    or exists(select 1 from public.economic_cycle_users u join public.economic_cycles c on c.id=u.cycle_id
-      where c.status='open' and u.cycle_points>0)
+    or exists(
+      select 1 from public.economic_cycles c
+      join (
+        select cycle_id,user_id,cycle_points as balance,0::numeric as events from public.economic_cycle_users
+        union all
+        select cycle_id,user_id,0::numeric,cycle_points from public.reward_events
+      ) entries on entries.cycle_id=c.id
+      where c.status='open'
+      group by c.id,entries.user_id
+      having sum(balance)<>sum(events))
     then raise exception 'legacy_cycle_requires_reconciliation'; end if;
   if exists(select 1 from public.withdraw_requests where status='pending')
     then raise exception 'legacy_pix_requires_reconciliation'; end if;

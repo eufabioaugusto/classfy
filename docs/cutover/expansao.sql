@@ -17,7 +17,7 @@ create table public.classfy_devices (
   unique (subscriber_id, credential_hash)
 );
 alter table public.classfy_devices enable row level security;
-revoke all on public.classfy_devices from public,anon,authenticated;
+revoke all on public.classfy_devices from public,anon,authenticated,service_role;
 
 create table public.classfy_creator_terms (
   creator_id uuid primary key references public.profiles(id),

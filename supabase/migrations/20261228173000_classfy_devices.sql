@@ -7,7 +7,7 @@ create table public.classfy_devices (
   unique (subscriber_id, credential_hash)
 );
 alter table public.classfy_devices enable row level security;
-revoke all on public.classfy_devices from public,anon,authenticated;
+revoke all on public.classfy_devices from public,anon,authenticated,service_role;
 
 create function public.classfy_device_session(
   p_user uuid, p_key text, p_register boolean, p_remove uuid

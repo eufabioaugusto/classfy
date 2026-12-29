@@ -14,6 +14,9 @@ begin
  then return false; end if;
  if item.visibility='free' and item.kind in ('short','podcast') then return true; end if;
  if p_user is null then return false; end if;
+ -- The NOT VALID publication constraints prevent new free full lessons and courses.
+ -- Retain the original signed-in access for published legacy items only.
+ if item.visibility='free' and (item.course or item.kind='aula') then return true; end if;
  if item.visibility='paid' then
    if item.course then return exists(select 1 from public.course_enrollments where course_id=p_item and user_id=p_user); end if;
    return exists(select 1 from public.purchased_contents where content_id=p_item and user_id=p_user and status in ('confirmed','legacy_confirmed'));
