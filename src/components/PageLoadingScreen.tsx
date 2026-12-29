@@ -23,7 +23,7 @@ export function PageLoadingScreen({ label = "Carregando", live = false }: Props)
           <path mask={`url(#${smileMask})`} fill="#fff"
             d="M 286 382 C 309 372 334 389 395 431 C 540 532 648 566 910 486 C 930 479 934 490 918 504 C 795 617 608 723 441 720 C 284 716 225 648 207 555 C 191 469 219 401 265 385 C 274 382 280 380 286 382 Z" />
         </svg>
-        Classfy
+        <span className="classfy-page-loading__name">Classfy</span>
       </span>
       {live && <span className="classfy-page-loading__context">Live</span>}
       <p>{label}</p>

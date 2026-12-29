@@ -20,6 +20,9 @@
   font-size: clamp(1.45rem, 3vw, 1.8rem);
 }
 .classfy-page-loading__brand svg { width: 1.38em; height: auto; }
+.classfy-page-loading__name {
+  animation: classfy-name-in .3s cubic-bezier(.2,.75,.25,1) both;
+}
 .classfy-page-loading__smile {
   stroke-dasharray: 1 1;
   stroke-dashoffset: 0;
@@ -30,12 +33,16 @@
 .classfy-page-loading[data-live="true"] p { color: rgba(247, 248, 250, .58); }
 
 @keyframes classfy-page-loading-sweep { from { transform: translateX(-105%); } to { transform: translateX(270%); } }
+@keyframes classfy-name-in {
+  from { opacity: 0; transform: translateX(.65em); }
+  to { opacity: 1; transform: none; }
+}
 @keyframes classfy-smile {
   0%, 8% { stroke-dashoffset: 1; animation-timing-function: cubic-bezier(.45,0,.25,1); }
   55%, 88% { stroke-dashoffset: 0; opacity: 1; }
   97%, 100% { stroke-dashoffset: 0; opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .classfy-page-loading__progress::after, .classfy-page-loading__smile { animation: none; }
+  .classfy-page-loading__progress::after, .classfy-page-loading__smile, .classfy-page-loading__name { animation: none; }
   .classfy-page-loading__progress::after { width: 100%; transform: none; }
 }
