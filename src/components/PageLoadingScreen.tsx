@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { createPortal } from "react-dom";
 import "@/styles/page-loading.css";
 
 type Props = {
@@ -9,7 +10,7 @@ type Props = {
 /** One visual language for route chunks and full-page data waits. */
 export function PageLoadingScreen({ label = "Carregando", live = false }: Props) {
   const smileMask = useId();
-  return <main className="classfy-page-loading" data-live={live} role="status" aria-label={label}>
+  return createPortal(<main className="classfy-page-loading" data-live={live} role="status" aria-label={label}>
     <span className="classfy-page-loading__progress" aria-hidden="true" />
     <div className="classfy-page-loading__center">
       <span className="classfy-wordmark classfy-page-loading__brand">
@@ -25,8 +26,10 @@ export function PageLoadingScreen({ label = "Carregando", live = false }: Props)
         </svg>
         <span className="classfy-page-loading__name">Classfy</span>
       </span>
-      {live && <span className="classfy-page-loading__context">Live</span>}
-      <p>{label}</p>
+      <div className="classfy-page-loading__details">
+        {live && <span className="classfy-page-loading__context">Live</span>}
+        <p>{label}</p>
+      </div>
     </div>
-  </main>;
+  </main>, document.body);
 }

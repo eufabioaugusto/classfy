@@ -12,7 +12,16 @@
 .classfy-page-loading[data-live="true"] { background: #090b10; color: #f7f8fa; }
 .classfy-page-loading__progress { position: absolute; top: 0; left: 0; right: 0; height: 2px; overflow: hidden; background: rgb(var(--brand-red-rgb) / .12); }
 .classfy-page-loading__progress::after { position: absolute; inset: 0 auto 0 0; width: 38%; background: var(--brand-red); content: ""; animation: classfy-page-loading-sweep 1.45s cubic-bezier(.45, 0, .55, 1) infinite; }
-.classfy-page-loading__center { display: grid; justify-items: center; gap: .45rem; }
+.classfy-page-loading__center { position: relative; display: grid; justify-items: center; }
+.classfy-page-loading__details {
+  position: absolute;
+  top: calc(100% + .45rem);
+  width: min(90vw, 26rem);
+  display: grid;
+  justify-items: center;
+  gap: .45rem;
+  text-align: center;
+}
 .classfy-page-loading__brand {
   display: inline-flex;
   align-items: center;
