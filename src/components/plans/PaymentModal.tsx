@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Check, Copy, CreditCard, QrCode, LockKeyhole, Clock3, Info, ChevronDown } from "lucide-react";
+import { Copy, CreditCard, QrCode, LockKeyhole, Clock3, Info, ChevronDown } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { formatBRL, type OfficialPlan, type BillingPeriod } from "@/config/officialPlans";
 import { startOfficialCheckout } from "@/lib/billing/officialCheckout";
@@ -15,10 +15,9 @@ type Props = {
   close: () => void;
   pending: (checkoutId: string, automaticPix: boolean) => void;
   checkPayment: () => void;
-  confirmed: boolean;
 };
 
-export function PaymentModal({ plan, period, email, changePeriod, switchAccount, close, pending, checkPayment, confirmed }: Props) {
+export function PaymentModal({ plan, period, email, changePeriod, switchAccount, close, pending, checkPayment }: Props) {
   const annual = period === "annual";
   const [accepted, setAccepted] = useState(false);
   const [pix, setPix] = useState(false);
@@ -70,9 +69,9 @@ export function PaymentModal({ plan, period, email, changePeriod, switchAccount,
         <span>{email}</span>
         {!submitted && <button type="button" disabled={busy} onClick={() => void switchAccount()}>Trocar conta</button>}
       </header>
-      <DialogTitle>{confirmed ? "Assinatura confirmada" : submitted ? "Pagamento" : "Configure seu plano"}</DialogTitle>
+      <DialogTitle>{submitted ? "Pagamento" : "Configure seu plano"}</DialogTitle>
       <DialogDescription className="sr-only">{plan.title} · {price} por {annual ? "ano" : "mês"}</DialogDescription>
-      {confirmed ? <p role="status"><Check /> Seu acesso ao {plan.title} está liberado. {plan.id === "standard" && <FounderBadge />} Atualizando seu perfil…</p> : submitted ? <div className="payment-result">
+      {submitted ? <div className="payment-result">
         <strong>{plan.title} · {price}</strong>
         {qr && <PixResult qr={qr} annual={annual} />}
         <p role="status">Se você já pagou, não pague novamente. Estamos verificando o pagamento.</p>

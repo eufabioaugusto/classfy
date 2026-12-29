@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Check, Minus } from "lucide-react";
 import { deviceLimits, planBenefits, formatBRL, officialPlans, planTitle, type BillingPeriod, type OfficialPlan } from "@/config/officialPlans";
 import { FounderBadge, FounderStar, PlanCrown } from "./PlanCrown";
+import { SubscriptionConfirmation } from "./SubscriptionConfirmation";
 import { PaymentModal } from "./PaymentModal";
 import { startOfficialCheckout } from "@/lib/billing/officialCheckout";
 
@@ -26,6 +27,7 @@ export function PlanCards() {
   const [selected, setSelected] = useState<OfficialPlan | null>(null);
   const [code, setCode] = useState("");
   const [summary, setSummary] = useState("");
+  const [confirmation, setConfirmation] = useState<OfficialPlan | null>(null);
   const [pending, setPending] = useState<{ checkoutId: string; userId: string; automaticPix?: boolean } | null>(null);
   const [checkVersion, setCheckVersion] = useState(0);
 
@@ -54,19 +56,13 @@ export function PlanCards() {
   }, [live, user?.id, refreshProfile]);
 
   useEffect(() => {
-    if (summary !== "Assinatura confirmada." || !user) return;
-    const timer = window.setTimeout(() => window.location.reload(), 1800);
-    return () => window.clearTimeout(timer);
-  }, [summary, user?.id]);
-
-  useEffect(() => {
     if (!pending || pending.userId !== user?.id) return;
     let stopped = false;
     let timer: number;
     const deadline = Date.now() + 5 * 60_000;
     let nextPixCheck = Date.now() + (checkVersion ? 0 : 8000);
     const check = async () => {
-      const { data } = await supabase.from("classfy_memberships").select("checkout_id")
+      const { data } = await supabase.from("classfy_memberships").select("checkout_id, plan")
         .eq("subscriber_id", pending.userId).eq("checkout_id", pending.checkoutId)
         .is("superseded_at", null).gt("paid_until", new Date().toISOString()).maybeSingle();
       if (stopped) return;
@@ -75,7 +71,9 @@ export function PlanCards() {
         clearReferralClaim();
         setPending(null);
         setSelected(null);
-        setSummary("Assinatura confirmada.");
+        setModal(null);
+        setSummary("");
+        setConfirmation(officialPlans.find(item => item.id === (data.plan === "fundador" ? "standard" : data.plan)) ?? null);
         await refreshProfile();
       } else if (Date.now() < deadline) {
         if (pending.automaticPix && Date.now() >= nextPixCheck) {
@@ -110,7 +108,7 @@ export function PlanCards() {
     setCode("");
   };
   useEffect(() => {
-    if (asaas && selected && user && !pending) setModal(selected);
+    if (asaas && selected && user && !pending && !confirmation) setModal(selected);
     else if (selected) document.getElementById("plan-checkout")?.scrollIntoView({ block: "center", behavior: "smooth" });
   }, [selected, asaas, user?.id]);
 
@@ -182,10 +180,13 @@ export function PlanCards() {
               setBusy(false);
             }}>Cancelar renovação</button>}
         </div>}
+        {confirmation && user && <SubscriptionConfirmation plan={confirmation}
+          founder={profile?.badges?.includes("fundador") ?? false}
+          close={() => setConfirmation(null)} />}
         {asaas && modal && user && <PaymentModal plan={modal} period={period} email={user.email ?? ""}
           changePeriod={setPeriod} switchAccount={signOut}
           close={() => { setModal(null); setSelected(null); }}
-          confirmed={summary === "Assinatura confirmada."}
+
           checkPayment={() => setCheckVersion(n => n + 1)}
           pending={(checkoutId, automaticPix) => {
             if (live && automaticPix) sessionStorage.setItem("classfy.pix." + user.id, checkoutId + ":" + (Date.now() + 3600000));

@@ -429,3 +429,57 @@
   .payment-summary dl { font-size:14px; }
   .payment-total dd { font-size:19px; }
 }
+
+.classfy-payment.subscription-confirmation {
+  --tint: #f5f5f6;
+  width: min(92vw, 510px);
+  padding: 0;
+  gap: 0;
+  text-align: center;
+  overflow-x: hidden;
+}
+.subscription-confirmation[data-plan="plus"] { --tint: #fff6dc; }
+.subscription-confirmation[data-plan="premium"] { --tint: #fff0f2; }
+.subscription-confirmation .confirmation-heading {
+  background: var(--tint);
+  padding: 24px 24px 28px;
+}
+.confirmation-heading > img { display:block; margin:auto; }
+.confirmation-emblem { display:grid; place-items:center; margin:22px auto 14px; height:74px; }
+.confirmation-emblem img { filter:drop-shadow(0 5px 8px #b4801926); }
+.subscription-confirmation h2 { font-size:clamp(26px,4vw,34px); line-height:1.16; }
+.subscription-confirmation h2 span { color:var(--accent); }
+.confirmation-heading p {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:6px;
+  margin-top:10px;
+  font-weight:550;
+  font-size:14px;
+  color:#4c515b;
+}
+.confirmation-heading p svg { color:#17805b; stroke-width:3; }
+.confirmation-body { padding:26px clamp(22px,5vw,40px) 28px; }
+.confirmation-body p { font-size:15px; line-height:1.55; color:#525661; text-wrap:pretty; }
+.confirmation-founder { padding-bottom:18px; margin-bottom:18px; border-bottom:1px solid var(--line); }
+.confirmation-founder h3 { display:block; margin-bottom:6px; color:#815b0b; font-size:19px; }
+.confirmation-body .plans-button { width:100%; margin-top:24px; gap:10px; border-radius:12px; }
+.confirmation-account {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-top:16px;
+  font-size:14px;
+  font-weight:600;
+  text-underline-offset:4px;
+}
+.confirmation-account:hover { text-decoration:underline; }
+.subscription-confirmation :is(a,button):focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+@media (max-width: 480px), (max-height: 700px) {
+  .subscription-confirmation .confirmation-heading { padding-block:18px; }
+  .confirmation-emblem { height:54px; margin:12px auto; }
+  .confirmation-emblem :is(img,svg) { width:54px; height:54px; }
+  .confirmation-body { padding-block:18px; }
+  .confirmation-body .plans-button { margin-top:18px; }
+}
