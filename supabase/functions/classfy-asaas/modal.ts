@@ -1,4 +1,5 @@
 import type { Checkout } from "../_shared/classfy-billing.ts";
+import { validCep, validCpf, validMobile } from "../_shared/classfy-payer.ts";
 
 type RequestPayment = {
   payer: { name: string; cpfCnpj: string; phone: string };
@@ -12,10 +13,10 @@ type Api = (path: string, data?: object) => Promise<any>;
 export function validPayment(payment: RequestPayment, quote: Checkout) {
   const { payer, card, postalCode, addressNumber } = payment;
   if (!payer || typeof payer.name !== "string" || !payer.name.trim() || payer.name.length > 100 ||
-    !/^\d{11}$/.test(payer.cpfCnpj) || !/^\d{10,11}$/.test(payer.phone) || quote.installments > 10) return false;
+    !validCpf(payer.cpfCnpj) || !validMobile(payer.phone) || quote.installments > 10) return false;
   if (!card) return quote.installments === 1;
   return /^\d{13,19}$/.test(card.number) && /^(0[1-9]|1[0-2])$/.test(card.expiryMonth) &&
-    /^20\d{2}$/.test(card.expiryYear) && /^\d{3,4}$/.test(card.ccv) && /^\d{8}$/.test(postalCode) &&
+    /^20\d{2}$/.test(card.expiryYear) && /^\d{3,4}$/.test(card.ccv) && validCep(postalCode) &&
     typeof addressNumber === "string" && !!addressNumber.trim() && addressNumber.length <= 16;
 }
 

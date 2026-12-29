@@ -3,6 +3,7 @@ import { Check, Copy, CreditCard, QrCode, LockKeyhole, Clock3, Info, ChevronDown
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { formatBRL, type OfficialPlan, type BillingPeriod } from "@/config/officialPlans";
 import { startOfficialCheckout } from "@/lib/billing/officialCheckout";
+import { PayerField } from "./PayerField";
 import { FounderBadge, PlanCrown } from "./PlanCrown";
 
 type Props = {
@@ -89,11 +90,11 @@ export function PaymentModal({ plan, period, email, changePeriod, switchAccount,
           <h3>Informações de cobrança</h3>
           <label>Nome completo<input name="name" required maxLength={100} autoComplete="name" /></label>
           <div className="payment-pair">
-            <label>CPF<input name="cpf" inputMode="numeric" required pattern="[0-9.\-]{11,14}" placeholder="000.000.000-00" /></label>
-            <label>Celular<input name="phone" inputMode="tel" required pattern="[0-9() \-]{10,16}" placeholder="(00) 00000-0000" /></label>
+            <PayerField name="cpf" />
+            <PayerField name="phone" />
           </div>
           {!pix && <div className="payment-pair">
-            <label>CEP<input name="zip" required inputMode="numeric" pattern="[0-9\-]{8,9}" placeholder="00000-000" autoComplete="postal-code" /></label>
+            <PayerField name="zip" />
             <label>Número do endereço<input name="address" required maxLength={16} /></label>
           </div>}
           <h3>Forma de pagamento</h3>
