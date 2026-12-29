@@ -336,3 +336,28 @@
   .plans-pricing__grid .plans-price-card li { font-size: 14px; }
   .plans-pricing__grid .plans-price-card__price strong { font-size: 36px; }
 }
+
+.plans-checkout.classfy-payment {
+  margin: 0;
+  width: min(94vw, 480px);
+  max-height: 92dvh;
+  overflow: auto;
+  color: #18191d;
+  background: white;
+  --plans-red: var(--brand-red);
+  --standard-crown: #18191d;
+}
+.classfy-payment h2, .classfy-payment [role="status"] { display:flex; align-items:center; gap:8px; }
+.classfy-payment h2 { letter-spacing:-.04em; font-size:24px; }
+.classfy-payment form { display:grid; gap:12px; }
+.classfy-payment form > div { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.classfy-payment label { min-width:0; font-size:14px; font-weight:500; }
+.classfy-payment input, .classfy-payment select, .payment-methods button {
+  border:1px solid #dedee2; padding:10px; border-radius:10px; font-size:16px; width:100%; color:#18191d; background:white;
+}
+.classfy-payment select { margin-top:6px; }
+.payment-methods button { display:flex; align-items:center; justify-content:center; gap:7px; font-size:14px; }
+.payment-methods button[aria-pressed="true"] { border-color:#18191d; background:#18191d; color:white; }
+.payment-methods svg { width:18px; flex-shrink:0; }
+.classfy-payment img { margin:auto; }
+.classfy-payment .plans-button { justify-content:center; gap:8px; }

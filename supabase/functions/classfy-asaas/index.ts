@@ -2,6 +2,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { previewEdge } from "../_shared/classfy-preview.ts";
 import { billingPrice, type Checkout } from "../_shared/classfy-billing.ts";
 
+import { createPayment, validPayment } from "./modal.ts";
+
 const project = "rnvhjiokccewxusgdqok";
 const base = "https://api-sandbox.asaas.com/v3";
 const env = (key: string) => Deno.env.get(key);
@@ -9,7 +11,7 @@ const methods = ["PAYMENT_CONFIRMED", "PAYMENT_RECEIVED", "PAYMENT_PARTIALLY_REF
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const cents = (value: number) => Math.round(value * 100);
 type Payment = {
-  id: string; deleted?: boolean; checkoutSession?: string; subscription?: string; installment?: string;
+  id: string; externalReference?: string; deleted?: boolean; checkoutSession?: string; subscription?: string; installment?: string;
   billingType: string; status: string; value: number; netValue: number;
   paymentDate?: string; confirmedDate?: string; dueDate: string; customer: string;
   refunds?: { status: string; value: number }[];
@@ -57,11 +59,16 @@ async function reconcile(db: ReturnType<typeof database>, id: string) {
   if (!/^pay_[a-zA-Z0-9_-]+$/.test(id)) throw new Error("invalid_payment");
   const payment: Payment = await asaas("/payments/" + id);
   const lookup = db.from("classfy_asaas_orders").select("*");
-  if (!payment.checkoutSession && !payment.subscription) return;
+  const customer = !payment.checkoutSession && !payment.subscription
+    ? await asaas("/customers/" + encodeURIComponent(payment.customer)) : null;
+  const directId = customer?.externalReference;
+  if (!payment.checkoutSession && !payment.subscription && !uuid.test(directId)) return;
   const { data, error } = await (payment.checkoutSession
     ? lookup.eq("session_id", payment.checkoutSession)
-    : lookup.eq("subscription_ref", payment.subscription!)).maybeSingle();
+    : payment.subscription ? lookup.eq("subscription_ref", payment.subscription)
+    : lookup.eq("checkout_id", directId)).maybeSingle();
   if (error) throw error;
+  if (!data && payment.subscription && !payment.checkoutSession && uuid.test(payment.externalReference || "")) throw new Error("awaiting_subscription");
   if (!data) return;
   if (payment.id !== id || payment.deleted) throw new Error("invalid_payment");
   const order = data as Order;
@@ -69,11 +76,30 @@ async function reconcile(db: ReturnType<typeof database>, id: string) {
   if (quoteError || !quote) throw new Error("missing_quote");
   billingPrice(quote);
   const annual = quote.period === "annual";
-  if (annual ? payment.subscription || !["PIX", "CREDIT_CARD"].includes(payment.billingType)
-    : !payment.subscription || payment.installment || payment.billingType !== "CREDIT_CARD") throw new Error("wrong_method");
+  if (!order.session_id) throw new Error("awaiting_order");
+  const direct = !uuid.test(order.session_id);
+  const automatic = direct && !annual && payment.billingType === "PIX";
+  if (direct) {
+    const payer = customer ?? await asaas("/customers/" + encodeURIComponent(payment.customer));
+    if (payer.externalReference !== quote.id || payer.id !== payment.customer || !order.subscription_ref) {
+      throw new Error("wrong_customer");
+    }
+    if (automatic) {
+      if (!order.subscription_ref.startsWith("pix:")) throw new Error("wrong_authorization");
+      const auth = await asaas("/pix/automatic/authorizations/" + encodeURIComponent(order.subscription_ref.slice(4)));
+      if (auth.status !== "ACTIVE" || auth.customerId !== payment.customer || cents(auth.value) !== quote.price_cents ||
+          auth.contractId !== quote.id.replaceAll("-", "") || payment.subscription || payment.installment) {
+        throw new Error("invalid_authorization");
+      }
+    } else if (order.subscription_ref !== (payment.subscription || payment.installment || id)) {
+      throw new Error("wrong_charge");
+    }
+  }
+  if (!automatic && (annual ? payment.subscription || !["PIX", "CREDIT_CARD"].includes(payment.billingType)
+    : !payment.subscription || payment.installment || payment.billingType !== "CREDIT_CARD")) throw new Error("wrong_method");
   const group: Payment[] = payment.installment
     ? (await asaas("/installments/" + encodeURIComponent(payment.installment) + "/payments?limit=20")).data : [payment];
-  if (!group.length || group.length > 10 || !group.some(p => p.id === id) ||
+  if ((direct && group.length !== quote.installments) || !group.length || group.length > 10 || !group.some(p => p.id === id) ||
       group.some(p => p.customer !== payment.customer || p.installment !== payment.installment ||
         p.billingType !== payment.billingType || (p.checkoutSession && p.checkoutSession !== order.session_id))) {
     throw new Error("installment_mismatch");
@@ -92,7 +118,7 @@ async function reconcile(db: ReturnType<typeof database>, id: string) {
   const cycleDate = !annual && payment.dueDate > date ? payment.dueDate : date;
   const paid = new Date(Math.max(Date.parse(quote.created_at), Date.parse(cycleDate + "T12:00:00-03:00")));
   const { error: posting } = await db.rpc("classfy_asaas_post", {
-    p_session: order.session_id, p_subscription: annual ? order.session_id : payment.subscription,
+    p_session: order.session_id, p_subscription: direct ? order.subscription_ref : annual ? order.session_id : payment.subscription,
     p_charge: payment.installment || id, p_paid: paid.toISOString(), p_gross: gross, p_net: net, p_refunded: refunded,
   });
   if (posting) throw posting;
@@ -130,7 +156,10 @@ Deno.serve(async request => {
       const { data: order } = await db.from("classfy_asaas_orders").select("subscription_ref,session_id")
         .eq("checkout_id", member.checkout_id).single();
       if (!order || "asaas:" + order.subscription_ref !== member.subscription_id) return reply(409);
-      if (order.subscription_ref !== order.session_id) {
+      if (order.subscription_ref.startsWith("pix:")) {
+        await asaas("/pix/automatic/authorizations/" + encodeURIComponent(order.subscription_ref.slice(4)), undefined, "DELETE");
+      } else if (order.subscription_ref !== order.session_id && !order.subscription_ref.startsWith("pay_") &&
+          (!order.session_id.startsWith("modal:") || order.subscription_ref.startsWith("sub_"))) {
         await asaas("/subscriptions/" + encodeURIComponent(order.subscription_ref), undefined, "DELETE");
       }
       const { error } = await db.rpc("classfy_cancel", { p_subscription: member.subscription_id, p_subscriber: user.id });
@@ -140,11 +169,28 @@ Deno.serve(async request => {
     if (!uuid.test(body.checkoutId)) return reply(400);
     const { data: quote } = await db.from("classfy_checkouts").select("*")
       .eq("id", body.checkoutId).eq("subscriber_id", user.id).single();
-    if (!quote || quote.installments !== 1 || Date.now() - Date.parse(quote.created_at) > 1800000) return reply(409);
+    if (!quote || (!body.payment && quote.installments !== 1) || Date.now() - Date.parse(quote.created_at) > 1800000) return reply(409);
     billingPrice(quote);
     const { data: member, error: accessError } = await db.from("classfy_memberships").select("subscription_id")
       .eq("subscriber_id", user.id).is("superseded_at", null).gt("paid_until", new Date().toISOString()).maybeSingle();
     if (accessError || member) return reply(409);
+    if (body.payment) {
+      const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim();
+      if (!user.email || !validPayment(body.payment, quote) || (body.payment.card && !ip)) return reply(400);
+      const { error: reserveError } = await db.from("classfy_asaas_orders").insert({
+        checkout_id: quote.id, session_id: "modal:" + quote.id,
+      });
+      if (reserveError) return reply(409);
+      const result = await createPayment(asaas, quote, body.payment, user.email, ip || "");
+      const reference = quote.period === "monthly" && !body.payment.card ? "pix:" + result.reference : result.reference;
+      if (!reference || !/^[a-zA-Z0-9:_-]+$/.test(reference)) throw new Error("bad_reference");
+      const { error } = await db.from("classfy_asaas_orders").update({
+        session_id: quote.period === "annual" ? reference : "modal:" + quote.id,
+        subscription_ref: reference,
+      }).eq("checkout_id", quote.id);
+      if (error) throw error;
+      return reply(200, { accepted: true, qr: result.qr });
+    }
     const { error: reserved } = await db.from("classfy_asaas_orders").insert({ checkout_id: quote.id });
     if (reserved) return reply(409);
     const session = await asaas("/checkouts", checkoutBody(quote, origin));
@@ -154,7 +200,7 @@ Deno.serve(async request => {
     if (error) throw error;
     return reply(200, { url: session.link });
   } catch (error) {
-    console.error("Asaas Preview", error instanceof Error ? error.message : "database_error");
+    console.error("Asaas Preview", error instanceof Error && /^asaas_\d+$/.test(error.message) ? error.message : "payment_error");
     return reply(503);
   }
 });

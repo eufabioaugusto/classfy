@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Check, Minus } from "lucide-react";
 import { deviceLimits, planBenefits, formatBRL, officialPlans, planTitle, type BillingPeriod, type OfficialPlan } from "@/config/officialPlans";
 import { FounderBadge, FounderStar, PlanCrown } from "./PlanCrown";
+import { PaymentModal } from "./PaymentModal";
 import { startOfficialCheckout } from "@/lib/billing/officialCheckout";
 
 export function PlanCards() {
@@ -17,6 +18,7 @@ export function PlanCards() {
   const { hash } = useLocation();
   const existingAccess = live && !profile?.membership && profile?.plan && profile.plan !== "free" &&
     (!profile.plan_expires_at || Date.parse(profile.plan_expires_at) > Date.now());
+  const [modal, setModal] = useState<OfficialPlan | null>(null);
   const [busy, setBusy] = useState(false);
   const [installments, setInstallments] = useState(1);
   const [showFounder, setShowFounder] = useState(false);
@@ -78,13 +80,15 @@ export function PlanCards() {
   }, [hash, profile?.membership, existingAccess]);
 
   const choose = (plan: OfficialPlan) => {
+    if (preview && pending) return;
     setSelected(plan);
     setSummary("");
     setCode("");
   };
   useEffect(() => {
-    if (selected) document.getElementById("plan-checkout")?.scrollIntoView({ block: "center", behavior: "smooth" });
-  }, [selected]);
+    if (preview && selected && user && !pending) setModal(selected);
+    else if (selected) document.getElementById("plan-checkout")?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [selected, preview, user?.id]);
 
   return (
     <section id="plans" className="plans-pricing" aria-labelledby="plans-pricing-title">
@@ -154,22 +158,17 @@ export function PlanCards() {
               setBusy(false);
             }}>Cancelar renovação</button>}
         </div>}
-        {selected && !existingAccess && !profile?.membership && <form id="plan-checkout" className="plans-checkout plans-price-card" onSubmit={event => {
+        {preview && modal && user && <PaymentModal plan={modal} period={period}
+          close={() => { setModal(null); setSelected(null); }}
+          confirmed={summary === "Assinatura confirmada."}
+          pending={checkoutId => setPending({ checkoutId, userId: user.id })} />}
+        {preview && !modal && pending && <p role="status">Aguardando confirmação do pagamento.</p>}
+        {selected && (!preview || !user) && !existingAccess && !profile?.membership && <form id="plan-checkout" className="plans-checkout plans-price-card" onSubmit={event => {
           event.preventDefault();
           if (!user) { navigate("/auth", { state: { from: "/planos#" + selected.id + "/" + period } }); return; }
           if (busy || pending) return;
-          const payment = preview ? window.open("about:blank", "_blank") : null;
-          if (preview && !payment) { setSummary("Permita a abertura de uma nova aba para pagar."); return; }
-          if (payment) payment.opener = null;
           setBusy(true);
           void startOfficialCheckout(selected, period, installments, code).then(async result => {
-            if (result.url && payment) {
-              if (payment.closed) throw new Error("A aba de pagamento foi fechada.");
-              payment.location.replace(result.url);
-              setPending({ checkoutId: result.checkoutId, userId: user.id });
-              setSummary("Conclua o pagamento na outra aba. A confirmação aparecerá aqui.");
-              return;
-            }
             if (result.url) {
               sessionStorage.setItem("classfy.checkout." + user.id, result.checkoutId);
               window.location.assign(result.url);
@@ -177,10 +176,9 @@ export function PlanCards() {
             }
             await refreshProfile();
             setSummary(`Assinatura simulada de ${selected.title} confirmada. Acesso até ${new Date(result.paid_until).toLocaleDateString("pt-BR")}.`);
-          }).catch(error => { payment?.close(); setSummary(error.message); }).finally(() => setBusy(false));
+          }).catch(error => { setSummary(error.message); }).finally(() => setBusy(false));
         }}>
           {staging && <p>Homologação local · Simulação sem cobrança</p>}
-          {preview && <p>Asaas em modo de teste · {period === "annual" ? "Pix à vista ou cartão em até 10x" : "Cartão recorrente"}</p>}
           <h3>{selected.title} {selected.id === "standard" && <FounderBadge />} · {formatBRL(selected[period])} por {period === "annual" ? "ano" : "mês"}</h3>
           {period === "annual" && <p>12 meses pelo preço de 10. Você economiza {formatBRL(selected.monthly * 2)}.</p>}
           {selected.id === "standard" && <p>A estrela de Fundador aparece no seu perfil após o pagamento. Você mantém o selo ao trocar de plano e perde ao cancelar.</p>}

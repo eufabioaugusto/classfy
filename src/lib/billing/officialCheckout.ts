@@ -16,7 +16,11 @@ export function isAsaasSandboxCheckout(value: string) {
   return /^https:\/\/sandbox\.asaas\.com\/000\/checkoutSession\/show\/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value);
 }
 
-export async function startOfficialCheckout(plan: OfficialPlan, period: BillingPeriod, installments: number, code: string) {
+export async function startOfficialCheckout(plan: OfficialPlan, period: BillingPeriod, installments: number, code: string, payment?: {
+  payer: { name: string; cpfCnpj: string; phone: string };
+  card?: { holderName: string; number: string; expiryMonth: string; expiryYear: string; ccv: string };
+  postalCode: string; addressNumber: string;
+}) {
   const claim = await resolveReferralClaim(validateReferral);
   const { data: quote, error } = await supabase.rpc("classfy_checkout", {
     p_plan: plan.id, p_period: period, p_installments: installments,
@@ -27,7 +31,11 @@ export async function startOfficialCheckout(plan: OfficialPlan, period: BillingP
     throw new Error(error?.message.includes("invalid_creator_code") ? "Código de indicação inválido." : "Confira o preço e tente novamente.");
   }
   const preview = import.meta.env.MODE === "preview";
-  const result = await supabase.functions.invoke(preview ? "classfy-asaas" : "classfy-checkout", { body: { checkoutId: quote.id } });
+  const result = await supabase.functions.invoke(preview ? "classfy-asaas" : "classfy-checkout", { body: { checkoutId: quote.id, ...(preview && payment ? { payment } : {}) } });
+  if (preview && payment) {
+    if (result.error || !result.data?.accepted) throw new Error("Não foi possível confirmar. Consulte o pagamento antes de tentar novamente.");
+    return { ...result.data, checkoutId: quote.id };
+  }
   if (result.error || !result.data) throw new Error("Não foi possível confirmar a assinatura.");
   const live = import.meta.env.MODE === "production";
   if (import.meta.env.MODE !== "staging" && !result.data.url) throw new Error("O provedor não retornou uma sessão de pagamento.");
