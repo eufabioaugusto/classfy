@@ -309,6 +309,12 @@ export default function Index() {
       navigate("/auth", { state: { from: `${location.pathname}${location.search}` } });
       return;
     }
+    if (content.visibility === "pro" || content.visibility === "premium") {
+      if (!canAccessHero(content)) {
+        handleUpgradeClick(content.visibility, content);
+        return;
+      }
+    }
     if (user) {
       trackUserInteraction({
         userId: user.id,
@@ -560,7 +566,7 @@ export default function Index() {
                     <CreatorApprovedBanner />
 
                     {/* Continue Watching Section */}
-                    {user && <ContinueWatching userId={user.id} />}
+                    {user && <ContinueWatching userId={user.id} onContentClick={handleContentClick} />}
 
                     {user && personalizedHomeContents.length > 0 && (
                       <ContentSection

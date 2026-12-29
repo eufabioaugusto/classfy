@@ -19,6 +19,7 @@ interface ShortContent {
   video_url: string | null;
   thumbnail_url: string;
   file_url: string | null;
+  minimum_tier?: string | null;
   visibility: "free" | "pro" | "premium" | "paid";
   price: number;
   duration_seconds: number;
@@ -46,7 +47,7 @@ export default function Shorts() {
   const [shorts, setShorts] = useState<ShortContent[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [hasAccess, setHasAccess] = useState(false);
+  const [allowedShort, setAllowedShort] = useState<string | null>(null);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showPurchaseModal, setShowPurchaseModal] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
@@ -85,7 +86,7 @@ export default function Shorts() {
       // Play current video and pause others
       videoRefs.current.forEach((video, idx) => {
         if (!video) return;
-        if (idx === currentIndex) {
+        if (idx === currentIndex && allowedShort === currentShort.id) {
           video.play().catch(console.error);
         } else {
           video.pause();
@@ -112,7 +113,6 @@ export default function Shorts() {
         const publicShorts = (data || []) as unknown as ShortContent[];
         setShorts(publicShorts);
         setHasMore(publicShorts.length === PAGE_SIZE);
-        setHasAccess(true);
         return;
       }
       let shortsData: ShortContent[] = [];
@@ -128,7 +128,7 @@ export default function Shorts() {
              video_url,
              thumbnail_url,
              file_url,
-             visibility,
+             visibility, minimum_tier,
              price,
              duration_seconds,
              views_count,
@@ -172,7 +172,7 @@ export default function Shorts() {
           video_url,
           thumbnail_url,
           file_url,
-          visibility,
+          visibility, minimum_tier,
           price,
           duration_seconds,
           views_count,
@@ -243,7 +243,7 @@ export default function Shorts() {
           video_url,
           thumbnail_url,
           file_url,
-          visibility,
+          visibility, minimum_tier,
           price,
           duration_seconds,
           views_count,
@@ -305,7 +305,12 @@ export default function Shorts() {
 
   const checkAccess = async (short: ShortContent) => {
     if (!short) return;
-    setHasAccess(true);
+    setAllowedShort(null);
+    if (user) {
+      const { data, error } = await supabase.rpc("classfy_my_access", { p_item: short.id });
+      if (error || !data) return;
+    } else if (short.visibility !== "free") return;
+    setAllowedShort(short.id);
     await incrementView(short.id);
   };
 
@@ -629,6 +634,7 @@ export default function Shorts() {
   }
 
   const currentShort = shorts[currentIndex];
+  const hasAccess = !!currentShort && allowedShort === currentShort.id;
 
   const handleAccessBlocked = () => {
     if (currentShort?.visibility === "paid") {
@@ -666,6 +672,7 @@ export default function Shorts() {
           open={showUpgradeModal}
           onOpenChange={setShowUpgradeModal}
           requiredPlan={currentShort?.visibility === "premium" ? "premium" : "pro"}
+          minimumTier={currentShort?.minimum_tier}
         />
 
         {currentShort && (
@@ -731,6 +738,7 @@ export default function Shorts() {
         open={showUpgradeModal}
         onOpenChange={setShowUpgradeModal}
         requiredPlan={currentShort?.visibility === "premium" ? "premium" : "pro"}
+          minimumTier={currentShort?.minimum_tier}
       />
 
       {currentShort && (

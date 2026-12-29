@@ -154,14 +154,13 @@ export const WatchRelated = ({ embedded = false, contentId, categoryId, tags, co
   };
 
   const checkAccess = (content: RelatedContent): { hasAccess: boolean; reason?: 'plan' | 'purchase' } => {
-    // Creator/Owner always has access
-    if (user && content.creator_id === user.id) {
+    if (content.visibility === "paid" && user && content.creator_id === user.id) {
       return { hasAccess: true };
     }
 
     const userPlan = profile?.membership?.plan ?? profile?.plan ?? 'free';
     const visibility = content.visibility || 'free';
-    const isPaid = !content.is_free && content.price && content.price > 0;
+    const isPaid = visibility === "paid";
     
     // Check plan-based access
     if ((visibility === 'premium' || visibility === 'pro') &&
@@ -236,11 +235,11 @@ export const WatchRelated = ({ embedded = false, contentId, categoryId, tags, co
   }
 
   // Separate free/plan-based content from paid content
-  const freeOrPlanContent = relatedContents.filter(c => c.is_free || !c.price || c.price <= 0);
-  const paidContent = relatedContents.filter(c => !c.is_free && c.price && c.price > 0);
+  const freeOrPlanContent = relatedContents.filter(c => c.visibility !== "paid");
+  const paidContent = relatedContents.filter(c => c.visibility === "paid");
 
   const renderContentCard = (content: RelatedContent) => {
-    const isPaid = !content.is_free && content.price && content.price > 0;
+    const isPaid = content.visibility === "paid";
     const isPro = content.visibility === 'pro';
     const isPremium = content.visibility === 'premium';
     const discount = content.discount || 0;

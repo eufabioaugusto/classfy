@@ -10,6 +10,8 @@ interface ContentSummary {
   title: string;
   thumbnail_url: string | null;
   content_type: string | null;
+  visibility: string | null;
+  minimum_tier: string | null;
   duration_seconds: number | null;
   status?: string | null;
   profiles:
@@ -50,6 +52,7 @@ interface ViewRow {
 
 interface ContinueWatchingProps {
   userId: string;
+  onContentClick?: (content: ContentSummary) => void;
   className?: string;
 }
 
@@ -97,7 +100,7 @@ const isNewer = (candidate: string | null, current: string | null) => {
   return new Date(candidate).getTime() > new Date(current).getTime();
 };
 
-export function ContinueWatching({ userId, className }: ContinueWatchingProps) {
+export function ContinueWatching({ userId, className, onContentClick }: ContinueWatchingProps) {
   const navigate = useNavigate();
   const [items, setItems] = useState<ContinueWatchingItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -128,6 +131,8 @@ export function ContinueWatching({ userId, className }: ContinueWatchingProps) {
                 title,
                 thumbnail_url,
                 content_type,
+                visibility,
+                minimum_tier,
                 duration_seconds,
                 status,
                 profiles:creator_id (
@@ -150,6 +155,8 @@ export function ContinueWatching({ userId, className }: ContinueWatchingProps) {
                 title,
                 thumbnail_url,
                 content_type,
+                visibility,
+                minimum_tier,
                 duration_seconds,
                 status,
                 profiles:creator_id (
@@ -237,6 +244,10 @@ export function ContinueWatching({ userId, className }: ContinueWatchingProps) {
     const content = item.contents;
     if (!content) return;
 
+    if (onContentClick && (content.visibility === "pro" || content.visibility === "premium")) {
+      onContentClick(content);
+      return;
+    }
     if (content.content_type === "short") {
       navigate(`/shorts/${content.id}`);
       return;

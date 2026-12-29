@@ -31,7 +31,6 @@ import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { GlobalLoader } from "@/components/GlobalLoader";
 import { toast } from "sonner";
-import { includesTier, minimumPlan } from "@/config/officialPlans";
 import { UpgradeModal } from "@/components/UpgradeModal";
 import { PurchaseModal } from "@/components/PurchaseModal";
 import { WatchNotes } from "@/components/WatchNotes";
@@ -332,6 +331,7 @@ function WatchContent() {
 
   const fetchContent = async () => {
     setLoadingContent(true);
+    setShowUpgradeModal(false);
     setDeviceBlocked(false);
     setAccessError(false);
     setOfflineAllowed(false);
@@ -376,8 +376,7 @@ function WatchContent() {
 
       // Handle content
       if (data) {
-        // Check access for non-admins
-        if (role !== "admin" && data.status !== "approved") {
+        if (role !== "admin" && data.status !== "approved" && data.creator_id !== user?.id) {
           setContent(null);
           setLoadingContent(false);
           return;
@@ -761,12 +760,13 @@ function WatchContent() {
     }
 
     const entitlement = evaluateContentEntitlement({
-      visibility: item.visibility === "free" && (itemType === "course" || item.content_type === "aula") ? "pro" : item.visibility,
-      userPlan: profile?.plan,
+      visibility: item.visibility,
+      minimumTier: item.minimum_tier,
+      userPlan: profile?.membership?.plan ?? profile?.plan,
       isAuthenticated: Boolean(user),
       isOwner: Boolean(user && item.creator_id === user.id),
       isAdmin: role === "admin",
-      isModerationPreview: role === "admin" && item.status !== "approved",
+      isModerationPreview: item.status !== "approved",
       isPurchased: purchased,
     });
 
@@ -798,6 +798,7 @@ function WatchContent() {
     }
     setIsPurchased(purchased);
     setHasAccess(entitlement.hasAccess);
+    if (entitlement.reason === "plan" && itemType !== "course") setShowUpgradeModal(true);
     setRequiredUpgradePlan(entitlement.requiredPlan);
     setAccessBlockedReason(
       entitlement.reason === "plan" || entitlement.reason === "purchase"
@@ -883,7 +884,8 @@ function WatchContent() {
 
       const entitlement = evaluateContentEntitlement({
         visibility: nextContent.visibility,
-        userPlan: profile?.plan,
+        minimumTier: nextContent.minimum_tier,
+        userPlan: profile?.membership?.plan ?? profile?.plan,
         isAuthenticated: Boolean(user),
         isOwner: Boolean(user && nextContent.creator_id === user.id),
         isAdmin: role === "admin",
@@ -891,12 +893,6 @@ function WatchContent() {
         isPurchased: purchased,
       });
 
-      const tier = minimumPlan(nextContent.visibility, nextContent.minimum_tier);
-      if (profile?.membership && nextContent.visibility !== "free" && nextContent.visibility !== "paid" &&
-          !includesTier(profile.membership.plan, tier) && nextContent.creator_id !== user?.id) {
-        entitlement.hasAccess = false;
-        entitlement.reason = "plan";
-      }
       if (active) {
         setNextContentAccess({ ...entitlement, checking: false });
       }
@@ -918,7 +914,8 @@ function WatchContent() {
       }
       return evaluateContentEntitlement({
         visibility: item.visibility,
-        userPlan: profile?.plan,
+        minimumTier: item.minimum_tier,
+        userPlan: profile?.membership?.plan ?? profile?.plan,
         isAuthenticated: Boolean(user),
         isOwner: Boolean(user && item.creator_id === user.id),
         isAdmin: role === "admin",

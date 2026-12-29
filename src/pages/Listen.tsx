@@ -24,6 +24,7 @@ interface Content {
   description: string | null;
   file_url: string;
   thumbnail_url: string;
+  minimum_tier?: string | null;
   visibility: "free" | "pro" | "premium" | "paid";
   price: number;
   duration_seconds: number;
@@ -41,7 +42,7 @@ interface Content {
 
 export default function Listen() {
   const { id } = useParams();
-  const { user, profile, loading } = useAuth();
+  const { user, loading } = useAuth();
   const [content, setContent] = useState<Content | null>(null);
   const [loadingContent, setLoadingContent] = useState(true);
   const [hasAccess, setHasAccess] = useState(false);
@@ -60,6 +61,8 @@ export default function Listen() {
 
   useEffect(() => {
     if (id && user) {
+      setHasAccess(false);
+      setLoadingContent(true);
       fetchContent();
     }
   }, [id, user]);
@@ -70,7 +73,7 @@ export default function Listen() {
         .from('contents')
         .select(`
           id, content_type, title, description, file_url, thumbnail_url,
-          visibility, price, duration_seconds, views_count, likes_count, creator_id,
+          visibility, minimum_tier, price, duration_seconds, views_count, likes_count, creator_id,
           media_asset_id, video_provider,
           creator:profiles!creator_id(id, display_name, avatar_url)
         `)
@@ -82,9 +85,9 @@ export default function Listen() {
       if (error) throw error;
 
       setContent(data);
-      checkAccess(data);
+      await checkAccess(data);
       resetMetrics();
-      await registerView();
+
     } catch (error: any) {
       toast.error("Podcast não encontrado");
     } finally {
@@ -93,50 +96,18 @@ export default function Listen() {
   };
 
   const checkAccess = async (content: Content) => {
-    if (!profile || !user) return;
-
-    // Creator/Owner always has access
-    if (content.creator_id === user.id) {
-      setHasAccess(true);
-      return;
-    }
-
-    const userPlan = profile.plan || 'free';
-
-    if (content.visibility === 'paid') {
-      const { data: purchase } = await supabase
-        .from('purchased_contents')
-        .select('id')
-        .eq('user_id', user.id)
-        .eq('content_id', content.id)
-        .in('status', ['confirmed', 'legacy_confirmed'])
-        .maybeSingle();
-
-      if (purchase) {
-        setHasAccess(true);
-      } else {
-        setHasAccess(false);
-        setShowPurchaseModal(true);
-      }
-      return;
-    }
-
-    if (content.visibility === 'free') {
-      setHasAccess(true);
-    } else if (content.visibility === 'pro') {
-      if (['pro', 'premium'].includes(userPlan)) {
-        setHasAccess(true);
-      } else {
-        setRequiredUpgradePlan('pro');
-        setShowUpgradeModal(true);
-      }
-    } else if (content.visibility === 'premium') {
-      if (userPlan === 'premium') {
-        setHasAccess(true);
-      } else {
-        setRequiredUpgradePlan('premium');
-        setShowUpgradeModal(true);
-      }
+    if (!user) return;
+    const { data: allowed, error } = await supabase.rpc("classfy_my_access", { p_item: content.id });
+    setHasAccess(allowed === true);
+    if (error) {
+      toast.error("Não foi possível verificar o acesso.");
+    } else if (allowed) {
+      await registerView();
+    } else if (content.visibility === "paid") {
+      setShowPurchaseModal(true);
+    } else {
+      setRequiredUpgradePlan(content.visibility === "premium" ? "premium" : "pro");
+      setShowUpgradeModal(true);
     }
   };
 
@@ -151,6 +122,7 @@ export default function Listen() {
         open={showUpgradeModal} 
         onOpenChange={setShowUpgradeModal}
         requiredPlan={requiredUpgradePlan}
+        minimumTier={content.minimum_tier}
       />
       <PurchaseModal
         open={showPurchaseModal}

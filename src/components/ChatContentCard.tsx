@@ -2,6 +2,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Play, Heart, Bookmark, Clock, Lock } from "lucide-react";
+import { minimumPlan } from "@/config/officialPlans";
 import { PlanCrown } from "@/components/plans/PlanCrown";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,6 +21,7 @@ interface ChatContentCardProps {
   content_type: "aula" | "short" | "podcast";
   duration_minutes?: number;
   required_plan?: "free" | "pro" | "premium";
+  minimum_tier?: string | null;
   visibility?: "free" | "pro" | "premium" | "paid";
   price?: number;
   is_free?: boolean;
@@ -37,6 +39,7 @@ export const ChatContentCard = ({
   duration_minutes,
   required_plan,
   visibility = "free",
+  minimum_tier,
   price = 0,
   is_free = true,
   relevanceScore,
@@ -53,7 +56,7 @@ export const ChatContentCard = ({
   const [showPurchaseModal, setShowPurchaseModal] = useState(false);
   const [requiredPlan, setRequiredPlan] = useState<"pro" | "premium">("pro");
 
-  const userPlan = profile?.plan || "free";
+  const userPlan = profile?.membership?.plan ?? profile?.plan ?? "free";
 
   // Check if user has purchased the content (for paid visibility)
   useEffect(() => {
@@ -81,6 +84,7 @@ export const ChatContentCard = ({
   const checkAccess = (): boolean => {
     return evaluateContentEntitlement({
       visibility,
+      minimumTier: minimum_tier,
       userPlan,
       // A rota de consumo cuida do login; este card decide apenas o entitlement.
       isAuthenticated: true,
@@ -219,7 +223,7 @@ export const ChatContentCard = ({
             />
             {showPlanBadge && (
               <div className="absolute right-1.5 top-1.5">
-                <PlanCrown plan={visibility === "pro" ? "pro" : "premium"} className="w-3 h-3 drop-shadow-lg" />
+                <PlanCrown plan={minimumPlan(visibility, minimum_tier)} className="w-3 h-3 drop-shadow-lg" />
               </div>
             )}
             {duration_minutes && (
@@ -256,6 +260,7 @@ export const ChatContentCard = ({
           open={showUpgradeModal}
           onOpenChange={setShowUpgradeModal}
           requiredPlan={requiredPlan}
+          minimumTier={minimum_tier}
         />
 
         <PurchaseModal
@@ -291,7 +296,7 @@ export const ChatContentCard = ({
           {/* Plan Badge - Top Right */}
           {showPlanBadge && (
             <div className="absolute top-2 right-2">
-              <PlanCrown plan={visibility === "pro" ? "pro" : "premium"} className="w-4 h-4 drop-shadow-lg" />
+              <PlanCrown plan={minimumPlan(visibility, minimum_tier)} className="w-4 h-4 drop-shadow-lg" />
             </div>
           )}
 
@@ -419,6 +424,7 @@ export const ChatContentCard = ({
         open={showUpgradeModal}
         onOpenChange={setShowUpgradeModal}
         requiredPlan={requiredPlan}
+          minimumTier={minimum_tier}
       />
 
       <PurchaseModal

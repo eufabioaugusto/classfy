@@ -1,8 +1,9 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Play, Clock, BookOpen, Lock, ShoppingCart, Zap, Sparkles } from "lucide-react";
+import { evaluateContentEntitlement } from "@/lib/access/contentEntitlement";
 import { PlanCrown } from "@/components/plans/PlanCrown";
-import { includesTier, minimumPlan, planTitle } from "@/config/officialPlans";
+import { minimumPlan, planTitle } from "@/config/officialPlans";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -89,7 +90,7 @@ export const ContentCard = ({
   const location = useLocation();
   const { user, profile } = useAuth();
   const tier = minimumPlan(visibility, content?.minimum_tier);
-  const subscribedPlan = profile?.membership?.plan ?? userPlan;
+  const subscribedPlan = profile?.membership?.plan ?? profile?.plan ?? userPlan;
   const isRestricted = !isFree || requiredPlan;
   const isPaid = visibility === "paid";
   const [isBoosted, setIsBoosted] = useState(propIsBoosted ?? false);
@@ -103,13 +104,11 @@ export const ContentCard = ({
   const videoUrl = content?.file_url || content?.video_url;
   const hasVideo = !!videoUrl && !isPodcast;
 
-  // Only allow hover preview for content the user can access (free or matching plan/purchased)
-  const canPreview = useMemo(() => {
-    if (visibility === "free") return true;
-    if (visibility === "paid") return isPurchased;
-    if (visibility === "pro" || visibility === "premium") return includesTier(subscribedPlan, tier);
-    return true;
-  }, [visibility, isPurchased, subscribedPlan, tier]);
+  const { hasAccess } = evaluateContentEntitlement({
+    visibility, minimumTier: content?.minimum_tier, userPlan: subscribedPlan,
+    isAuthenticated: Boolean(user), isOwner: user?.id === creatorId, isPurchased,
+  });
+  const canPreview = hasAccess;
   // Disable video hover previews globally to save Supabase CDN bandwidth as requested
   const hasPreviewableVideo = false;
   const publishedAt = content?.published_at || content?.created_at;
@@ -167,28 +166,6 @@ export const ContentCard = ({
     }
   };
 
-  const checkAccess = () => {
-    // Creator/Owner always has access
-    if (user && creatorId === user.id) {
-      return true;
-    }
-
-    // A autenticacao ja foi exigida no inicio do clique.
-    if (visibility === "free") {
-      return true;
-    }
-
-    // Check if content is paid and user has purchased it
-    if (visibility === "paid") {
-      return isPurchased;
-    }
-
-    // Check plan-based access
-    if (visibility === "pro" || visibility === "premium") return includesTier(subscribedPlan, tier);
-
-    return true;
-  };
-
   const handleClick = () => {
     // O catalogo e publico; qualquer reproducao ou compra exige uma sessao.
     if (!user) {
@@ -196,14 +173,14 @@ export const ContentCard = ({
       return;
     }
 
-    const hasAccess = checkAccess();
-
     if (!hasAccess) {
       // Block navigation and show appropriate modal
       if (visibility === "paid") {
         onPurchaseClick?.();
-      } else if (visibility === "pro" || visibility === "premium") {
-        onUpgradeClick?.(visibility);
+      } else if (onUpgradeClick) {
+        onUpgradeClick(visibility === "premium" ? "premium" : "pro");
+      } else {
+        navigate("/planos#" + tier);
       }
       return;
     }

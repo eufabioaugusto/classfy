@@ -6,6 +6,7 @@ import { AppShell } from "@/components/layout";
 import { supabase } from "@/integrations/supabase/client";
 import { FeaturedBadge } from "@/components/FeaturedBadge";
 import { History, AlertCircle, Trash2, MoreVertical, Bookmark, Share2, Clock, Play, Music, Video, Zap } from "lucide-react";
+import { evaluateContentEntitlement } from "@/lib/access/contentEntitlement";
 import { UpgradeModal } from "@/components/UpgradeModal";
 import { PurchaseModal } from "@/components/PurchaseModal";
 import { LibraryLayout, type LibraryFilter } from "@/components/layout/LibraryLayout";
@@ -52,6 +53,8 @@ interface HistoryItem {
     discount: number | null;
     is_free: boolean;
     required_plan: string | null;
+    visibility: "free" | "pro" | "premium" | "paid" | null;
+    minimum_tier: string | null;
     profiles: {
       id: string;
       display_name: string;
@@ -112,6 +115,8 @@ export default function Historico() {
             discount,
             is_free,
             required_plan,
+            visibility,
+            minimum_tier,
             status,
             profiles:creator_id (
               id,
@@ -130,6 +135,7 @@ export default function Historico() {
             price,
             discount,
             visibility,
+            minimum_tier,
             profiles:creator_id (
               id,
               display_name,
@@ -184,6 +190,8 @@ export default function Historico() {
               discount: view.courses.discount,
               is_free: view.courses.visibility === "free",
               required_plan: view.courses.visibility,
+              visibility: view.courses.visibility,
+              minimum_tier: view.courses.minimum_tier,
               profiles: view.courses.profiles,
             },
           });
@@ -264,6 +272,16 @@ export default function Historico() {
   };
 
   const handleContentClick = (item: HistoryItem) => {
+    const access = evaluateContentEntitlement({
+      visibility: item.content.visibility, minimumTier: item.content.minimum_tier,
+      userPlan: profile?.membership?.plan ?? currentPlan, isAuthenticated: !!user,
+    });
+    if (access.reason === "plan") {
+      setSelectedContent(item.content);
+      setRequiredUpgradePlan(access.requiredPlan);
+      setShowUpgradeModal(true);
+      return;
+    }
     navigate(`/watch/${item.content.id}`, isMobile ? { state: { backgroundLocation: location } } : undefined);
   };
 
@@ -532,6 +550,7 @@ export default function Historico() {
         open={showUpgradeModal}
         onOpenChange={setShowUpgradeModal}
         requiredPlan={requiredUpgradePlan}
+        minimumTier={selectedContent?.minimum_tier}
       />
       {selectedContent && (
         <PurchaseModal

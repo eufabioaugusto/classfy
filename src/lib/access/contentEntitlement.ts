@@ -1,9 +1,12 @@
+import { includesTier, minimumPlan } from "@/config/officialPlans";
+
 export type ContentVisibility = "free" | "pro" | "premium" | "paid";
-export type ViewerPlan = "free" | "pro" | "premium";
+
 export type AccessBlockReason = "auth" | "plan" | "purchase" | null;
 
 export interface ContentEntitlementInput {
   visibility?: ContentVisibility | null;
+  minimumTier?: string | null;
   userPlan?: string | null;
   isAuthenticated: boolean;
   isOwner?: boolean;
@@ -18,14 +21,9 @@ export interface ContentEntitlement {
   requiredPlan: "pro" | "premium";
 }
 
-const normalizePlan = (plan?: string | null): ViewerPlan => {
-  if (plan === "premium") return "premium";
-  if (plan === "pro") return "pro";
-  return "free";
-};
-
 export const evaluateContentEntitlement = ({
   visibility = "free",
+  minimumTier,
   userPlan,
   isAuthenticated,
   isOwner = false,
@@ -39,27 +37,20 @@ export const evaluateContentEntitlement = ({
     return { hasAccess: false, reason: "auth", requiredPlan };
   }
 
-  if (isOwner || (isAdmin && isModerationPreview)) {
+  if (isModerationPreview && (isOwner || isAdmin)) {
     return { hasAccess: true, reason: null, requiredPlan };
   }
 
   if (visibility === "paid") {
     return {
-      hasAccess: isPurchased,
-      reason: isPurchased ? null : "purchase",
+      hasAccess: isOwner || isPurchased,
+      reason: isOwner || isPurchased ? null : "purchase",
       requiredPlan,
     };
   }
 
-  const plan = normalizePlan(userPlan);
-  const hasAccess =
-    visibility === "free" ||
-    (visibility === "pro" && (plan === "pro" || plan === "premium")) ||
-    (visibility === "premium" && plan === "premium");
+  const hasAccess = (visibility === "free" && !minimumTier) ||
+    includesTier(userPlan ?? "free", minimumPlan(visibility, minimumTier));
 
-  return {
-    hasAccess,
-    reason: hasAccess ? null : "plan",
-    requiredPlan,
-  };
+  return { hasAccess, reason: hasAccess ? null : "plan", requiredPlan };
 };

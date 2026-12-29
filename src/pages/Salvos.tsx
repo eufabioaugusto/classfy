@@ -147,6 +147,7 @@ export default function Salvos() {
         open={showUpgradeModal}
         onOpenChange={setShowUpgradeModal}
         requiredPlan={requiredUpgradePlan}
+        minimumTier={selectedContent?.minimum_tier}
       />
       {selectedContent && (
         <PurchaseModal

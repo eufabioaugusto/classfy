@@ -33,6 +33,24 @@ describe("controle de acesso a conteúdo", () => {
     });
   });
 
+  it.each([
+    ["free", "standard", false], ["standard", "standard", true],
+    ["fundador", "plus", false], ["standard", "plus", false],
+    ["plus", "standard", true], ["plus", "plus", true], ["plus", "premium", false],
+    ["premium", "premium", true],
+  ] as const)("aplica %s ao conteúdo %s também para o criador", (userPlan, minimumTier, expected) => {
+    expect(evaluateContentEntitlement({
+      visibility: "pro", minimumTier, userPlan, isAuthenticated: true, isOwner: true,
+    }).hasAccess).toBe(expected);
+  });
+
+  it("bloqueia a aula original do criador Free e mantém a prévia de edição", () => {
+    const input = { visibility: "pro" as const, userPlan: "free", isAuthenticated: true, isOwner: true };
+    expect(evaluateContentEntitlement(input).reason).toBe("plan");
+    expect(evaluateContentEntitlement({ ...input, isModerationPreview: true }).hasAccess).toBe(true);
+    expect(evaluateContentEntitlement({ ...input, visibility: "free" }).hasAccess).toBe(true);
+  });
+
   it("faz o admin respeitar o plano no consumo normal", () => {
     expect(
       evaluateContentEntitlement({
