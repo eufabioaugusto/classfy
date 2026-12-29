@@ -9,9 +9,9 @@ const methods = ["PAYMENT_CONFIRMED", "PAYMENT_RECEIVED", "PAYMENT_PARTIALLY_REF
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const cents = (value: number) => Math.round(value * 100);
 type Payment = {
-  id: string; checkoutSession?: string; subscription?: string; installment?: string;
+  id: string; deleted?: boolean; checkoutSession?: string; subscription?: string; installment?: string;
   billingType: string; status: string; value: number; netValue: number;
-  paymentDate?: string; confirmedDate?: string; customer: string;
+  paymentDate?: string; confirmedDate?: string; dueDate: string; customer: string;
   refunds?: { status: string; value: number }[];
 };
 type Order = { checkout_id: string; session_id: string; subscription_ref?: string };
@@ -54,7 +54,7 @@ function database() {
 }
 
 async function reconcile(db: ReturnType<typeof database>, id: string) {
-  if (!/^pay_[a-zA-Z0-9]+$/.test(id)) throw new Error("invalid_payment");
+  if (!/^pay_[a-zA-Z0-9_-]+$/.test(id)) throw new Error("invalid_payment");
   const payment: Payment = await asaas("/payments/" + id);
   const lookup = db.from("classfy_asaas_orders").select("*");
   if (!payment.checkoutSession && !payment.subscription) return;
@@ -63,6 +63,7 @@ async function reconcile(db: ReturnType<typeof database>, id: string) {
     : lookup.eq("subscription_ref", payment.subscription!)).maybeSingle();
   if (error) throw error;
   if (!data) return;
+  if (payment.id !== id || payment.deleted) throw new Error("invalid_payment");
   const order = data as Order;
   const { data: quote, error: quoteError } = await db.from("classfy_checkouts").select("*").eq("id", order.checkout_id).single();
   if (quoteError || !quote) throw new Error("missing_quote");
@@ -87,7 +88,9 @@ async function reconcile(db: ReturnType<typeof database>, id: string) {
   if (gross !== quote.price_cents || !Number.isSafeInteger(refunded)) throw new Error("amount_mismatch");
   const date = payment.confirmedDate || payment.paymentDate;
   if (!date) throw new Error("missing_paid_date");
-  const paid = new Date(Math.max(Date.parse(quote.created_at), Date.parse(date + "T12:00:00-03:00")));
+  // Sandbox renewals may be paid ahead of their billing date. Preserve the cycle anchor.
+  const cycleDate = !annual && payment.dueDate > date ? payment.dueDate : date;
+  const paid = new Date(Math.max(Date.parse(quote.created_at), Date.parse(cycleDate + "T12:00:00-03:00")));
   const { error: posting } = await db.rpc("classfy_asaas_post", {
     p_session: order.session_id, p_subscription: annual ? order.session_id : payment.subscription,
     p_charge: payment.installment || id, p_paid: paid.toISOString(), p_gross: gross, p_net: net, p_refunded: refunded,
