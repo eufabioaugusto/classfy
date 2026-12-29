@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
-import { clearReferralClaim, readReferralClaim, REFERRAL_WINDOW_MS } from "@/lib/referrals/attribution";
+import { clearReferralClaim, resolveReferralClaim, REFERRAL_WINDOW_MS } from "@/lib/referrals/attribution";
+import { validateReferral } from "@/lib/referrals/validate";
 import type { BillingPeriod, OfficialPlan } from "@/config/officialPlans";
 
 export function isStripeCheckout(value: string, live: boolean) {
@@ -12,7 +13,7 @@ export function isStripeCheckout(value: string, live: boolean) {
 }
 
 export async function startOfficialCheckout(plan: OfficialPlan, period: BillingPeriod, installments: number, code: string) {
-  const claim = readReferralClaim();
+  const claim = await resolveReferralClaim(validateReferral);
   const { data: quote, error } = await supabase.rpc("classfy_checkout", {
     p_plan: plan.id, p_period: period, p_installments: installments,
     p_code: code.trim() || undefined, p_click: claim?.code,

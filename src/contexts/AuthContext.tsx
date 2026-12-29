@@ -1,4 +1,5 @@
-import { readReferralClaim, clearReferralClaim } from "@/lib/referrals/attribution";
+import { resolveReferralClaim } from "@/lib/referrals/attribution";
+import { validateReferral } from "@/lib/referrals/validate";
 import { clearPendingGoogleLogin, rememberCompletedGoogleLogin, rememberLoginMethod } from "@/lib/lastLoginMethod";
 import React, { createContext, useContext, useEffect, useState, useRef } from "react";
 import { User, Session } from "@supabase/supabase-js";
@@ -285,7 +286,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const signUp = async (email: string, password: string, displayName: string) => {
     const redirectUrl = `${window.location.origin}/`;
-    const referralClaim = readReferralClaim();
+    const referralClaim = await resolveReferralClaim(validateReferral).catch(() => null);
 
     await logAppEvent({
       source: "auth_context",
@@ -326,10 +327,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
     
     if (!error && data.user) {
-      // The database captures the original signup claim and finalizes it on
-      // confirmation. Never require a session before the email is confirmed.
-      clearReferralClaim();
-
+      // Keep the original touch available for checkout after email confirmation.
       navigate("/");
     }
     
