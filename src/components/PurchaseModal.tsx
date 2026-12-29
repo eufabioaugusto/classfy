@@ -32,6 +32,18 @@ export const PurchaseModal = ({ open, onOpenChange, content, onPurchaseComplete 
   const { user } = useAuth();
   const [purchasing, setPurchasing] = useState(false);
   
+  if (!open) return null;
+  if (!Number.isFinite(content.price) || content.price <= 0) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent>
+          <DialogTitle>Compra indisponível</DialogTitle>
+          <DialogDescription>Este conteúdo está sem preço de venda.</DialogDescription>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
   const discount = content.discount || 0;
   const finalPrice = content.price * (1 - discount / 100);
   const savings = content.price - finalPrice;
