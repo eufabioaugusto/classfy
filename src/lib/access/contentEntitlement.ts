@@ -37,14 +37,14 @@ export const evaluateContentEntitlement = ({
     return { hasAccess: false, reason: "auth", requiredPlan };
   }
 
-  if (isModerationPreview && (isOwner || isAdmin)) {
+  if (isOwner || (isModerationPreview && isAdmin)) {
     return { hasAccess: true, reason: null, requiredPlan };
   }
 
   if (visibility === "paid") {
     return {
-      hasAccess: isOwner || isPurchased,
-      reason: isOwner || isPurchased ? null : "purchase",
+      hasAccess: isPurchased,
+      reason: isPurchased ? null : "purchase",
       requiredPlan,
     };
   }

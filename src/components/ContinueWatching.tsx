@@ -10,6 +10,7 @@ interface ContentSummary {
   title: string;
   thumbnail_url: string | null;
   content_type: string | null;
+  creator_id: string;
   visibility: string | null;
   minimum_tier: string | null;
   duration_seconds: number | null;
@@ -131,6 +132,7 @@ export function ContinueWatching({ userId, className, onContentClick }: Continue
                 title,
                 thumbnail_url,
                 content_type,
+                creator_id,
                 visibility,
                 minimum_tier,
                 duration_seconds,
@@ -155,6 +157,7 @@ export function ContinueWatching({ userId, className, onContentClick }: Continue
                 title,
                 thumbnail_url,
                 content_type,
+                creator_id,
                 visibility,
                 minimum_tier,
                 duration_seconds,

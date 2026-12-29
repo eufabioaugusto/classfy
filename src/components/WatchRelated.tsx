@@ -154,7 +154,7 @@ export const WatchRelated = ({ embedded = false, contentId, categoryId, tags, co
   };
 
   const checkAccess = (content: RelatedContent): { hasAccess: boolean; reason?: 'plan' | 'purchase' } => {
-    if (content.visibility === "paid" && user && content.creator_id === user.id) {
+    if (user && content.creator_id === user.id) {
       return { hasAccess: true };
     }
 

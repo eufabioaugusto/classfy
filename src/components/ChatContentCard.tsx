@@ -21,6 +21,7 @@ interface ChatContentCardProps {
   content_type: "aula" | "short" | "podcast";
   duration_minutes?: number;
   required_plan?: "free" | "pro" | "premium";
+  creator_id?: string;
   minimum_tier?: string | null;
   visibility?: "free" | "pro" | "premium" | "paid";
   price?: number;
@@ -40,6 +41,7 @@ export const ChatContentCard = ({
   required_plan,
   visibility = "free",
   minimum_tier,
+  creator_id,
   price = 0,
   is_free = true,
   relevanceScore,
@@ -85,6 +87,7 @@ export const ChatContentCard = ({
     return evaluateContentEntitlement({
       visibility,
       minimumTier: minimum_tier,
+      isOwner: !!user && creator_id === user.id,
       userPlan,
       // A rota de consumo cuida do login; este card decide apenas o entitlement.
       isAuthenticated: true,

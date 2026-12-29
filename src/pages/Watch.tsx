@@ -1406,7 +1406,7 @@ function WatchContent() {
                   hasAccess={hasAccess} refreshTrigger={rewardRefreshTrigger} />
               </div>
             )}
-            {hasAccess && user && !isCourse && (
+            {hasAccess && user && !isCourse && content.creator_id !== user.id && (
               <div className="mx-3 mt-3">
                 <ContentRewardProgress
                   compact
@@ -1633,7 +1633,7 @@ function WatchContent() {
                     lessonId={currentLesson.id} lessonIds={courseModules.flatMap((module) => module.lessons.map((lesson) => lesson.id))}
                     hasAccess={hasAccess} refreshTrigger={rewardRefreshTrigger} />
                 )}
-                {hasAccess && user && !isCourse && (
+                {hasAccess && user && !isCourse && content.creator_id !== user.id && (
                   <ContentRewardProgress
                     contentId={content.id}
                     refreshTrigger={rewardRefreshTrigger}

@@ -274,6 +274,7 @@ export default function Historico() {
   const handleContentClick = (item: HistoryItem) => {
     const access = evaluateContentEntitlement({
       visibility: item.content.visibility, minimumTier: item.content.minimum_tier,
+      isOwner: !!user && item.content.profiles?.id === user.id,
       userPlan: profile?.membership?.plan ?? currentPlan, isAuthenticated: !!user,
     });
     if (access.reason === "plan") {

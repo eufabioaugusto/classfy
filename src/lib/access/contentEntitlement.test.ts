@@ -38,15 +38,18 @@ describe("controle de acesso a conteúdo", () => {
     ["fundador", "plus", false], ["standard", "plus", false],
     ["plus", "standard", true], ["plus", "plus", true], ["plus", "premium", false],
     ["premium", "premium", true],
-  ] as const)("aplica %s ao conteúdo %s também para o criador", (userPlan, minimumTier, expected) => {
+  ] as const)("aplica %s ao conteúdo %s de terceiros", (userPlan, minimumTier, expected) => {
     expect(evaluateContentEntitlement({
-      visibility: "pro", minimumTier, userPlan, isAuthenticated: true, isOwner: true,
+      visibility: "pro", minimumTier, userPlan, isAuthenticated: true,
     }).hasAccess).toBe(expected);
   });
 
-  it("bloqueia a aula original do criador Free e mantém a prévia de edição", () => {
+  it("autoriza o criador Free a assistir ao próprio material em todos os níveis", () => {
     const input = { visibility: "pro" as const, userPlan: "free", isAuthenticated: true, isOwner: true };
-    expect(evaluateContentEntitlement(input).reason).toBe("plan");
+    for (const minimumTier of ["standard", "plus", "premium"]) {
+      expect(evaluateContentEntitlement({ ...input, minimumTier }).hasAccess).toBe(true);
+    }
+    expect(evaluateContentEntitlement({ ...input, isAuthenticated: false }).reason).toBe("auth");
     expect(evaluateContentEntitlement({ ...input, isModerationPreview: true }).hasAccess).toBe(true);
     expect(evaluateContentEntitlement({ ...input, visibility: "free" }).hasAccess).toBe(true);
   });

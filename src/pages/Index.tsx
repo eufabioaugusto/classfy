@@ -250,6 +250,7 @@ export default function Index() {
     ...courses,
   ].filter((content, index, candidates) => candidates.findIndex((candidate) => candidate.id === content.id) === index);
   const canAccessHero = (content: any) => {
+    if (user && content.creator_id === user.id) return true;
     const visibility = content.visibility || "free";
     if (visibility === "free") return true;
     if (visibility === "pro" || visibility === "premium") {
