@@ -13,7 +13,7 @@ export function PlanCards() {
   const staging = import.meta.env.MODE === "staging";
   const preview = import.meta.env.MODE === "preview";
   const live = import.meta.env.MODE === "production";
-  const { user, refreshProfile, profile } = useAuth();
+  const { user, refreshProfile, profile, signOut } = useAuth();
   const navigate = useNavigate();
   const { hash } = useLocation();
   const existingAccess = live && !profile?.membership && profile?.plan && profile.plan !== "free" &&
@@ -158,7 +158,8 @@ export function PlanCards() {
               setBusy(false);
             }}>Cancelar renovação</button>}
         </div>}
-        {preview && modal && user && <PaymentModal plan={modal} period={period}
+        {preview && modal && user && <PaymentModal plan={modal} period={period} email={user.email ?? ""}
+          changePeriod={setPeriod} switchAccount={signOut}
           close={() => { setModal(null); setSelected(null); }}
           confirmed={summary === "Assinatura confirmada."}
           pending={checkoutId => setPending({ checkoutId, userId: user.id })} />}

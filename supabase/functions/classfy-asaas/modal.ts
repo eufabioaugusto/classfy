@@ -46,7 +46,7 @@ export async function createPayment(api: Api, quote: Checkout, payment: RequestP
     });
     if (auth.customerId !== customer || auth.value !== value || auth.paymentCreationMode !== "SUBSCRIPTION" ||
         !auth.encodedImage || !auth.payload) throw new Error("invalid_authorization");
-    return { reference: auth.id, qr: { image: auth.encodedImage, payload: auth.payload } };
+    return { reference: auth.id, qr: { image: auth.encodedImage, payload: auth.payload, expiresAt: auth.immediateQrCode.expirationDate } };
   }
   const common = { customer, description, externalReference: quote.id, billingType: card ? "CREDIT_CARD" : "PIX" };
   const credit = card ? {
@@ -64,5 +64,5 @@ export async function createPayment(api: Api, quote: Checkout, payment: RequestP
   if (charge.customer !== customer || !/^pay_[\w-]+$/.test(charge.id)) throw new Error("invalid_charge");
   if (card) return { reference: charge.installment || charge.id };
   const qr = await api("/payments/" + charge.id + "/pixQrCode");
-  return { reference: charge.id, qr: { image: qr.encodedImage, payload: qr.payload } };
+  return { reference: charge.id, qr: { image: qr.encodedImage, payload: qr.payload, expiresAt: qr.expirationDate } };
 }
