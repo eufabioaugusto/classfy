@@ -25,11 +25,14 @@ export function SubscriptionConfirmation({ plan, founder, close }: Props) {
       <DialogContent className="classfy-payment subscription-confirmation" data-plan={level}>
         <div className="confirmation-heading">
           <img src="/brand/classfy-simbolo-vermelho.svg" alt="Classfy" width="32" height="24" />
+          <p><Check size={17} aria-hidden /> Pagamento confirmado</p>
           <div className="confirmation-emblem">
             {founderWelcome ? <FounderStar size={74} /> : <PlanCrown plan={level} size={64} />}
           </div>
-          <DialogTitle>Seu {plan.title} está ativo<span>.</span></DialogTitle>
-          <DialogDescription><Check size={17} aria-hidden /> Pagamento confirmado</DialogDescription>
+          <DialogTitle>{founderWelcome ? "Hoje e para sempre!" : <>Seu {plan.title} está ativo<span>.</span></>}</DialogTitle>
+          <DialogDescription>
+            {founderWelcome ? "Agradecemos por acreditar na Classfy desde o início." : "Agradecemos por fazer parte da Classfy."}
+          </DialogDescription>
         </div>
         <div className="confirmation-body">
           {founderWelcome && <div className="confirmation-founder">
