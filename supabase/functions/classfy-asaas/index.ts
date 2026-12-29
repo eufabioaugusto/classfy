@@ -3,6 +3,7 @@ import { previewEdge } from "../_shared/classfy-preview.ts";
 import { billingPrice, type Checkout } from "../_shared/classfy-billing.ts";
 
 import { createPayment, validPayment } from "./modal.ts";
+import { sendBillingMail } from "./billing-mail.ts";
 
 const productionProject = "jeqezibfollsvdknfebj";
 const previewProject = "rnvhjiokccewxusgdqok";
@@ -138,6 +139,30 @@ async function reconcile(db: ReturnType<typeof database>, id: string) {
     p_charge: payment.installment || id, p_paid: paid.toISOString(), p_gross: gross, p_net: net, p_refunded: refunded,
   });
   if (posting) throw posting;
+  if (!live || refunded > 0) return;
+
+  // An Asaas retry can resume a failed notification after settlement.
+  const invoiceId = "asaas:" + (payment.installment || id);
+  const { data: mail, error: mailError } = await db.from("classfy_billing_mail")
+    .select("activation,sent_at,created_at,invoice:classfy_invoices!inner(paid_at,period_end,gross_cents)")
+    .eq("invoice_id", invoiceId).single();
+  if (mailError || !mail) throw new Error("billing_mail_missing");
+  if (mail.sent_at) return;
+  // The provider retains idempotency keys for 24 hours. Avoid blind resends after that.
+  if (Date.now() - Date.parse(mail.created_at) >= 24 * 3600000) throw new Error("billing_mail_review");
+  const invoice = mail.invoice as unknown as { paid_at: string; period_end: string; gross_cents: number };
+  const { data: account, error: accountError } = await db.auth.admin.getUserById(quote.subscriber_id);
+  if (accountError || !account.user?.email) throw new Error("billing_email_missing");
+  const resendId = await sendBillingMail({
+    invoiceId, activation: mail.activation, plan: quote.plan, period: quote.period,
+    cents: invoice.gross_cents, installments: group.length, pix: payment.billingType === "PIX",
+    paid: date + "T12:00:00-03:00", start: invoice.paid_at, end: invoice.period_end,
+    email: account.user.email, name: customer?.name || "Assinante Classfy",
+  }, env("RESEND_API_KEY")!);
+  const { error: saved } = await db.from("classfy_billing_mail")
+    .update({ sent_at: new Date().toISOString(), resend_id: resendId })
+    .eq("invoice_id", invoiceId).is("sent_at", null);
+  if (saved) throw saved;
 }
 
 Deno.serve(async request => {
@@ -251,7 +276,7 @@ Deno.serve(async request => {
     if (error) throw error;
     return reply(200, { url: session.link });
   } catch (error) {
-    console.error("Asaas", error instanceof Error && /^asaas_\d+$/.test(error.message) ? error.message : "payment_error");
+    console.error("Asaas", error instanceof Error && /^(asaas_\d+|resend_\d+|billing_mail_\w+|billing_email_missing)$/.test(error.message) ? error.message : "payment_error");
     return reply(503);
   }
 });
