@@ -91,7 +91,7 @@ export function PlanCards() {
       <div className="plans-container">
         <div className="plans-section-heading plans-section-heading--center">
           <h2 id="plans-pricing-title">Um plano para cada jornada<span>.</span></h2>
-          <p>Plano anual em parcela única. Plano mensal sem fidelidade.</p>
+          <p>{preview ? "Anual no Pix à vista ou em até 10x no cartão." : "Plano anual em parcela única."} Plano mensal sem fidelidade.</p>
           <div className="plans-period" role="group" aria-label="Período de cobrança">
             <button disabled={busy || !!pending} aria-pressed={period === "monthly"} onClick={() => { setPeriod("monthly"); setSelected(null); setInstallments(1); setSummary(""); }}>Mensal</button>
             <button disabled={busy || !!pending} aria-pressed={period === "annual"} onClick={() => { setPeriod("annual"); setSelected(null); setSummary(""); }}>Anual</button>
@@ -148,7 +148,7 @@ export function PlanCards() {
           {profile.membership.canceled_at ? <p>Renovação cancelada. O acesso continua até o vencimento.</p> :
             <button className="plans-button plans-button--dark" disabled={busy} onClick={async () => {
               setBusy(true);
-              const { error } = await supabase.functions.invoke("classfy-cancel", { body: {} });
+              const { error } = await supabase.functions.invoke(preview && profile.membership?.subscription_id.startsWith("asaas:") ? "classfy-asaas" : "classfy-cancel", { body: { action: "cancel" } });
               if (error) setSummary("Não foi possível cancelar.");
               else await refreshProfile();
               setBusy(false);
@@ -180,7 +180,7 @@ export function PlanCards() {
           }).catch(error => { payment?.close(); setSummary(error.message); }).finally(() => setBusy(false));
         }}>
           {staging && <p>Homologação local · Simulação sem cobrança</p>}
-          {preview && <p>Stripe em modo de teste · Pagamento em parcela única</p>}
+          {preview && <p>Asaas em modo de teste · {period === "annual" ? "Pix à vista ou cartão em até 10x" : "Cartão recorrente"}</p>}
           <h3>{selected.title} {selected.id === "standard" && <FounderBadge />} · {formatBRL(selected[period])} por {period === "annual" ? "ano" : "mês"}</h3>
           {period === "annual" && <p>12 meses pelo preço de 10. Você economiza {formatBRL(selected.monthly * 2)}.</p>}
           {selected.id === "standard" && <p>A estrela de Fundador aparece no seu perfil após o pagamento. Você mantém o selo ao trocar de plano e perde ao cancelar.</p>}

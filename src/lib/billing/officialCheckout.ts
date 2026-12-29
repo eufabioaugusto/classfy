@@ -12,6 +12,10 @@ export function isStripeCheckout(value: string, live: boolean) {
     target.pathname.includes(live ? "/cs_live_" : "/cs_test_");
 }
 
+export function isAsaasSandboxCheckout(value: string) {
+  return /^https:\/\/sandbox\.asaas\.com\/000\/checkoutSession\/show\/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value);
+}
+
 export async function startOfficialCheckout(plan: OfficialPlan, period: BillingPeriod, installments: number, code: string) {
   const claim = await resolveReferralClaim(validateReferral);
   const { data: quote, error } = await supabase.rpc("classfy_checkout", {
@@ -22,12 +26,13 @@ export async function startOfficialCheckout(plan: OfficialPlan, period: BillingP
   if (error || !quote || quote.price_cents !== plan[period]) {
     throw new Error(error?.message.includes("invalid_creator_code") ? "Código de indicação inválido." : "Confira o preço e tente novamente.");
   }
-  const result = await supabase.functions.invoke("classfy-checkout", { body: { checkoutId: quote.id } });
+  const preview = import.meta.env.MODE === "preview";
+  const result = await supabase.functions.invoke(preview ? "classfy-asaas" : "classfy-checkout", { body: { checkoutId: quote.id } });
   if (result.error || !result.data) throw new Error("Não foi possível confirmar a assinatura.");
   const live = import.meta.env.MODE === "production";
-  if (import.meta.env.MODE !== "staging" && !result.data.url) throw new Error("O Stripe não retornou uma sessão de pagamento.");
+  if (import.meta.env.MODE !== "staging" && !result.data.url) throw new Error("O provedor não retornou uma sessão de pagamento.");
   if (result.data.url) {
-    if ((!live && import.meta.env.MODE !== "preview") || !isStripeCheckout(result.data.url, live)) {
+    if (!(preview ? isAsaasSandboxCheckout(result.data.url) : live && isStripeCheckout(result.data.url, true))) {
       throw new Error("Destino do checkout recusado.");
     }
   } else clearReferralClaim();

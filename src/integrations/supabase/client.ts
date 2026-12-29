@@ -16,7 +16,7 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
         if (import.meta.env.MODE === "staging") {
           return fetch(new URL(url.pathname.replace("/functions/v1/", "/__classfy/"), window.location.origin), init);
         }
-        const allowed = ["classfy-checkout", "classfy-cancel", "video-create-upload", "video-playback", "video-hero-preview"];
+        const allowed = ["classfy-asaas", "classfy-checkout", "classfy-cancel", "video-create-upload", "video-playback", "video-hero-preview"];
         if (!allowed.includes(url.pathname.slice("/functions/v1/".length))) {
           return new Response(JSON.stringify({ error: "Função indisponível no Preview" }), { status: 403 });
         }

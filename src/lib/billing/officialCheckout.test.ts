@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { isStripeCheckout } from "./officialCheckout";
+import { isAsaasSandboxCheckout, isStripeCheckout } from "./officialCheckout";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
@@ -21,5 +21,15 @@ describe("Checkout Stripe de teste", () => {
     "https://fake.invalid@checkout.stripe.com/c/pay/cs_test_123",
   ])("recusa URL fora do escopo de teste", url => {
     expect(isStripeCheckout(url, false)).toBe(false);
+  });
+});
+
+describe("Checkout Asaas do Preview", () => {
+  const url = "https://sandbox.asaas.com/000/checkoutSession/show/8906ee15-5574-429a-be20-5e2137a8693a";
+  it("aceita apenas a sessão do sandbox", () => {
+    expect(isAsaasSandboxCheckout(url)).toBe(true);
+    for (const invalid of [url.replace("sandbox.", ""), url.replace("asaas.com", "asaas.com.invalid"), url + "?next=other"]) {
+      expect(isAsaasSandboxCheckout(invalid)).toBe(false);
+    }
   });
 });
