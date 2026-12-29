@@ -59,6 +59,33 @@ function database() {
   return createClient(env("SUPABASE_URL")!, env("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 }
 
+// A Pix paid from another bank account can have a different Asaas customer.
+// Bind the first charge to the authorization by its unique QR reference.
+async function initialPix(db: ReturnType<typeof database>, order: Order, quote: Checkout & { created_at: string }) {
+  if (!order.subscription_ref?.startsWith("pix:") || quote.period !== "monthly") return;
+  const auth = await asaas("/pix/automatic/authorizations/" + encodeURIComponent(order.subscription_ref.slice(4)));
+  if (auth.status !== "ACTIVE") return;
+  const ref = auth.immediateQrCode?.conciliationIdentifier;
+  if (!ref || auth.contractId !== quote.id.replaceAll("-", "") || cents(auth.value) !== quote.price_cents ||
+      !auth.subscriptionId || auth.paymentCreationMode !== "SUBSCRIPTION") throw new Error("invalid_authorization");
+  const customer = await asaas("/customers/" + encodeURIComponent(auth.customerId));
+  if (customer.externalReference !== quote.id || customer.id !== auth.customerId) throw new Error("wrong_customer");
+  for (let offset = 0; offset < 300; offset += 100) {
+    const page = await asaas("/pix/transactions?type=CREDIT&status=DONE&limit=100&offset=" + offset);
+    const tx = page.data.find((item: { conciliationIdentifier: string }) => item.conciliationIdentifier === ref);
+    if (tx) {
+      const payment: Payment = await asaas("/payments/" + encodeURIComponent(tx.payment));
+      if (tx.type !== "CREDIT" || tx.status !== "DONE" || tx.refundedValue > 0 || cents(tx.value) !== quote.price_cents ||
+          payment.deleted || payment.status !== "RECEIVED" || payment.billingType !== "PIX" || payment.subscription ||
+          payment.installment || payment.id !== tx.payment || payment.pixTransaction !== tx.id ||
+          payment.pixQrCodeId !== ref || cents(payment.value) !== quote.price_cents) throw new Error("wrong_pix_transaction");
+      await settle(db, order, quote, payment, customer);
+      return;
+    }
+    if (!page.hasMore) break;
+  }
+}
+
 async function reconcile(db: ReturnType<typeof database>, id: string) {
   if (!/^pay_[a-zA-Z0-9_-]+$/.test(id)) throw new Error("invalid_payment");
   const payment: Payment = await asaas("/payments/" + id);
@@ -66,16 +93,23 @@ async function reconcile(db: ReturnType<typeof database>, id: string) {
   const customer = !payment.checkoutSession && (!payment.subscription || payment.billingType === "PIX")
     ? await asaas("/customers/" + encodeURIComponent(payment.customer)) : null;
   const directId = customer?.externalReference;
-  if (customer && !uuid.test(directId)) return;
-  const { data, error } = await (payment.checkoutSession
+  const firstPix = payment.billingType === "PIX" && !payment.subscription && payment.pixQrCodeId && payment.pixTransaction;
+  if (customer && !uuid.test(directId) && !firstPix) return;
+  let { data, error } = await (payment.checkoutSession
     ? lookup.eq("session_id", payment.checkoutSession)
     : payment.subscription && !customer ? lookup.eq("subscription_ref", payment.subscription)
+    : firstPix ? lookup.eq("pix_reference", payment.pixQrCodeId)
     : lookup.eq("checkout_id", directId)).maybeSingle();
   if (error) throw error;
   if (!data && payment.subscription && !payment.checkoutSession && uuid.test(payment.externalReference || "")) {
     const { data: reserved } = await db.from("classfy_asaas_orders").select("checkout_id")
       .eq("checkout_id", payment.externalReference).maybeSingle();
     if (reserved) throw new Error("awaiting_subscription");
+  }
+  if (!data && firstPix && uuid.test(directId)) {
+    const fallback = await db.from("classfy_asaas_orders").select("*").eq("checkout_id", directId).maybeSingle();
+    if (fallback.error) throw fallback.error;
+    data = fallback.data;
   }
   if (!data) return;
   if (payment.id !== id || payment.deleted) throw new Error("invalid_payment");
@@ -87,24 +121,29 @@ async function reconcile(db: ReturnType<typeof database>, id: string) {
   if (!order.session_id) throw new Error("awaiting_order");
   const direct = !uuid.test(order.session_id);
   const automatic = direct && !annual && payment.billingType === "PIX";
+  let subscriber = customer;
   if (direct) {
     const payer = customer ?? await asaas("/customers/" + encodeURIComponent(payment.customer));
-    if (payer.externalReference !== quote.id || payer.id !== payment.customer || !order.subscription_ref) {
+    if (!order.subscription_ref || (!(automatic && firstPix) &&
+        (payer.externalReference !== quote.id || payer.id !== payment.customer))) {
       throw new Error("wrong_customer");
     }
     if (automatic) {
       if (!order.subscription_ref.startsWith("pix:")) throw new Error("wrong_authorization");
       const auth = await asaas("/pix/automatic/authorizations/" + encodeURIComponent(order.subscription_ref.slice(4)));
-      if (auth.status !== "ACTIVE" || auth.customerId !== payment.customer || cents(auth.value) !== quote.price_cents ||
+      if (auth.status !== "ACTIVE" || (!firstPix && auth.customerId !== payment.customer) || cents(auth.value) !== quote.price_cents ||
           auth.contractId !== quote.id.replaceAll("-", "") || payment.installment ||
           (payment.subscription && payment.subscription !== auth.subscriptionId)) {
         throw new Error("invalid_authorization");
       }
       if (!payment.subscription) {
+        subscriber = await asaas("/customers/" + encodeURIComponent(auth.customerId));
+        if (subscriber.externalReference !== quote.id || subscriber.id !== auth.customerId) throw new Error("wrong_customer");
         const reference = auth.immediateQrCode?.conciliationIdentifier;
         if (!payment.pixTransaction || !reference || payment.pixQrCodeId !== reference) throw new Error("missing_pix_reference");
         const transaction = await asaas("/pix/transactions/" + encodeURIComponent(payment.pixTransaction));
-        if (transaction.payment !== payment.id || transaction.conciliationIdentifier !== reference) {
+        if (transaction.payment !== payment.id || transaction.conciliationIdentifier !== reference ||
+            transaction.type !== "CREDIT" || transaction.status !== "DONE" || cents(transaction.value) !== quote.price_cents) {
           throw new Error("wrong_pix_transaction");
         }
       }
@@ -114,6 +153,13 @@ async function reconcile(db: ReturnType<typeof database>, id: string) {
   }
   if (!automatic && (annual ? payment.subscription || !["PIX", "CREDIT_CARD"].includes(payment.billingType)
     : !payment.subscription || payment.installment || payment.billingType !== "CREDIT_CARD")) throw new Error("wrong_method");
+  await settle(db, order, quote, payment, subscriber);
+}
+
+async function settle(db: ReturnType<typeof database>, order: Order, quote: Checkout & { created_at: string }, payment: Payment, customer: {name?: string} | null) {
+  const id = payment.id;
+  const direct = !uuid.test(order.session_id);
+  const annual = quote.period === "annual";
   const group: Payment[] = payment.installment
     ? (await asaas("/installments/" + encodeURIComponent(payment.installment) + "/payments?limit=20")).data : [payment];
   if ((direct && group.length !== quote.installments) || !group.length || group.length > 10 || !group.some(p => p.id === id) ||
@@ -219,6 +265,17 @@ Deno.serve(async request => {
     if (!token) return reply(401);
     const { data: { user } } = await db.auth.getUser(token);
     if (!user) return reply(401);
+    if (body.action === "confirm_pix") {
+      if (!uuid.test(body.checkoutId)) return reply(400);
+      const { data: quote } = await db.from("classfy_checkouts").select("*")
+        .eq("id", body.checkoutId).eq("subscriber_id", user.id).single();
+      if (!quote || Date.now() - Date.parse(quote.created_at) > 24 * 3600000) return reply(409);
+      const { data: order } = await db.from("classfy_asaas_orders").select("*").eq("checkout_id", quote.id).single();
+      if (!order?.subscription_ref?.startsWith("pix:")) return reply(409);
+      billingPrice(quote);
+      await initialPix(db, order, quote);
+      return reply(200);
+    }
     if (body.action === "cancel") {
       const { data: member } = await db.from("classfy_memberships").select("subscription_id,checkout_id")
         .eq("subscriber_id", user.id).is("superseded_at", null).gt("paid_until", new Date().toISOString()).single();
@@ -263,6 +320,7 @@ Deno.serve(async request => {
       const { error } = await db.from("classfy_asaas_orders").update({
         session_id: quote.period === "annual" ? reference : "modal:" + quote.id,
         subscription_ref: reference,
+        ...("pixReference" in result && result.pixReference ? { pix_reference: result.pixReference } : {}),
       }).eq("checkout_id", quote.id);
       if (error) throw error;
       return reply(200, { accepted: true, qr: result.qr });

@@ -47,7 +47,7 @@ export async function createPayment(api: Api, quote: Checkout, payment: RequestP
     });
     if (auth.customerId !== customer || auth.value !== value || auth.paymentCreationMode !== "SUBSCRIPTION" ||
         !auth.encodedImage || !auth.payload) throw new Error("invalid_authorization");
-    return { reference: auth.id, qr: { image: auth.encodedImage, payload: auth.payload, expiresAt: auth.immediateQrCode.expirationDate } };
+    return { reference: auth.id, pixReference: auth.immediateQrCode.conciliationIdentifier, qr: { image: auth.encodedImage, payload: auth.payload, expiresAt: auth.immediateQrCode.expirationDate } };
   }
   const common = { customer, description, externalReference: quote.id, billingType: card ? "CREDIT_CARD" : "PIX" };
   const credit = card ? {

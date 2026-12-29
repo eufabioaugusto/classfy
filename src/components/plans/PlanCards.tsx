@@ -26,7 +26,17 @@ export function PlanCards() {
   const [selected, setSelected] = useState<OfficialPlan | null>(null);
   const [code, setCode] = useState("");
   const [summary, setSummary] = useState("");
-  const [pending, setPending] = useState<{ checkoutId: string; userId: string } | null>(null);
+  const [pending, setPending] = useState<{ checkoutId: string; userId: string; automaticPix?: boolean } | null>(null);
+  const [checkVersion, setCheckVersion] = useState(0);
+
+  useEffect(() => {
+    if (!live || !user) return;
+    const saved = sessionStorage.getItem("classfy.pix." + user.id);
+    if (!saved) return;
+    const [checkoutId, expires] = saved.split(":");
+    if (Number(expires) > Date.now()) setPending({ checkoutId, userId: user.id, automaticPix: true });
+    else sessionStorage.removeItem("classfy.pix." + user.id);
+  }, [live, user?.id]);
 
   useEffect(() => {
     if (!live || !user) return;
@@ -44,31 +54,45 @@ export function PlanCards() {
   }, [live, user?.id, refreshProfile]);
 
   useEffect(() => {
+    if (summary !== "Assinatura confirmada." || !user) return;
+    const timer = window.setTimeout(() => window.location.reload(), 1800);
+    return () => window.clearTimeout(timer);
+  }, [summary, user?.id]);
+
+  useEffect(() => {
     if (!pending || pending.userId !== user?.id) return;
     let stopped = false;
     let timer: number;
     const deadline = Date.now() + 5 * 60_000;
+    let nextPixCheck = Date.now() + (checkVersion ? 0 : 8000);
     const check = async () => {
       const { data } = await supabase.from("classfy_memberships").select("checkout_id")
         .eq("subscriber_id", pending.userId).eq("checkout_id", pending.checkoutId)
         .is("superseded_at", null).gt("paid_until", new Date().toISOString()).maybeSingle();
       if (stopped) return;
       if (data) {
+        sessionStorage.removeItem("classfy.pix." + pending.userId);
         clearReferralClaim();
         setPending(null);
         setSelected(null);
         setSummary("Assinatura confirmada.");
         await refreshProfile();
       } else if (Date.now() < deadline) {
-        timer = window.setTimeout(check, 4000);
+        if (pending.automaticPix && Date.now() >= nextPixCheck) {
+          nextPixCheck = Date.now() + 20000;
+          await supabase.functions.invoke("classfy-asaas", {
+            body: { action: "confirm_pix", checkoutId: pending.checkoutId },
+          });
+        }
+        if (!stopped) timer = window.setTimeout(check, 4000);
       } else {
         setSummary("A confirmação ainda está pendente. Atualize a página antes de tentar pagar novamente.");
-        setPending(null);
+        if (!pending.automaticPix) setPending(null);
       }
     };
     void check();
     return () => { stopped = true; window.clearTimeout(timer); };
-  }, [pending, user?.id, refreshProfile]);
+  }, [pending, user?.id, checkVersion]);
 
   useEffect(() => {
     const [key, billing] = hash.slice(1).split("/");
@@ -162,8 +186,15 @@ export function PlanCards() {
           changePeriod={setPeriod} switchAccount={signOut}
           close={() => { setModal(null); setSelected(null); }}
           confirmed={summary === "Assinatura confirmada."}
-          pending={checkoutId => setPending({ checkoutId, userId: user.id })} />}
-        {asaas && !modal && pending && <p role="status">Aguardando confirmação do pagamento.</p>}
+          checkPayment={() => setCheckVersion(n => n + 1)}
+          pending={(checkoutId, automaticPix) => {
+            if (live && automaticPix) sessionStorage.setItem("classfy.pix." + user.id, checkoutId + ":" + (Date.now() + 3600000));
+            setPending({ checkoutId, userId: user.id, automaticPix: live && automaticPix });
+          }} />}
+        {asaas && !modal && pending && <div role="status">
+          <p>Conferindo o pagamento. Se você já pagou, não pague novamente.</p>
+          <button type="button" onClick={() => setCheckVersion(n => n + 1)}>Verificar pagamento</button>
+        </div>}
         {selected && (!asaas || !user) && !existingAccess && !profile?.membership && <form id="plan-checkout" className="plans-checkout plans-price-card" onSubmit={event => {
           event.preventDefault();
           if (!user) { navigate("/auth", { state: { from: "/planos#" + selected.id + "/" + period } }); return; }

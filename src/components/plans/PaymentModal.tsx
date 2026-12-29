@@ -13,11 +13,12 @@ type Props = {
   changePeriod: (period: BillingPeriod) => void;
   switchAccount: () => Promise<void>;
   close: () => void;
-  pending: (checkoutId: string) => void;
+  pending: (checkoutId: string, automaticPix: boolean) => void;
+  checkPayment: () => void;
   confirmed: boolean;
 };
 
-export function PaymentModal({ plan, period, email, changePeriod, switchAccount, close, pending, confirmed }: Props) {
+export function PaymentModal({ plan, period, email, changePeriod, switchAccount, close, pending, checkPayment, confirmed }: Props) {
   const annual = period === "annual";
   const [accepted, setAccepted] = useState(false);
   const [pix, setPix] = useState(false);
@@ -55,7 +56,7 @@ export function PaymentModal({ plan, period, email, changePeriod, switchAccount,
       form.reset();
       setSubmitted(true);
       setQr(result.qr);
-      pending(result.checkoutId);
+      pending(result.checkoutId, pix && !annual);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Confira os dados do pagamento.");
     } finally {
@@ -71,10 +72,11 @@ export function PaymentModal({ plan, period, email, changePeriod, switchAccount,
       </header>
       <DialogTitle>{confirmed ? "Assinatura confirmada" : submitted ? "Pagamento" : "Configure seu plano"}</DialogTitle>
       <DialogDescription className="sr-only">{plan.title} · {price} por {annual ? "ano" : "mês"}</DialogDescription>
-      {confirmed ? <p role="status"><Check /> Seu acesso ao {plan.title} está liberado.</p> : submitted ? <div className="payment-result">
+      {confirmed ? <p role="status"><Check /> Seu acesso ao {plan.title} está liberado. {plan.id === "standard" && <FounderBadge />} Atualizando seu perfil…</p> : submitted ? <div className="payment-result">
         <strong>{plan.title} · {price}</strong>
         {qr && <PixResult qr={qr} annual={annual} />}
-        <p role="status">Aguardando confirmação do Asaas.</p>
+        <p role="status">Se você já pagou, não pague novamente. Estamos verificando o pagamento.</p>
+        <button type="button" className="plans-button plans-button--dark" onClick={checkPayment}>Já paguei · Verificar pagamento</button>
       </div> : <form onSubmit={submit} autoComplete="off">
         <div className="payment-fields">
           <div className="payment-period" role="group" aria-label="Período de cobrança">
