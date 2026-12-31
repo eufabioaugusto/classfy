@@ -4723,6 +4723,7 @@ export type Database = {
       }
     }
     Functions: {
+      admin_active_plans: { Args: Record<PropertyKey, never>; Returns: { user_id: string; plan: string }[] }
       studio_set_access: {
         Args: { p_id: string; p_kind: string; p_access: string }
         Returns: string
@@ -5360,7 +5361,7 @@ export type Database = {
         | "deleted"
         | "missing"
       media_ingest_mode: "direct_provider" | "master_first"
-      plan_type: "free" | "pro" | "premium"
+      plan_type: "free" | "pro" | "premium" | "standard"
       withdraw_status: "pending" | "approved" | "paid" | "rejected"
     }
     CompositeTypes: {
@@ -5527,7 +5528,7 @@ export const Constants = {
         "missing",
       ],
       media_ingest_mode: ["direct_provider", "master_first"],
-      plan_type: ["free", "pro", "premium"],
+      plan_type: ["free", "pro", "premium", "standard"],
       withdraw_status: ["pending", "approved", "paid", "rejected"],
     },
   },

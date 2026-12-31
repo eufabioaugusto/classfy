@@ -49,6 +49,7 @@ import {
 import {
   publicationDraftService,
   type PublicationKind,
+  type PublicationVisibility,
   type StandalonePublicationDraft,
 } from "@/lib/studio/publication";
 import { AppShell, PageHeader } from "@/components/layout";
@@ -742,7 +743,7 @@ export default function StudioContents() {
     content: Content,
     option: AccessOption,
   ) => {
-    const visibility = option.id === "standard" || option.id === "plus" ? "pro" : option.id;
+    const visibility: PublicationVisibility = option.id === "standard" || option.id === "plus" ? "pro" : option.id;
     const minimumTier = option.id === "standard" || option.id === "plus" ? option.id : undefined;
     if (content.record_type === "draft") {
       if (!user || !content.draft_key)

@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { evaluateContentEntitlement } from "@/lib/access/contentEntitlement";
 
 interface ContentAccessParams {
+  minimumTier?: string | null;
   visibility?: "free" | "pro" | "premium" | "paid";
   contentId?: string;
   isPurchased?: boolean;
@@ -17,11 +18,12 @@ export function useContentAccess() {
   const [pendingContentId, setPendingContentId] = useState<string | null>(null);
   const [pendingContentPrice, setPendingContentPrice] = useState<number>(0);
 
-  const userPlan = profile?.plan || "free";
+  const userPlan = profile?.membership?.plan ?? profile?.plan ?? "free";
 
   const checkAccess = useCallback(
     async ({
       visibility = "free",
+      minimumTier,
       contentId,
       isPurchased = false,
     }: ContentAccessParams): Promise<boolean> => {
@@ -53,6 +55,7 @@ export function useContentAccess() {
 
       return evaluateContentEntitlement({
         visibility,
+        minimumTier,
         userPlan,
         isAuthenticated: true,
         isAdmin: role === "admin",
@@ -64,12 +67,14 @@ export function useContentAccess() {
   const checkAndHandleAccess = useCallback(
     async ({
       visibility = "free",
+      minimumTier,
       contentId,
       isPurchased = false,
       price = 0,
     }: ContentAccessParams & { price?: number }): Promise<boolean> => {
       const hasAccess = await checkAccess({
         visibility,
+        minimumTier,
         contentId,
         isPurchased,
       });

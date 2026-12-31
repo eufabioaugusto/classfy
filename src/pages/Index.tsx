@@ -392,7 +392,7 @@ export default function Index() {
                       <ModeBridgeCard
                         variant="focus-to-explore"
                         isLoggedIn={Boolean(user)}
-                        plan={currentPlan as "free" | "pro" | "premium"}
+                        plan={currentPlan as "free" | "standard" | "pro" | "premium"}
                         onAction={() => setMode(true)}
                       />
 
@@ -584,7 +584,7 @@ export default function Index() {
                       <ModeBridgeCard
                         variant="explore-to-focus"
                         isLoggedIn={Boolean(user)}
-                        plan={currentPlan as "free" | "pro" | "premium"}
+                        plan={currentPlan as "free" | "standard" | "pro" | "premium"}
                         onAction={() => setMode(false)}
                         className="cf2-home-mode-bridge"
                       />
@@ -604,7 +604,7 @@ export default function Index() {
 
                     <PremiumCollection
                       contents={premiumHomeContents}
-                      userPlan={currentPlan as "free" | "pro" | "premium"}
+                      userPlan={currentPlan as "free" | "standard" | "pro" | "premium"}
                       onContentClick={handleContentClick}
                       onUpgradeClick={handleUpgradeClick}
                       onPurchaseClick={handlePurchaseClick}

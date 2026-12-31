@@ -11,7 +11,7 @@ interface ContentSectionProps {
   loading?: boolean;
   aspectRatio?: "default" | "square" | "vertical";
   onContentClick: (content: any) => void;
-  userPlan?: "free" | "pro" | "premium";
+  userPlan?: "free" | "standard" | "pro" | "premium";
   onUpgradeClick?: (plan: "pro" | "premium", content: any) => void;
   onPurchaseClick?: (content: any) => void;
 }

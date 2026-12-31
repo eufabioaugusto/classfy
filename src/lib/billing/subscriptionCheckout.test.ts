@@ -15,6 +15,8 @@ describe('checkout web e identidade da conta', () => {
   it('perfil com plano vencido pode voltar ao checkout; plano vigente orienta gerenciamento', () => {
     expect(hasCurrentPaidPlan({ plan: 'premium', plan_expires_at: '2000-01-01T00:00:00Z' })).toBe(false);
     expect(hasCurrentPaidPlan({ plan: 'premium', plan_expires_at: '2099-01-01T00:00:00Z' })).toBe(true);
+    expect(hasCurrentPaidPlan({ plan: 'standard', plan_expires_at: '2099-01-01T00:00:00Z' })).toBe(true);
+    expect(hasCurrentPaidPlan({ plan: 'standard', plan_expires_at: '2000-01-01T00:00:00Z' })).toBe(false);
     expect(hasCurrentPaidPlan({ plan: 'free', plan_expires_at: null })).toBe(false);
   });
   it('recusa iniciar cobrança com dono diferente da sessão', async () => {

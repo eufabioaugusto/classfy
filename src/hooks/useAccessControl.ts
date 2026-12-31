@@ -15,6 +15,7 @@ interface AccessState {
 
 interface UseAccessControlProps {
   contentId?: string;
+  minimumTier?: string | null;
   visibility?: Visibility;
   price?: number;
   isCourse?: boolean;
@@ -35,6 +36,7 @@ export function useAccessControl() {
     async ({
       contentId,
       visibility = "free",
+      minimumTier,
       price = 0,
       isCourse = false,
       creatorId,
@@ -84,7 +86,7 @@ export function useAccessControl() {
           return newState;
         }
 
-        const userPlan = profile.plan || "free";
+        const userPlan = profile.membership?.plan ?? profile.plan ?? "free";
 
         // Handle paid content
         if (visibility === "paid" && contentId) {
@@ -117,6 +119,7 @@ export function useAccessControl() {
 
         const entitlement = evaluateContentEntitlement({
           visibility,
+        minimumTier,
           userPlan,
           isAuthenticated: true,
           isAdmin: role === "admin",
@@ -161,6 +164,6 @@ export function useAccessControl() {
     loading,
     checkAccess,
     checkCourseEnrollment,
-    userPlan: profile?.plan || "free",
+    userPlan: profile?.membership?.plan ?? profile?.plan ?? "free",
   };
 }

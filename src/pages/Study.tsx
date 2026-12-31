@@ -290,9 +290,10 @@ function StudyContent() {
     state: miniPlayerState,
   } = useMiniPlayer();
 
-  const currentPlan = (profile?.plan || "free") as "free" | "pro" | "premium";
-  const PLAYLIST_LIMITS: Record<"free" | "pro" | "premium", number> = {
+  const currentPlan = (profile?.plan || "free") as "free" | "standard" | "pro" | "premium";
+  const PLAYLIST_LIMITS: Record<"free" | "standard" | "pro" | "premium", number> = {
     free: 5,
+    standard: 50,
     pro: 50,
     premium: Infinity,
   };
@@ -1213,7 +1214,7 @@ function StudyContent() {
       const { data, error } = await supabase
         .from("contents")
         .select(
-          "id, title, file_url, content_type, duration_seconds, visibility, price, creator_id, views_count, created_at, tags, thumbnail_url, description, category_id, media_asset_id, video_provider, bunny_video_id, bunny_library_id, creator:profiles!creator_id(id, display_name, avatar_url, creator_channel_name, creator_channel_name)",
+          "id, title, file_url, content_type, duration_seconds, visibility, minimum_tier, price, creator_id, views_count, created_at, tags, thumbnail_url, description, category_id, media_asset_id, video_provider, bunny_video_id, bunny_library_id, creator:profiles!creator_id(id, display_name, avatar_url, creator_channel_name, creator_channel_name)",
         )
         .eq("id", contentId)
         .single();
@@ -1232,6 +1233,7 @@ function StudyContent() {
       const accessResult = await checkAccess({
         contentId: data.id,
         visibility: data.visibility as any,
+        minimumTier: data.minimum_tier,
         price: data.price,
         creatorId: data.creator_id,
       });
@@ -1729,6 +1731,7 @@ function StudyContent() {
                                                 content.required_plan
                                               }
                                               visibility={content.visibility}
+                                              minimum_tier={content.minimum_tier}
                                               price={content.price}
                                               is_free={content.is_free}
                                               relevanceScore={
@@ -1773,6 +1776,7 @@ function StudyContent() {
                                         }
                                         required_plan={content.required_plan}
                                         visibility={content.visibility}
+                                        minimum_tier={content.minimum_tier}
                                         price={content.price}
                                         is_free={content.is_free}
                                         relevanceScore={content.relevanceScore}
@@ -2944,6 +2948,7 @@ function StudyContent() {
                                                 content.required_plan
                                               }
                                               visibility={content.visibility}
+                                              minimum_tier={content.minimum_tier}
                                               price={content.price}
                                               is_free={content.is_free}
                                               relevanceScore={

@@ -178,7 +178,7 @@ export default function Conta() {
   const storeProvider = paidPlanActive && (profile?.entitlement_source === 'apple' || profile?.entitlement_source === 'google') ? profile.entitlement_source : null;
   const storeLabel = storeProvider === 'apple' ? 'App Store' : 'Google Play';
   const showStoreManagement = () => toast({ title: `Assinatura pela ${storeLabel}`, description: `Abra as assinaturas da ${storeLabel} para alterar ou cancelar o plano. Seu acesso é compartilhado com a web.` });
-  const effectivePlan = paidPlanActive && (profile?.plan === "premium" || profile?.plan === "pro") ? profile.plan : "free";
+  const effectivePlan = paidPlanActive ? profile?.plan ?? "free" : "free";
   const subscription = authProfile?.membership?.plan ?? effectivePlan;
   const planLabel = planTitle(subscription);
   const founderStar = authProfile?.badges?.includes("fundador") ? <FounderStar /> : null;
@@ -341,7 +341,7 @@ export default function Conta() {
         <AlertDialogContent className="rounded-2xl border-border bg-background text-foreground">
           <AlertDialogHeader>
             <AlertDialogTitle>Cancelar a renovação?</AlertDialogTitle>
-            <AlertDialogDescription>Você mantém o acesso ao {profile?.plan === "premium" ? "Premium" : "Pro"} até o fim do período já pago. Não haverá uma nova cobrança mensal.</AlertDialogDescription>
+            <AlertDialogDescription>Você mantém o acesso ao {planLabel} até o fim do período já pago. Não haverá uma nova cobrança mensal.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={busy}>Manter assinatura</AlertDialogCancel>
@@ -869,7 +869,7 @@ export default function Conta() {
                     <p className="account-v2__eyebrow">SEU PLANO</p>
                     <div className="account-v2__plan-title"><h3>{planLabel}</h3>{founderStar}<V2Badge variant={paidPlanActive ? "success" : "neutral"}>{paidPlanActive ? "Ativo" : "Gratuito"}</V2Badge></div>
                     {paidPlanActive && profile?.plan_expires_at && <p className="account-v2__plan-validity"><Clock aria-hidden="true" />Acesso até {new Date(profile.plan_expires_at).toLocaleDateString("pt-BR")}</p>}
-                    {!paidPlanActive && profile?.plan && profile.plan !== "free" && <p className="account-v2__plan-validity">O período do {profile.plan === "premium" ? "Premium" : "Pro"} terminou.</p>}
+                    {!paidPlanActive && profile?.plan && profile.plan !== "free" && <p className="account-v2__plan-validity">O período do {planTitle(profile.plan)} terminou.</p>}
                     {effectivePlan === "free" && profile?.plan === "free" && <p className="account-v2__plan-validity">Explore conteúdos gratuitos e comece a aprender.</p>}
                   </div>
                   <div className="account-v2__plan-management">
@@ -891,13 +891,13 @@ export default function Conta() {
                     <p className="plans-price-card__includes">O que está incluído</p>
                     <ul><li><Check size={16} /> Conteúdos gratuitos</li><li><Check size={16} /> Até 5 estudos com a Classy</li><li><Check size={16} /> 5 mensagens por estudo</li></ul>
                   </article>
-                  {(["pro", "premium"] as const).map((plan) => (
+                  {(["standard", "pro", "premium"] as const).map((plan) => (
                     <PlanOfferCard
                       key={plan}
                       plan={plan}
                       compact
-                      current={effectivePlan === plan}
-                      action={effectivePlan === plan ? null : <Button className="plans-button account-v2__plan-action" disabled={busy} onClick={() => handlePaidPlanAction(plan)}>{submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : effectivePlan === "premium" ? "Mudar para Pro" : effectivePlan === "pro" ? "Mudar para Premium" : `Escolher ${plan === "pro" ? "Pro" : "Premium"}`}</Button>}
+                      current={planLabel === planTitle(plan)}
+                      action={planLabel === planTitle(plan) ? null : <Button className="plans-button account-v2__plan-action" disabled={busy} onClick={() => plan === "standard" || subscription === "standard" || subscription === "fundador" ? navigate("/planos") : handlePaidPlanAction(plan)}>{submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : paidPlanActive ? `Mudar para ${planTitle(plan)}` : `Escolher ${planTitle(plan)}`}</Button>}
                     />
                   ))}
                 </div>
@@ -964,7 +964,7 @@ export default function Conta() {
                 </details>
 
                 {/* Cancel subscription for paid users */}
-                {(profile?.plan === "pro" || profile?.plan === "premium") && !storeProvider && (
+                {paidPlanActive && !authProfile?.membership && profile?.entitlement_source === "stripe" && !storeProvider && (
                   <div className="account-v2__cancel-renewal">
                     <div><h3>Renovação da assinatura</h3><p>Ao cancelar, você mantém o acesso até o fim do período já pago.</p></div>
                     <Button 

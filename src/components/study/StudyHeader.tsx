@@ -14,7 +14,7 @@ interface StudyHeaderProps {
   description?: string | null;
   messageCount: number;
   maxMessages: number;
-  plan: 'free' | 'pro' | 'premium';
+  plan: 'free' | 'standard' | 'pro' | 'premium';
   savedPlaylistsCount: number;
   compact?: boolean;
   onRename: () => void;

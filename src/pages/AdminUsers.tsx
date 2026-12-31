@@ -33,6 +33,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Users, Search, Shield, Crown, UserPlus, User as UserIcon } from "lucide-react";
+import { officialPlans, planTitle } from "@/config/officialPlans";
 import { PlanCrown } from "@/components/plans/PlanCrown";
 
 interface UserData {
@@ -40,6 +41,7 @@ interface UserData {
   display_name: string;
   avatar_url: string | null;
   plan: string;
+  activeSubscription?: boolean;
   creator_status: string;
   created_at: string;
   user_roles: Array<{ role: string }>;
@@ -47,7 +49,7 @@ interface UserData {
 }
 
 export default function AdminUsers() {
-  const { role } = useAuth();
+  const { role, user: currentUser, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
@@ -63,7 +65,7 @@ export default function AdminUsers() {
   const [createName, setCreateName] = useState("");
   const [createEmail, setCreateEmail] = useState("");
   const [createRole, setCreateRole] = useState<"user" | "creator" | "admin">("user");
-  const [createPlan, setCreatePlan] = useState<"free" | "pro" | "premium">("free");
+  const [createPlan, setCreatePlan] = useState<"free" | "standard" | "pro" | "premium">("free");
   const [createReason, setCreateReason] = useState("");
   const [createWalletAdjustment, setCreateWalletAdjustment] = useState("");
   const [creating, setCreating] = useState(false);
@@ -86,7 +88,15 @@ export default function AdminUsers() {
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      setUsers(data as any);
+      const memberships = await supabase.rpc("admin_active_plans");
+      if (memberships.error) throw memberships.error;
+      const plans = new Map(memberships.data.map(row => [row.user_id, row.plan]));
+      setUsers(data.map(user => ({
+        ...user,
+        wallets: Array.isArray(user.wallets) ? user.wallets : user.wallets ? [user.wallets] : null,
+        activeSubscription: plans.has(user.id),
+        plan: plans.get(user.id) ?? (user.plan_expires_at && Date.parse(user.plan_expires_at) <= Date.now() ? "free" : user.plan),
+      })));
     } catch (error: any) {
       toast({
         title: "Erro ao carregar usuários",
@@ -110,15 +120,16 @@ export default function AdminUsers() {
         toast({ title: "Selecione uma nova função ou plano", variant: "destructive" });
         return;
       }
-      const effectivePlan = newPlan as "free" | "pro" | "premium" | "";
+      const effectivePlan = (selectedUser.activeSubscription || newPlan === selectedUser.plan ? "" : newPlan) as "free" | "standard" | "pro" | "premium" | "";
       const { error: accessError } = await supabase.rpc("admin_update_user_access_v1", {
         p_user_id: selectedUser.id,
-        p_role: (newRole || null) as "user" | "creator" | "admin" | null,
+        p_role: (newRole === getPrimaryRole(selectedUser.user_roles) ? null : newRole || null) as "user" | "creator" | "admin" | null,
         p_plan: effectivePlan || null,
         p_plan_expires_at: !effectivePlan || effectivePlan === "free" ? null : new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
         p_reason: changeReason.trim(),
       });
       if (accessError) throw accessError;
+      if (currentUser?.id === selectedUser.id) await refreshProfile();
 
       toast({
         title: "Usuário atualizado!",
@@ -253,14 +264,17 @@ export default function AdminUsers() {
   const getPlanBadge = (plan: string) => {
     const colors = {
       free: "bg-gray-500",
+      standard: "bg-gray-100 text-gray-950 hover:bg-gray-100 [--standard-crown:#18191d]",
       pro: "border border-amber-200 bg-amber-50 text-amber-950 hover:bg-amber-50",
       premium: "border border-rose-200 bg-rose-50 text-rose-950 hover:bg-rose-50",
     };
 
+    if (plan === "fundador") plan = "standard";
+    if (plan === "plus") plan = "pro";
     return (
       <Badge className={colors[plan as keyof typeof colors] || "bg-gray-500"}>
-        {(plan === "pro" || plan === "premium") && <PlanCrown plan={plan} className="mr-1 h-3.5 w-3.5" />}
-        {plan.toUpperCase()}
+        {plan !== "free" && <PlanCrown plan={plan} className="mr-1 h-3.5 w-3.5" />}
+        {planTitle(plan)}
       </Badge>
     );
   };
@@ -311,7 +325,7 @@ export default function AdminUsers() {
             <div>
               <p className="text-sm text-muted-foreground">Creators</p>
               <p className="text-3xl font-bold">
-                {users.filter((u) => getPrimaryRole(u.user_roles) === "creator").length}
+                {users.filter((u) => u.user_roles.some(r => r.role === "creator")).length}
               </p>
             </div>
             <Shield className="w-10 h-10 text-purple-500" />
@@ -428,7 +442,7 @@ export default function AdminUsers() {
                       onClick={() => {
                         setSelectedUser(user);
                         setNewRole(getPrimaryRole(user.user_roles));
-                        setNewPlan(user.plan || "free");
+                        setNewPlan(user.activeSubscription ? "" : user.plan || "free");
                       }}
                     >
                       Editar
@@ -482,18 +496,19 @@ export default function AdminUsers() {
 
             <div className="space-y-2">
               <Label htmlFor="plan">Novo Plano</Label>
-              <Select value={newPlan} onValueChange={setNewPlan}>
+              <Select value={newPlan} onValueChange={setNewPlan} disabled={selectedUser?.activeSubscription}>
                 <SelectTrigger>
                   <SelectValue placeholder="Selecione um plano" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="free">Free</SelectItem>
-                  <SelectItem value="pro">Pro</SelectItem>
-                  <SelectItem value="premium">Premium</SelectItem>
+                  {officialPlans.map(({ id, title }) => (
+                    <SelectItem key={id} value={id === "plus" ? "pro" : id}>{title}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">
-                Planos Pro/Premium terão validade de 1 ano a partir de agora.
+                {selectedUser?.activeSubscription ? "Plano gerenciado pela assinatura ativa." : "Os planos pagos concedidos aqui têm validade de 1 ano."}
               </p>
             </div>
 
@@ -523,7 +538,7 @@ export default function AdminUsers() {
             >
               Cancelar
             </Button>
-            <Button onClick={handleSaveChanges} disabled={processing || !changeReason.trim() || (!newRole && !newPlan)}>
+            <Button onClick={handleSaveChanges} disabled={processing || !changeReason.trim() || (newRole === getPrimaryRole(selectedUser?.user_roles ?? []) && (!newPlan || newPlan === selectedUser?.plan))}>
               Salvar Alterações
             </Button>
           </DialogFooter>
@@ -567,15 +582,16 @@ export default function AdminUsers() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="create-user-plan">Plano inicial</Label>
-              <Select value={createPlan} onValueChange={(value: "free" | "pro" | "premium") => setCreatePlan(value)}>
+              <Select value={createPlan} onValueChange={(value: "free" | "standard" | "pro" | "premium") => setCreatePlan(value)}>
                 <SelectTrigger id="create-user-plan"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="free">Free</SelectItem>
-                  <SelectItem value="pro">Pro</SelectItem>
-                  <SelectItem value="premium">Premium</SelectItem>
+                  {officialPlans.map(({ id, title }) => (
+                    <SelectItem key={id} value={id === "plus" ? "pro" : id}>{title}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">Planos Pro/Premium terão validade de 1 ano a partir de agora.</p>
+              <p className="text-xs text-muted-foreground">Os planos pagos concedidos aqui têm validade de 1 ano.</p>
             </div>
             <div className="space-y-2 border-t pt-4">
               <Label htmlFor="create-user-wallet">Ajuste inicial da carteira (R$)</Label>

@@ -13,7 +13,7 @@ export class SubscriptionCheckoutError extends Error {}
 
 /** Routing hint only; the server still verifies the subscription before charging or granting access. */
 export function hasCurrentPaidPlan(profile: { plan: string; plan_expires_at?: string | null } | null | undefined) {
-  return !!profile && ['pro', 'premium'].includes(profile.plan)
+  return !!profile && ['standard', 'pro', 'premium'].includes(profile.plan)
     && (!profile.plan_expires_at || Date.parse(profile.plan_expires_at) > Date.now());
 }
 

@@ -4,7 +4,7 @@ import { PlanOfferCard } from "@/components/plans/PlanOfferCard";
 
 interface UpgradePromptCardProps {
   userName?: string;
-  currentPlan: "free" | "pro" | "premium";
+  currentPlan: "free" | "standard" | "pro" | "premium";
   messageCount: number;
   maxMessages: number;
 }
@@ -12,7 +12,7 @@ interface UpgradePromptCardProps {
 export function UpgradePromptCard({ userName = "você", currentPlan, messageCount, maxMessages }: UpgradePromptCardProps) {
   const navigate = useNavigate();
   const firstName = userName.trim().split(" ")[0] || "você";
-  const plans = currentPlan === "free" ? (["pro", "premium"] as const) : (["premium"] as const);
+  const plans = currentPlan === "free" ? (["standard", "pro", "premium"] as const) : (["premium"] as const);
 
   return (
     <section className="study-upgrade" aria-labelledby="study-upgrade-title">
@@ -25,7 +25,7 @@ export function UpgradePromptCard({ userName = "você", currentPlan, messageCoun
         </div>
       </div>
       <div className={`study-upgrade__cards${plans.length === 1 ? " study-upgrade__cards--single" : ""}`}>
-        {plans.map((plan) => <PlanOfferCard key={plan} plan={plan} compact action={<button type="button" className={`plans-button ${plan === "premium" ? "plans-button--red" : "plans-button--dark"}`} onClick={() => navigate("/planos")}>Ver plano {plan === "pro" ? "Pro" : "Premium"} <ArrowRight size={16} /></button>} />)}
+        {plans.map((plan) => <PlanOfferCard key={plan} plan={plan} compact action={<button type="button" className={`plans-button ${plan === "premium" ? "plans-button--red" : "plans-button--dark"}`} onClick={() => navigate("/planos")}>Ver plano {plan === "standard" ? "Standard" : plan === "pro" ? "Pro" : "Premium"} <ArrowRight size={16} /></button>} />)}
       </div>
       <p className="study-upgrade__footnote">Valores mensais · Cancele quando quiser</p>
     </section>

@@ -25,7 +25,7 @@ interface ContentCardProps {
   lessonCount?: number;
   isFree?: boolean;
   price?: number;
-  requiredPlan?: "free" | "pro" | "premium";
+  requiredPlan?: "free" | "standard" | "pro" | "premium";
   views?: number;
   contentType?: "video" | "course";
   content?: any;
@@ -35,7 +35,7 @@ interface ContentCardProps {
   isPurchased?: boolean;
   onPurchaseClick?: () => void;
   aspectRatio?: "default" | "square" | "vertical";
-  userPlan?: "free" | "pro" | "premium";
+  userPlan?: "free" | "standard" | "pro" | "premium";
   onUpgradeClick?: (plan: "pro" | "premium") => void;
   isBoosted?: boolean;
   visualVariant?: "legacy" | "v2";

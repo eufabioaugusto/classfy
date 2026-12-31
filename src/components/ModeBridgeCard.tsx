@@ -2,7 +2,7 @@ import { ArrowRight, Compass, Sparkles, Target } from "lucide-react";
 import { founderOffer, formatBRL } from "@/config/officialPlans";
 import { cn } from "@/lib/utils";
 
-type UserPlan = "free" | "pro" | "premium";
+type UserPlan = "free" | "standard" | "pro" | "premium";
 
 interface ModeBridgeCardProps {
   variant: "explore-to-focus" | "focus-to-explore";
@@ -43,7 +43,7 @@ function getBridgeContent(
       };
     }
 
-    if (plan === "pro") {
+    if (plan === "pro" || plan === "standard") {
       return {
         planLabel: "Plano Premium com mais profundidade",
         title: "Deixe a Classy montar seu foco de estudo.",
@@ -78,7 +78,7 @@ function getBridgeContent(
     };
   }
 
-  if (plan === "pro") {
+  if (plan === "pro" || plan === "standard") {
     return {
       planLabel: "Veja o catálogo antes de aprofundar",
       title: "Explore creators e conteúdos antes de definir o foco.",

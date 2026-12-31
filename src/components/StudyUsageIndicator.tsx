@@ -7,7 +7,7 @@ import { useNavigate } from "react-router-dom";
 interface StudyUsageIndicatorProps {
   messageCount: number;
   maxMessages: number;
-  plan: 'free' | 'pro' | 'premium';
+  plan: 'free' | 'standard' | 'pro' | 'premium';
   compact?: boolean;
 }
 

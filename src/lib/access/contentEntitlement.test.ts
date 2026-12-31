@@ -19,6 +19,13 @@ describe("oferta de lançamento", () => {
 });
 
 describe("controle de acesso a conteúdo", () => {
+  it.each(["standard", "fundador"])("limita %s às masterclasses Standard", userPlan => {
+    const account = { userPlan, isAuthenticated: true };
+    expect(evaluateContentEntitlement({ ...account, visibility: "pro", minimumTier: "standard" }).hasAccess).toBe(true);
+    expect(evaluateContentEntitlement({ ...account, visibility: "pro", minimumTier: "plus" }).hasAccess).toBe(false);
+    expect(evaluateContentEntitlement({ ...account, visibility: "premium" }).hasAccess).toBe(false);
+  });
+
   it("bloqueia conteúdo Pro para conta Free", () => {
     expect(
       evaluateContentEntitlement({

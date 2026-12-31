@@ -10,7 +10,7 @@ export interface Study {
   description: string | null;
   main_topic: string | null;
   status: 'active' | 'archived';
-  plan_at_creation: 'free' | 'pro' | 'premium';
+  plan_at_creation: 'free' | 'standard' | 'pro' | 'premium';
   created_at: string;
   last_activity_at: string;
   message_count: number;
@@ -34,8 +34,9 @@ export interface StudyPlanLimits {
 }
 
 // Fallback until limits are loaded from the DB source of truth
-export const PLAN_LIMITS: Record<'free' | 'pro' | 'premium', StudyPlanLimits> = {
+export const PLAN_LIMITS: Record<'free' | 'standard' | 'pro' | 'premium', StudyPlanLimits> = {
   free: { studies: 5, messages: 5, deviations: 3 },
+  standard: { studies: 50, messages: 30, deviations: 20 },
   pro: { studies: 50, messages: 30, deviations: 20 },
   premium: { studies: Number.POSITIVE_INFINITY, messages: Number.POSITIVE_INFINITY, deviations: Number.POSITIVE_INFINITY },
 };
@@ -85,7 +86,7 @@ export function useStudies() {
         return;
       }
 
-      if (cancelled) return;
+      if (cancelled || typeof data !== "object" || Array.isArray(data)) return;
 
       setResolvedLimits({
         studies: normalizeLimitValue(

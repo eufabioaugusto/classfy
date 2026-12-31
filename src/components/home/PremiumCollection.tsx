@@ -2,7 +2,7 @@ import { ContentCard } from "@/components/ContentCard";
 
 interface PremiumCollectionProps {
   contents: any[];
-  userPlan: "free" | "pro" | "premium";
+  userPlan: "free" | "standard" | "pro" | "premium";
   onContentClick: (content: any) => void;
   onUpgradeClick: (plan: "pro" | "premium", content: any) => void;
   onPurchaseClick: (content: any) => void;

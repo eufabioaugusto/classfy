@@ -10,7 +10,7 @@ import { useRewardLedgerSync } from "@/hooks/useRewardLedgerSync";
 import { getSafeErrorPayload, logAppEvent } from "@/lib/appLogger";
 
 type AppRole = 'user' | 'creator' | 'admin';
-type PlanType = 'free' | 'pro' | 'premium';
+type PlanType = 'free' | 'standard' | 'pro' | 'premium';
 type CreatorStatus = 'none' | 'pending' | 'approved' | 'rejected';
 
 interface UserProfile {

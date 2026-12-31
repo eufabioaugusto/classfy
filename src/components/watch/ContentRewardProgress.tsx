@@ -436,7 +436,7 @@ export function ContentRewardProgress({
             })
           : null;
       const plan =
-        profile?.plan === "pro" || profile?.plan === "premium"
+        profile?.plan === "standard" ? "pro" : profile?.plan === "pro" || profile?.plan === "premium"
           ? profile.plan
           : "free";
       const configuredMultiplier = Number(

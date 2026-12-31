@@ -50,7 +50,7 @@ export function CourseRewardProgress({ courseId, creatorId, lessonId, lessonIds,
         ]);
         for (const result of [events, progress, config, settings]) if (result.error) throw result.error;
         const economicSettings = settings.data as { user_points_multipliers?: Record<string, number> } | null;
-        const multiplier = Number(economicSettings?.user_points_multipliers?.[profile?.plan || "free"] ?? 1);
+        const multiplier = Number(economicSettings?.user_points_multipliers?.[profile?.plan === "standard" ? "pro" : profile?.plan || "free"] ?? 1);
         if (!cancelled) {
           setSummary(buildCourseRewardSummary({
             events: events.data || [], progress: progress.data || [], configs: config.data || [],

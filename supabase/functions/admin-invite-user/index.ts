@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
       return json({ error: "Informe nome e email válidos." }, 400);
     }
     if (!["user", "creator", "admin"].includes(role) ||
-      !["free", "pro", "premium"].includes(plan)) {
+      !["free", "standard", "pro", "premium"].includes(plan)) {
       return json({ error: "Selecione uma função e um plano válidos." }, 400);
     }
     if (!reason || reason.length > 500) return json({ error: "Informe o motivo do cadastro (até 500 caracteres)." }, 400);

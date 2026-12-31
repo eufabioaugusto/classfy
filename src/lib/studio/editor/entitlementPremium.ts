@@ -2,7 +2,7 @@ import { supabase } from '@/integrations/supabase/client';
 
 export type StudioPremiumProfile = {
   id: string;
-  plan: 'free' | 'pro' | 'premium';
+  plan: 'free' | 'standard' | 'pro' | 'premium';
   plan_expires_at: string | null;
   entitlement_source: string;
   subscription_status: string;
@@ -11,7 +11,7 @@ export type StudioPremiumProfile = {
 };
 export type StudioPremiumAccess = {
   canUseScenes: boolean;
-  effectivePlan: 'free' | 'pro' | 'premium';
+  effectivePlan: 'free' | 'standard' | 'pro' | 'premium';
   expiresAt: number | null;
   reason: 'active' | 'inactive' | 'expired' | 'unknown';
 };
@@ -27,7 +27,7 @@ const expiry = (value: string | null | undefined) => {
 /** Mirrors the existing subscription entitlement rules; an admin role is not a plan. */
 export function studioPremiumAccess(profile: StudioPremiumProfile | null | undefined, now = Date.now()): StudioPremiumAccess {
   const denied = (reason: StudioPremiumAccess['reason']): StudioPremiumAccess => ({ canUseScenes: false, effectivePlan: 'free', expiresAt: null, reason });
-  if (!profile || !Number.isFinite(now) || !['free', 'pro', 'premium'].includes(profile.plan)
+  if (!profile || !Number.isFinite(now) || !['free', 'standard', 'pro', 'premium'].includes(profile.plan)
     || !['free', 'stripe', 'admin', 'legacy', 'apple', 'google'].includes(profile.entitlement_source)) return denied('unknown');
   if (profile.plan === 'free' || profile.entitlement_source === 'free') return denied('inactive');
   // A current administrative grant is independent from Stripe status, just as

@@ -127,7 +127,8 @@ export function PlanCards() {
           {officialPlans.map((plan, index) => {
             const standard = plan.id === "standard";
             const premium = plan.id === "premium";
-            const current = profile?.membership?.plan === plan.id || (standard && profile?.membership?.plan === "fundador");
+            const currentPlan = profile?.membership?.plan ?? (existingAccess ? profile?.plan : "free");
+            const current = currentPlan === plan.id || (standard && currentPlan === "fundador") || (plan.id === "plus" && currentPlan === "pro");
             const devices = deviceLimits[index];
             const features = [
               { text: `Acesso em ${devices} ${devices === 1 ? "dispositivo" : "dispositivos"}`, included: true },
@@ -158,7 +159,7 @@ export function PlanCards() {
                 <button type="button" id={"choose-" + plan.id} disabled={busy || !!pending || !!existingAccess || (!!profile?.membership && !current)}
                   className={`plans-button plans-button--${premium ? "red" : "dark"}`}
                   onClick={() => current ? document.getElementById("plan-checkout")?.scrollIntoView({ block: "center" }) : choose(plan)}>
-                  {current ? "Gerenciar assinatura" : "Escolher " + plan.title}
+                  {current ? existingAccess ? "Seu plano" : "Gerenciar assinatura" : "Escolher " + plan.title}
                 </button>
               </article>
             );

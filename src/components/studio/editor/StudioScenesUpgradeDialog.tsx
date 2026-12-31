@@ -70,9 +70,9 @@ export function StudioScenesUpgradeDialog({ open, onOpenChange, owner, entitleme
     } finally { if (operation.current === current) { operation.current = null; if (isCurrent()) setBusy(false); else if (live.current.mounted && live.current.owner === owner) setBusy(false); } }
   };
   const access = studioPremiumAccess(entitlement.profile);
-  const plan = entitlement.loading ? 'Confirmando plano…' : entitlement.error || !entitlement.profile ? 'Plano ainda não confirmado' : access.effectivePlan === 'premium' ? 'Premium' : access.effectivePlan === 'pro' ? 'Pro' : 'Free';
+  const plan = entitlement.loading ? 'Confirmando plano…' : entitlement.error || !entitlement.profile ? 'Plano ainda não confirmado' : access.effectivePlan === 'premium' ? 'Premium' : access.effectivePlan === 'standard' ? 'Standard' : access.effectivePlan === 'pro' ? 'Pro' : 'Free';
   const manage = entitlement.profile?.entitlement_source === 'stripe' && entitlement.profile.plan === 'premium' && !!entitlement.profile.stripe_subscription_id;
-  const actionLabel = manage ? 'Gerenciar assinatura' : access.effectivePlan === 'pro' ? 'Mudar para Premium' : 'Ativar Premium';
+  const actionLabel = manage ? 'Gerenciar assinatura' : access.effectivePlan !== 'free' ? 'Mudar para Premium' : 'Ativar Premium';
   return <Dialog.Root open={open} onOpenChange={onOpenChange}>
     <Dialog.Portal container={portal}>
       <Dialog.Overlay className="sce-upgrade-overlay" />

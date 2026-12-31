@@ -5,7 +5,7 @@ import { PlanCrown } from "./PlanCrown";
 import "@/styles/plans-v2.css";
 
 interface PlanOfferCardProps {
-  plan: PaidPlan;
+  plan: PaidPlan | "standard";
   current?: boolean;
   compact?: boolean;
   action?: ReactNode;

@@ -2,7 +2,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Play, Heart, Bookmark, Clock, Lock } from "lucide-react";
-import { minimumPlan } from "@/config/officialPlans";
+import { minimumPlan, planTitle } from "@/config/officialPlans";
 import { PlanCrown } from "@/components/plans/PlanCrown";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,7 +20,7 @@ interface ChatContentCardProps {
   thumbnail_url?: string;
   content_type: "aula" | "short" | "podcast";
   duration_minutes?: number;
-  required_plan?: "free" | "pro" | "premium";
+  required_plan?: "free" | "standard" | "pro" | "premium";
   creator_id?: string;
   minimum_tier?: string | null;
   visibility?: "free" | "pro" | "premium" | "paid";
@@ -325,7 +325,7 @@ export const ChatContentCard = ({
               <Badge
                 className={`${getPlanBadgeColor(required_plan)} backdrop-blur-md text-white text-[10px] font-medium px-2 py-0.5 shadow-md`}
               >
-                {required_plan.toUpperCase()}
+                {planTitle(minimumPlan(visibility, minimum_tier)).toUpperCase()}
               </Badge>
             )}
           </div>

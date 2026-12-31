@@ -1,6 +1,14 @@
 export type PaidPlan = "pro" | "premium";
 
 export const PLAN_OFFERS = {
+  standard: {
+    title: "Standard",
+    price: "9,90",
+    description: "Acesso às masterclasses Standard.",
+    intro: "Para começar a aprender na Classfy.",
+    features: ["Acesso em 1 dispositivo", "Vídeos sem anúncios", "Masterclasses Standard"],
+    label: "STANDARD",
+  },
   pro: {
     title: "Pro",
     price: "19,90",
