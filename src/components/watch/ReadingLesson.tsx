@@ -71,7 +71,7 @@ export function ReadingLesson({ lesson, cover, hero, position = 70, canReadModul
             {url && <a href={url.href} target="_blank" rel="noopener noreferrer">
               Abrir fonte oficial <ArrowUpRight size={20} />
             </a>}
-            {url && <small>{url.hostname} · Abre em outra aba</small>}
+            {url && <small>Fonte: {url.hostname}</small>}
           </div>
         </header>
         <ReadingCopy description={lesson.description} text={text} />
