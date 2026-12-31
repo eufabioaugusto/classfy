@@ -255,7 +255,7 @@ function StudioPlanCrown({ plan }: { plan: string }) {
   return (
     <span className="grid size-6 shrink-0 place-items-center rounded-full bg-gray-100 [--standard-crown:#18191d]">
       {plan === "free" ? (
-        <Crown aria-hidden="true" size={16} fill="currentColor" strokeWidth={1.8} color="#16865a" />
+        <Crown aria-hidden="true" size={16} fill="currentColor" strokeWidth={1.8} style={{ color: "#16865a" }} />
       ) : (
         <PlanCrown plan={plan} size={16} />
       )}
