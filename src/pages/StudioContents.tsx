@@ -1033,7 +1033,7 @@ export default function StudioContents() {
                           onClick={() => void changeSelectedVisibility(option)}
                         >
                           {option.id !== "free" && (
-                            <span className="grid size-6 place-items-center rounded-full bg-gray-100">
+                            <span className="grid size-6 place-items-center rounded-full bg-gray-100 [--standard-crown:#18191d]">
                               <PlanCrown plan={option.id} size={16} />
                             </span>
                           )}
