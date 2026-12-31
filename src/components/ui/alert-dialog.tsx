@@ -31,9 +31,10 @@ const AlertDialogContent = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content> & {
     overlayClassName?: string;
+    portalContainer?: HTMLElement;
   }
->(({ className, overlayClassName: customOverlayClassName, ...props }, ref) => (
-  <AlertDialogPortal>
+>(({ className, overlayClassName: customOverlayClassName, portalContainer, ...props }, ref) => (
+  <AlertDialogPortal container={portalContainer}>
     <AlertDialogOverlay className={customOverlayClassName} />
     <AlertDialogPrimitive.Content
       ref={ref}

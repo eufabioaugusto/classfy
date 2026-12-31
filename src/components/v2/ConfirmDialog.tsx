@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { Trash2, type LucideIcon } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,7 +25,11 @@ interface V2ConfirmDialogProps {
   isWorking?: boolean;
   confirmDisabled?: boolean;
   tone?: "danger" | "accent";
-  layer?: "default" | "nested";
+  layer?: "default" | "nested" | "editor";
+  icon?: LucideIcon;
+  portalContainer?: HTMLElement;
+  restoreFocus?: HTMLElement | null;
+  onEscape?: () => void;
   onConfirm: () => void | Promise<void>;
 }
 
@@ -44,6 +48,10 @@ export function V2ConfirmDialog({
   confirmDisabled = false,
   tone = "danger",
   layer = "default",
+  icon: Icon = Trash2,
+  portalContainer,
+  restoreFocus,
+  onEscape,
   onConfirm,
 }: V2ConfirmDialogProps) {
   return (
@@ -57,13 +65,26 @@ export function V2ConfirmDialog({
         className={cn(
           "cf-v2 cf2-confirm-dialog",
           layer === "nested" && "z-[101]",
+          layer === "editor" && "z-[171]",
         )}
-        overlayClassName={layer === "nested" ? "z-[100]" : undefined}
+        overlayClassName={layer === "editor" ? "z-[170]" : layer === "nested" ? "z-[100]" : undefined}
+        portalContainer={portalContainer}
+        onKeyDownCapture={event => {
+          if (event.key !== "Escape" || !onEscape) return;
+          event.preventDefault();
+          event.stopPropagation();
+          onEscape();
+        }}
+        onCloseAutoFocus={event => {
+          if (!restoreFocus?.isConnected) return;
+          event.preventDefault();
+          restoreFocus.focus({ preventScroll: true });
+        }}
         data-tone={tone}
       >
         <div className="cf2-confirm-dialog__top">
           <span className="cf2-confirm-dialog__icon" aria-hidden="true">
-            <Trash2 />
+            <Icon />
           </span>
           <AlertDialogHeader className="cf2-confirm-dialog__header">
             <AlertDialogTitle>{title}</AlertDialogTitle>

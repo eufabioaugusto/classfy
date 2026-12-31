@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import * as AlertDialog from '@radix-ui/react-alert-dialog';
+import { V2ConfirmDialog } from '@/components/v2/ConfirmDialog';
 import { LogOut, Trash2, TriangleAlert } from 'lucide-react';
-import '@/styles/studio-dialog.css';
+import '@/styles/classfy-v2.css';
 
 export type StudioConfirmationOptions = {
   title: string;
@@ -25,25 +25,21 @@ export function StudioConfirmationDialog({ options, trigger, onResolve }: {
     return () => document.removeEventListener('fullscreenchange', update);
   }, []);
   const Icon = options?.icon === 'exit' ? LogOut : options?.icon === 'discard' ? TriangleAlert : Trash2;
-  return <AlertDialog.Root open={!!options} onOpenChange={open => { if (!open) onResolve(false); }}>
-    <AlertDialog.Portal container={container ?? undefined}>
-      <AlertDialog.Overlay className="se-confirmation-overlay" />
-      <AlertDialog.Content className="se-confirmation" data-tone={options?.tone ?? 'danger'} onKeyDownCapture={event => {
-        // Cancel immediately from the focused content, even before Radix's
-        // document-level layer effect has registered a newly opened dialog.
-        if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onResolve(false); }
-      }} onCloseAutoFocus={event => {
-        const element = restoreFocus.current;
-        if (element?.isConnected) { event.preventDefault(); element.focus({ preventScroll: true }); }
-      }}>
-        <div className="se-confirmation-icon" aria-hidden="true"><Icon size={23} strokeWidth={1.7} /></div>
-        <AlertDialog.Title className="se-confirmation-title">{options?.title}</AlertDialog.Title>
-        <AlertDialog.Description className="se-confirmation-description">{options?.description}</AlertDialog.Description>
-        <div className="se-confirmation-actions">
-          <AlertDialog.Cancel className="se-confirmation-cancel" onClick={() => onResolve(false)}>{options?.cancelLabel ?? 'Cancelar'}</AlertDialog.Cancel>
-          <AlertDialog.Action className="se-confirmation-accept" onClick={() => onResolve(true)}>{options?.confirmLabel}</AlertDialog.Action>
-        </div>
-      </AlertDialog.Content>
-    </AlertDialog.Portal>
-  </AlertDialog.Root>;
+  return (
+    <V2ConfirmDialog
+      open={Boolean(options)}
+      onOpenChange={open => { if (!open) onResolve(false); }}
+      title={options?.title ?? ""}
+      description={options?.description ?? ""}
+      confirmLabel={options?.confirmLabel ?? ""}
+      cancelLabel={options?.cancelLabel}
+      tone={options?.tone}
+      icon={Icon}
+      layer="editor"
+      portalContainer={container instanceof HTMLElement ? container : undefined}
+      restoreFocus={restoreFocus.current}
+      onEscape={() => onResolve(false)}
+      onConfirm={() => onResolve(true)}
+    />
+  );
 }

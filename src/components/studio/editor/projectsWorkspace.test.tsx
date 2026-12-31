@@ -65,7 +65,7 @@ describe('galeria desktop de projetos reais', () => {
     let resolve!: () => void;
     storage.remove.mockImplementation(() => new Promise<void>(accept => { resolve = accept; }));
     await mount(); await click('Opções de Aula local'); await click('Excluir');
-    const approve = document.querySelector('[role="alertdialog"] .se-confirmation-accept') as HTMLButtonElement;
+    const approve = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')).find(button => button.textContent === "Excluir projeto")!;
     await act(async () => { approve.click(); approve.click(); });
     expect(storage.remove.mock.calls).toEqual([['owner', 'project']]);
     expect((host.querySelector('[aria-label="Editar Aula local"]') as HTMLButtonElement).disabled).toBe(true);
@@ -76,7 +76,7 @@ describe('galeria desktop de projetos reais', () => {
   it('trocar a conta cancela o diálogo e um botão antigo não apaga dados da conta nova', async () => {
     const renderOwner = async (owner: string) => act(async () => root.render(<MemoryRouter><StudioProjectsWorkspace owner={owner} /><Location /></MemoryRouter>));
     await renderOwner('first'); await click('Opções de Aula local'); await click('Excluir');
-    const staleApprove = document.querySelector('[role="alertdialog"] .se-confirmation-accept') as HTMLButtonElement;
+    const staleApprove = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')).find(button => button.textContent === "Excluir projeto")!;
     await renderOwner('second'); await act(async () => staleApprove.click());
     expect(storage.remove).not.toHaveBeenCalled(); expect(document.querySelector('[role="alertdialog"]')).toBeNull();
     expect((host.querySelector('[aria-label="Opções de Aula local"]') as HTMLButtonElement).disabled).toBe(false);
@@ -88,7 +88,7 @@ describe('galeria desktop de projetos reais', () => {
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => visibility });
     try {
       await mount(); await click('Opções de Aula local'); await click('Excluir');
-      const approve = document.querySelector('[role="alertdialog"] .se-confirmation-accept') as HTMLButtonElement;
+      const approve = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')).find(button => button.textContent === "Excluir projeto")!;
       await act(async () => { approve.click(); visibility = 'hidden'; });
       expect(storage.remove).not.toHaveBeenCalled(); expect(host.querySelector('.se-project-card')).toBeTruthy();
     } finally { delete (document as unknown as { visibilityState?: DocumentVisibilityState }).visibilityState; }

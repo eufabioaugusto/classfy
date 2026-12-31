@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { V2ConfirmDialog } from "@/components/v2/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Loader2, Target, Users, DollarSign, Calendar, Receipt, AlertTriangle } from "lucide-react";
+import { LogOut, Loader2, Target, Users, DollarSign, Calendar, Receipt, AlertTriangle } from "lucide-react";
 import { LocationInputMapbox } from "@/components/LocationInputMapbox";
 import { LocationMapView } from "@/components/LocationMapView";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -126,22 +126,17 @@ export const BoostModal = ({ open, onOpenChange, contentId, contentTitle, itemTy
 
   return (
     <>
-      <AlertDialog open={showExitConfirm} onOpenChange={setShowExitConfirm}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Deseja sair?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Você perderá todo o progresso do seu boost. Tem certeza que deseja sair?
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmExit}>
-              Sim, sair
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <V2ConfirmDialog
+        open={showExitConfirm}
+        onOpenChange={setShowExitConfirm}
+        title="Sair da configuração do boost?"
+        description="As alterações feitas nesta configuração serão perdidas."
+        cancelLabel="Continuar editando"
+        confirmLabel="Sair"
+        icon={LogOut}
+        layer="nested"
+        onConfirm={handleConfirmExit}
+      />
 
       <Dialog open={open} onOpenChange={handleCloseAttempt}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">

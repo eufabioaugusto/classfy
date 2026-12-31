@@ -11,7 +11,7 @@ import { GlobalLoader } from "@/components/GlobalLoader";
 import { CreatorTemplate } from "@/components/templates";
 import { StudioMetricCard } from "@/components/studio/StudioMetricCard";
 import { StudioNavigation } from "@/components/studio/StudioNavigation";
-import { V2Button, V2Card, V2EmptyState, V2SectionHeader, V2Skeleton } from "@/components/v2";
+import { V2Button, V2Card, V2ConfirmDialog, V2EmptyState, V2SectionHeader, V2Skeleton } from "@/components/v2";
 import "@/styles/studio-v2.css";
 
 type Boost = {
@@ -47,6 +47,8 @@ export default function StudioBoosts() {
   const { user, role, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [boosts, setBoosts] = useState<Boost[]>([]);
+  const [cancelTarget, setCancelTarget] = useState<Boost | null>(null);
+  const [canceling, setCanceling] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const loadBoosts = useCallback(async () => {
@@ -106,16 +108,20 @@ export default function StudioBoosts() {
     }
   };
 
-  const handleCancelBoost = async (boostId: string) => {
-    if (!window.confirm("Cancelar este boost? Esta ação não pode ser desfeita.")) return;
+  const handleCancelBoost = async () => {
+    if (!cancelTarget || canceling) return;
+    setCanceling(true);
     try {
-      const { error } = await supabase.from("boosts").delete().eq("id", boostId);
+      const { error } = await supabase.from("boosts").delete().eq("id", cancelTarget.id).eq("status", "pending_payment").select("id").single();
       if (error) throw error;
+      setCancelTarget(null);
       toast.success("Boost cancelado.");
       await loadBoosts();
     } catch (error) {
       console.error("Error cancelling boost:", error);
       toast.error("Não foi possível cancelar o boost.");
+    } finally {
+      setCanceling(false);
     }
   };
 
@@ -179,7 +185,7 @@ export default function StudioBoosts() {
                         {(boost.start_date || boost.end_date) && <p className="studio-boost-card__objective">{boost.start_date ? `De ${format(new Date(boost.start_date), "dd MMM", { locale: ptBR })}` : ""}{boost.end_date ? ` até ${format(new Date(boost.end_date), "dd MMM", { locale: ptBR })}` : ""}</p>}
                         <div className="studio-boost-card__footer">
                           <div><span>Investimento total</span><strong>{formatMoney(total)}</strong></div>
-                          {boost.status === "pending_payment" && <div className="flex gap-2"><V2Button size="sm" leadingIcon={<CreditCard className="h-3.5 w-3.5" />} onClick={() => void handleRetryPayment(boost)}>Pagar</V2Button><V2Button variant="danger" size="icon" aria-label="Cancelar boost" onClick={() => void handleCancelBoost(boost.id)}><Trash2 className="h-4 w-4" /></V2Button></div>}
+                          {boost.status === "pending_payment" && <div className="flex gap-2"><V2Button size="sm" leadingIcon={<CreditCard className="h-3.5 w-3.5" />} onClick={() => void handleRetryPayment(boost)}>Pagar</V2Button><V2Button variant="danger" size="icon" aria-label="Cancelar boost" onClick={() => setCancelTarget(boost)}><Trash2 className="h-4 w-4" /></V2Button></div>}
                         </div>
                       </div>
                     </V2Card>
@@ -190,6 +196,18 @@ export default function StudioBoosts() {
           </section>
         </div>
       </CreatorTemplate>
+      <V2ConfirmDialog
+        open={Boolean(cancelTarget)}
+        onOpenChange={open => { if (!open) setCancelTarget(null); }}
+        title="Cancelar este boost?"
+        description="O boost pendente será removido. Essa ação é definitiva."
+        summary={cancelTarget?.contents?.title ?? cancelTarget?.courses?.title}
+        cancelLabel="Manter boost"
+        confirmLabel="Cancelar boost"
+        workingLabel="Cancelando…"
+        isWorking={canceling}
+        onConfirm={handleCancelBoost}
+      />
     </AppShell>
   );
 }
