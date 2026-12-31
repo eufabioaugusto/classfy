@@ -1217,6 +1217,20 @@
   font-size: 0.62rem;
   line-height: 1.35;
 }
+.studio-access-options > .studio-minimum-tier {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: .5rem;
+  font-size: .875rem;
+}
+.studio-minimum-tier select {
+  width: 100%;
+  background: var(--cf2-surface, #101317);
+  border: 1px solid var(--cf2-border);
+  border-radius: .6rem;
+  padding: .75rem;
+  color: inherit;
+}
 .studio-price-fields {
   display: grid;
   grid-column: 1 / -1;

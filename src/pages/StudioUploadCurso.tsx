@@ -364,7 +364,7 @@ function StudioUploadCurso() {
       description,
       thumbnailUrl,
       visibility,
-      minimumTier,
+      minimumTier: visibility === "pro" ? minimumTier : undefined,
       price,
       discount,
       level,
@@ -555,6 +555,7 @@ function StudioUploadCurso() {
         description: course.description ?? "",
         thumbnailUrl: course.thumbnail_url ?? "",
         visibility: course.visibility ?? "free",
+        minimumTier: course.minimum_tier as CoursePublicationDraft["minimumTier"],
         price: String(course.price ?? 0),
         discount: String(course.discount ?? 0),
         level: course.level ?? "beginner",
@@ -2011,13 +2012,7 @@ function CourseInfoEditor(props: {
         </V2CardHeader>
         <V2CardContent className="studio-publish-fields">
           <div className="studio-access-options">
-            {payload.visibility === "pro" && <label>Plano mínimo
-              <select value={payload.minimumTier} onChange={event => props.setMinimumTier(event.target.value as CoursePublicationDraft["minimumTier"])}>
-                <option value="standard">Standard</option>
-                <option value="plus">Pro</option><option value="premium">Premium</option>
-              </select>
-            </label>}
-            {visibilityOptions.filter(option => option.id !== "free").map((option) => (
+            {visibilityOptions.map((option) => (
               <button
                 key={option.id}
                 type="button"
@@ -2031,6 +2026,12 @@ function CourseInfoEditor(props: {
                 </div>
               </button>
             ))}
+            {payload.visibility === "pro" && <label className="studio-minimum-tier">Plano mínimo
+              <select value={payload.minimumTier} onChange={event => props.setMinimumTier(event.target.value as CoursePublicationDraft["minimumTier"])}>
+                <option value="standard">Standard</option>
+                <option value="plus">Pro</option><option value="premium">Premium</option>
+              </select>
+            </label>}
             {payload.visibility === "paid" && (
               <div className="studio-price-fields">
                 <V2Input

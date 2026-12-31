@@ -263,6 +263,7 @@ function StudioUpload() {
       setTitle(data.title);
       setDescription(data.description ?? "");
       setVisibility((data.visibility ?? "free") as PublicationVisibility);
+      setMinimumTier(data.minimum_tier === "plus" || data.minimum_tier === "premium" ? data.minimum_tier : "standard");
       setPrice(String(data.price ?? 0));
       setDiscount(String(data.discount ?? 0));
       setTags(data.tags ?? []);
@@ -296,7 +297,7 @@ function StudioUpload() {
       description,
       visibility,
       sampleFormat,
-      minimumTier,
+      minimumTier: visibility === "pro" ? minimumTier : undefined,
       price,
       discount,
       tags,
@@ -1626,13 +1627,7 @@ function StudioUpload() {
                     <option value="cut">Corte</option><option value="vlog">Vlog</option><option value="trailer">Trailer</option>
                   </select>
                 </label>}
-                {visibility === "pro" && <label>Plano mínimo
-                  <select value={minimumTier} onChange={event => setMinimumTier(event.target.value as typeof minimumTier)}>
-                    <option value="standard">Standard</option>
-                    <option value="plus">Pro</option><option value="premium">Premium</option>
-                  </select>
-                </label>}
-                {visibilityOptions.filter(option => contentType !== "aula" || option.id !== "free").map((option) => (
+                {visibilityOptions.map((option) => (
                   <button
                     key={option.id}
                     type="button"
@@ -1652,6 +1647,12 @@ function StudioUpload() {
                     </div>
                   </button>
                 ))}
+                {visibility === "pro" && <label className="studio-minimum-tier">Plano mínimo
+                  <select value={minimumTier} onChange={event => setMinimumTier(event.target.value as typeof minimumTier)}>
+                    <option value="standard">Standard</option>
+                    <option value="plus">Pro</option><option value="premium">Premium</option>
+                  </select>
+                </label>}
                 {visibility === "paid" && (
                   <div className="studio-price-fields">
                     <V2Input
