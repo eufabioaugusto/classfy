@@ -1,0 +1,63 @@
+.reading-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  gap: 24px;
+  padding: clamp(16px, 3vw, 40px);
+  max-width: 1440px;
+  margin: auto;
+  align-items: start;
+}
+.reading-lesson {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 22px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  --reading-pad: clamp(20px, 3vw, 44px);
+}
+.reading-lesson header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 30px;
+  align-items: center;
+  padding: var(--reading-pad);
+  border-bottom: 1px solid hsl(var(--border));
+}
+.reading-lesson header > div:only-child { grid-column: 1 / -1; }
+.reading-lesson img { width: 100%; aspect-ratio: 16/9; object-fit: contain; border-radius: 14px; }
+.reading-kind,.reading-quiz summary {
+  display: flex; align-items: center; gap: 8px; font-weight: 600;
+}
+.reading-kind { font-size: 14px; color: hsl(var(--muted-foreground)); }
+.reading-lesson h1 {
+  font-size: clamp(24px, 2.1vw, 36px);
+  letter-spacing: -.045em; line-height: 1.14; font-weight: 700; margin: 14px 0 22px;
+}
+.reading-lesson a, .reading-question button {
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 12px 20px; border-radius: 12px; background: #d72e4a; color: white;
+  font-size: 15px; font-weight: 650;
+}
+.reading-lesson a:hover, .reading-question button:hover { background: #bb213b; }
+.reading-lesson small, .reading-lesson footer { color: hsl(var(--muted-foreground)); font-size: 13px; }
+.reading-lesson small { display: block; margin-top: 10px; }
+.reading-lesson section { padding: var(--reading-pad); }
+.reading-summary { font-size: 19px; line-height: 1.55; font-weight: 600; margin-bottom: 20px; }
+.reading-body { white-space: pre-wrap; font-size: 17px; line-height: 1.75; max-width: 72ch; }
+.reading-lesson footer { padding: 18px var(--reading-pad); border-top: 1px solid hsl(var(--border)); }
+.reading-quiz { border-block-start: 1px solid hsl(var(--border)); margin-top: 24px; padding-top: 20px; }
+.reading-quiz summary { cursor: pointer; }
+.reading-question { margin-top: 22px; }
+.reading-question legend { font-weight: 600; margin-bottom: 12px; }
+.reading-question label { display: flex; gap: 10px; padding: 8px 0; cursor: pointer; }
+.reading-question textarea { width: 100%; padding: 12px; border: 1px solid hsl(var(--border)); border-radius: 12px; background: hsl(var(--background)); }
+.reading-question button { margin: 10px 0; }
+.reading-question button:disabled { opacity: .5; cursor: default; }
+@media (max-width: 1100px) {
+  .reading-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .reading-lesson header { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .reading-lesson a { width: 100%; justify-content: center; }
+  .reading-body { font-size: 16px; }
+}

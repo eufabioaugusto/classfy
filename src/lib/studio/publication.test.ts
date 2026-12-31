@@ -1,3 +1,4 @@
+import { readingParts, sourceUrl } from "./reading";
 import { describe, expect, it } from "vitest";
 import {
   createNewPublicationDraftKey,
@@ -123,6 +124,23 @@ describe("identidade de rascunho", () => {
 });
 
 describe("validação do construtor de curso", () => {
+  it("aceita material externo sem mídia e exige uma fonte HTTPS", () => {
+    const value = course();
+    const lesson = value.modules[0].lessons[0];
+    Object.assign(lesson, { lessonType: "text", mediaAssetId: null, fileUrl: "", body: "Fonte: https://example.org/aula\nIntrodução" });
+    expect(getCourseDraftIssues(value)).toEqual([]);
+    lesson.body = "Fonte: javascript:alert(1)\nIntrodução";
+    expect(getCourseDraftIssues(value)).toContain("Informe um link HTTPS válido para cada material externo");
+    expect(sourceUrl("https://example.org@other.example")).toBeNull();
+  });
+
+  it("reconhece a fonte no texto de aulas já publicadas", () => {
+    expect(readingParts("Introdução\n\nAssistir na fonte oficial: https://example.org/aula\n\nResumo")).toEqual({
+      text: "Introdução\n\nResumo", source: "https://example.org/aula", external: true,
+    });
+    expect(readingParts("Uma aula de leitura").external).toBe(false);
+  });
+
   it("aceita curso mínimo íntegro", () =>
     expect(getCourseDraftIssues(course())).toEqual([]));
 

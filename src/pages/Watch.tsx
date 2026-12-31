@@ -34,6 +34,7 @@ import { toast } from "sonner";
 import { UpgradeModal } from "@/components/UpgradeModal";
 import { PurchaseModal } from "@/components/PurchaseModal";
 import { WatchNotes } from "@/components/WatchNotes";
+import { ReadingLesson } from "@/components/watch/ReadingLesson";
 import { CourseCurriculum } from "@/components/CourseCurriculum";
 import { WatchRelated } from "@/components/WatchRelated";
 import { formatDistanceToNow } from "date-fns";
@@ -1131,6 +1132,42 @@ function WatchContent() {
         : <DeviceManager blocked />}
       <button className="mx-auto mt-4 block underline" onClick={() => navigate(-1)}>Voltar</button>
     </div>;
+  }
+  if (isCourse && currentLesson?.lesson_type === "text" && (hasAccess || currentLesson.is_preview)) {
+    return (
+      <div className="min-h-screen flex w-full bg-background">
+        {!isMobile && <AppSidebar />}
+        <div className="flex-1 min-w-0">
+          <Header className="!border-border/10" />
+          <main className="reading-layout">
+            <ReadingLesson key={currentLesson.id} lesson={currentLesson}
+              cover={content.thumbnail_url} courseTitle={content.title} canReadModule={hasAccess} />
+            <aside className="space-y-4">
+              <CourseCurriculum modules={courseModules} currentLesson={currentLesson}
+                onLessonSelect={setCurrentLesson} hasAccess={hasAccess} />
+              {hasAccess && <WatchNotes key={currentLesson.id} contentId={null}
+                courseId={content.id} currentLessonId={currentLesson.id}
+                onLessonChange={lessonId => {
+                  const lesson = courseModules.flatMap(module => module.lessons).find(item => item.id === lessonId);
+                  if (lesson) setCurrentLesson(lesson);
+                }} />}
+              {!hasAccess && accessBlockedReason && (
+                <button className="w-full rounded-xl bg-primary text-primary-foreground p-3"
+                  onClick={accessBlockedReason === "purchase" ? openCurrentPurchase : () => setShowUpgradeModal(true)}>
+                  Ver acesso ao curso completo
+                </button>
+              )}
+            </aside>
+          </main>
+          <UpgradeModal open={showUpgradeModal} onOpenChange={setShowUpgradeModal}
+            requiredPlan={requiredUpgradePlan} minimumTier={content.minimum_tier} />
+          {showPurchaseModal && <PurchaseModal open onOpenChange={handlePurchaseModalChange}
+            content={{ id: content.id, title: content.title, thumbnail_url: content.thumbnail_url,
+              price: content.price, discount: 0, creator_name: content.creator?.display_name || "Criador" }}
+            onPurchaseComplete={handlePurchaseComplete} />}
+        </div>
+      </div>
+    );
   }
   const downloadAsset = isCourse ? currentLesson?.media_asset_id || currentLesson?.content?.media_asset_id : content.media_asset_id;
   const offlineAction = hasAccess && offlineAllowed && content.allow_downloads !== false && downloadAsset && (

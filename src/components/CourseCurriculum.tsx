@@ -1,6 +1,7 @@
+import { readingParts } from "@/lib/studio/reading";
 import { Card } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { PlayCircle, CheckCircle, Lock } from "lucide-react";
+import { BookOpen, ExternalLink, PlayCircle, CheckCircle, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
@@ -39,6 +40,9 @@ export const CourseCurriculum = ({ modules, currentLesson, onLessonSelect, hasAc
                   const isCurrentLesson = currentLesson?.id === lesson.id;
                   const isPreview = lesson.is_preview;
                   const canPlay = hasAccess || isPreview;
+                  const Icon = lesson.lesson_type === "text"
+                    ? readingParts(lesson.body ?? "").external ? ExternalLink : BookOpen
+                    : PlayCircle;
 
                   return (
                     <Button
@@ -51,19 +55,19 @@ export const CourseCurriculum = ({ modules, currentLesson, onLessonSelect, hasAc
                       <div className="flex items-start gap-3 w-full">
                         <div className="flex-shrink-0 mt-0.5">
                           {isCurrentLesson ? (
-                            <PlayCircle className="h-5 w-5 text-primary" />
+                            <Icon className="h-5 w-5 text-primary" />
                           ) : canPlay ? (
-                            <PlayCircle className="h-5 w-5 text-muted-foreground" />
+                            <Icon className="h-5 w-5 text-muted-foreground" />
                           ) : (
                             <Lock className="h-5 w-5 text-muted-foreground" />
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="text-sm font-medium">
+                            <span className="text-sm font-medium whitespace-normal break-words">
                               {lessonIdx + 1}. {lesson.title}
                             </span>
-                            {isPreview && (
+                            {isPreview && !hasAccess && (
                               <Badge variant="outline" className="text-xs">
                                 Preview
                               </Badge>

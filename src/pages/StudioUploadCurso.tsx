@@ -1,3 +1,4 @@
+import { readingParts } from "@/lib/studio/reading";
 import { MinimumPlanPicker } from "@/components/studio/MinimumPlanPicker";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -37,6 +38,7 @@ import {
   File,
   FileAudio,
   FileText,
+  ExternalLink,
   FileVideo,
   GripVertical,
   GraduationCap,
@@ -1303,7 +1305,7 @@ function StudioUploadCurso() {
                                 </strong>
                                 <small>
                                   {lesson.lessonType === "text"
-                                    ? "Texto"
+                                    ? readingParts(lesson.body).external ? "Material externo" : "Texto"
                                     : formatDuration(lesson.duration)}
                                 </small>
                               </span>
@@ -1520,7 +1522,7 @@ function StudioUploadCurso() {
                       ),
                     }))
                   }
-                  changeType={(type) => {
+                  changeType={(type, external = false) => {
                     if (type === "text")
                       abandonAsset(selectedLesson.mediaAssetId);
                     updateModule(selectedModule.id, (module) => ({
@@ -1530,7 +1532,7 @@ function StudioUploadCurso() {
                           ? {
                               ...item,
                               lessonType: type,
-                              body: type === "text" ? item.body : "",
+                              body: type === "text" ? (external ? "Fonte: \n" : "") + item.body : "",
                               fileUrl: type === "text" ? "" : item.fileUrl,
                               mediaAssetId:
                                 type === "text" ? null : item.mediaAssetId,
@@ -2151,13 +2153,15 @@ function LessonEditor({
   lesson: CourseLessonDraft;
   moduleId: string;
   update: (changes: Partial<CourseLessonDraft>) => void;
-  changeType: (type: CourseLessonDraft["lessonType"]) => void;
+  changeType: (type: CourseLessonDraft["lessonType"], external?: boolean) => void;
   remove: () => void;
   upload: (moduleId: string, lesson: CourseLessonDraft, file: File) => void;
   progress: number;
   error: string | null;
 }) {
-  const MediaIcon = lesson.lessonType === "audio" ? FileAudio : FileVideo;
+  const reading = readingParts(lesson.body);
+  const external = lesson.lessonType === "text" && reading.external;
+  const MediaIcon = lesson.lessonType === "audio" ? FileAudio : lesson.lessonType === "text" ? FileText : FileVideo;
   return (
     <V2Card elevation="panel">
       <V2CardHeader>
@@ -2167,7 +2171,7 @@ function LessonEditor({
           </span>
           <div>
             <h2>Editar aula</h2>
-            <p>Escolha vídeo, áudio ou texto para esta unidade.</p>
+            <p>Escolha o formato desta aula.</p>
           </div>
         </div>
         <V2Button
@@ -2185,8 +2189,11 @@ function LessonEditor({
             <button
               type="button"
               key={type}
-              data-selected={lesson.lessonType === type || undefined}
-              onClick={() => changeType(type)}
+              data-selected={lesson.lessonType === type && !external || undefined}
+              onClick={() => {
+                if (external && type === "text") update({ body: reading.text });
+                if (lesson.lessonType !== type) changeType(type);
+              }}
             >
               {type === "video" ? (
                 <FileVideo />
@@ -2204,6 +2211,13 @@ function LessonEditor({
               </span>
             </button>
           ))}
+          <button type="button" data-selected={external || undefined} onClick={() => {
+            if (lesson.lessonType !== "text") changeType("text", true);
+            else if (!external) update({ body: "Fonte: \n" + lesson.body });
+          }}>
+            <ExternalLink />
+            <span>Material externo</span>
+          </button>
         </div>
         <V2Input
           label="Título da aula"
@@ -2215,13 +2229,22 @@ function LessonEditor({
           value={lesson.description}
           onChange={(event) => update({ description: event.target.value })}
         />
+        {external && (
+          <V2Input
+            label="Link da fonte oficial"
+            type="url"
+            placeholder="https://…"
+            value={reading.source}
+            onChange={event => update({ body: "Fonte: " + event.target.value + "\n" + reading.text })}
+          />
+        )}
         {lesson.lessonType === "text" ? (
           <V2Textarea
-            label="Conteúdo da aula"
+            label={external ? "Apresentação do material" : "Conteúdo da aula"}
             rows={14}
-            value={lesson.body}
-            onChange={(event) => update({ body: event.target.value })}
-            placeholder="Escreva a aula aqui. A formatação avançada poderá ser aplicada depois."
+            value={reading.text}
+            onChange={event => update({ body: external ? "Fonte: " + reading.source + "\n" + event.target.value : event.target.value })}
+            placeholder={external ? "Explique o que a pessoa vai encontrar na fonte e por que vale a pena estudar." : "Escreva a aula aqui."}
           />
         ) : lesson.mediaAssetId ? (
           <div className="course-media-ready">
