@@ -250,10 +250,24 @@ const accessOptions = [
 
 type AccessOption = (typeof accessOptions)[number];
 
-function accessLabel(content: Content) {
+function StudioPlanCrown({ plan }: { plan: string }) {
+  return (
+    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-gray-100 [--standard-crown:#18191d]">
+      <PlanCrown plan={plan} size={16} />
+    </span>
+  );
+}
+
+function ContentVisibility({ content }: { content: Content }) {
   if (content.visibility === "paid") return "Pago";
   if (!content.visibility || content.visibility === "free") return "Público";
-  return planTitle(minimumPlan(content.visibility, content.minimum_tier));
+  const plan = minimumPlan(content.visibility, content.minimum_tier);
+  return (
+    <span className="inline-flex items-center gap-2 align-middle">
+      <StudioPlanCrown plan={plan} />
+      {planTitle(plan)}
+    </span>
+  );
 }
 
 const typeIcons = {
@@ -1033,9 +1047,7 @@ export default function StudioContents() {
                           onClick={() => void changeSelectedVisibility(option)}
                         >
                           {option.id !== "free" && (
-                            <span className="grid size-6 place-items-center rounded-full bg-gray-100 [--standard-crown:#18191d]">
-                              <PlanCrown plan={option.id} size={16} />
-                            </span>
+                            <StudioPlanCrown plan={option.id} />
                           )}
                           {option.title}
                         </DropdownMenuItem>
@@ -1206,7 +1218,7 @@ export default function StudioContents() {
                               </div>
                             </td>
                             <td>
-                              {accessLabel(content)}
+                              <ContentVisibility content={content} />
                             </td>
                             <td>
                               {draftMedia ? (
