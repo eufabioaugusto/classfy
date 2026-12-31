@@ -1,3 +1,4 @@
+import { MinimumPlanPicker } from "@/components/studio/MinimumPlanPicker";
 import { changePromotionInvitation, type StudioPromotionSource } from "@/lib/studio/editor/promotionInvitation";
 import {
   useCallback,
@@ -1647,12 +1648,9 @@ function StudioUpload() {
                     </div>
                   </button>
                 ))}
-                {visibility === "pro" && <label className="studio-minimum-tier">Plano mínimo
-                  <select value={minimumTier} onChange={event => setMinimumTier(event.target.value as typeof minimumTier)}>
-                    <option value="standard">Standard</option>
-                    <option value="plus">Pro</option><option value="premium">Premium</option>
-                  </select>
-                </label>}
+                {visibility === "pro" && (
+                  <MinimumPlanPicker value={minimumTier} onChange={setMinimumTier} />
+                )}
                 {visibility === "paid" && (
                   <div className="studio-price-fields">
                     <V2Input

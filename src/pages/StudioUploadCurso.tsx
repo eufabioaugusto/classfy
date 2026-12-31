@@ -1,3 +1,4 @@
+import { MinimumPlanPicker } from "@/components/studio/MinimumPlanPicker";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Navigate,
@@ -2026,12 +2027,9 @@ function CourseInfoEditor(props: {
                 </div>
               </button>
             ))}
-            {payload.visibility === "pro" && <label className="studio-minimum-tier">Plano mínimo
-              <select value={payload.minimumTier} onChange={event => props.setMinimumTier(event.target.value as CoursePublicationDraft["minimumTier"])}>
-                <option value="standard">Standard</option>
-                <option value="plus">Pro</option><option value="premium">Premium</option>
-              </select>
-            </label>}
+            {payload.visibility === "pro" && (
+              <MinimumPlanPicker value={payload.minimumTier} onChange={props.setMinimumTier} />
+            )}
             {payload.visibility === "paid" && (
               <div className="studio-price-fields">
                 <V2Input

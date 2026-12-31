@@ -1217,20 +1217,46 @@
   font-size: 0.62rem;
   line-height: 1.35;
 }
-.studio-access-options > .studio-minimum-tier {
+.studio-minimum-tier {
   grid-column: 1 / -1;
-  display: grid;
-  gap: .5rem;
+  min-width: 0;
   font-size: .875rem;
 }
-.studio-minimum-tier select {
-  width: 100%;
-  background: var(--cf2-surface, #101317);
+.studio-minimum-tier legend { margin-bottom: .55rem; font-weight: 550; }
+.studio-tier-options { display: flex; flex-wrap: wrap; gap: .6rem; }
+.studio-tier-options label {
+  --tier-color: #9b9da5;
+  --tier-tint: #f1f2f4;
+  --standard-crown: #18191d;
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .45rem .8rem .45rem .55rem;
+  min-height: 46px;
+  border-radius: 999px;
   border: 1px solid var(--cf2-border);
-  border-radius: .6rem;
-  padding: .75rem;
-  color: inherit;
+  background: var(--cf2-surface);
+  cursor: pointer;
+  font-weight: 600;
 }
+.studio-tier-options label[data-tier="plus"] { --tier-color: #e5aa25; --tier-tint: #fff4d6; }
+.studio-tier-options label[data-tier="premium"] { --tier-color: var(--brand-red); --tier-tint: #ffe9ed; }
+.studio-tier-crown {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--tier-tint);
+}
+.studio-tier-options label:hover { border-color: var(--tier-color); }
+.studio-tier-options label:has(:checked) {
+  border-color: var(--tier-color);
+  background: color-mix(in srgb, var(--tier-color) 12%, var(--cf2-surface));
+}
+.studio-tier-options label > svg { visibility: hidden; }
+.studio-tier-options label:has(:checked) > svg { visibility: visible; }
+.studio-tier-options label:has(:focus-visible) { outline: 2px solid var(--cf2-accent); outline-offset: 3px; }
 .studio-price-fields {
   display: grid;
   grid-column: 1 / -1;
