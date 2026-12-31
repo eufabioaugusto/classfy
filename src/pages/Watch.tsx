@@ -1141,7 +1141,7 @@ function WatchContent() {
           <Header className="!border-border/10" />
           <main className="reading-layout">
             <ReadingLesson key={currentLesson.id} lesson={currentLesson}
-              cover={content.thumbnail_url} courseTitle={content.title} canReadModule={hasAccess} />
+              cover={content.thumbnail_url} canReadModule={hasAccess} />
             <aside className="space-y-4">
               <CourseCurriculum modules={courseModules} currentLesson={currentLesson}
                 onLessonSelect={setCurrentLesson} hasAccess={hasAccess} />

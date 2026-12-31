@@ -48,7 +48,7 @@ export const CourseCurriculum = ({ modules, currentLesson, onLessonSelect, hasAc
                     <Button
                       key={lesson.id}
                       variant={isCurrentLesson ? "secondary" : "ghost"}
-                      className="w-full justify-start text-left h-auto py-3"
+                      className="w-full justify-start text-left h-auto py-3 whitespace-normal"
                       onClick={() => canPlay && onLessonSelect(lesson)}
                       disabled={!canPlay}
                     >
@@ -73,10 +73,10 @@ export const CourseCurriculum = ({ modules, currentLesson, onLessonSelect, hasAc
                               </Badge>
                             )}
                           </div>
-                          {lesson.description && (
+                          {lesson.lesson_type !== "text" && lesson.description && (
                             <p className="text-xs text-muted-foreground line-clamp-2">{lesson.description}</p>
                           )}
-                          {lesson.duration_seconds && (
+                          {lesson.duration_seconds > 0 && (
                             <p className="text-xs text-muted-foreground mt-1">
                               {formatDuration(lesson.duration_seconds)}
                             </p>
