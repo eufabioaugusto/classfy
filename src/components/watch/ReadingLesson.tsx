@@ -8,6 +8,8 @@ import "./reading-lesson.css";
 type ReadingProps = {
   lesson: { title: string; description?: string; body?: string; module_id: string };
   cover?: string | null;
+  hero?: string | null;
+  position?: number;
   canReadModule: boolean;
 };
 
@@ -47,14 +49,19 @@ function ReadingCopy({ description, text }: { description?: string; text: string
   );
 }
 
-export function ReadingLesson({ lesson, cover, canReadModule }: ReadingProps) {
+export function ReadingLesson({ lesson, cover, hero, position = 70, canReadModule }: ReadingProps) {
   const { text, source } = readingParts(lesson.body ?? "");
   const url = sourceUrl(source);
+  const [failedHero, setFailedHero] = useState(false);
+  const showHero = hero && !failedHero;
   return (
     <div className="reading-content">
       <article className="reading-lesson">
-        <header>
-          {cover && <img src={cover} alt="" />}
+        <header className={showHero ? "reading-hero" : undefined}>
+          {showHero ? (
+            <img src={hero} alt="" style={{ objectPosition: `${position}% 25%` }}
+              onError={() => setFailedHero(true)} />
+          ) : cover && <img src={cover} alt="" />}
           <div>
             <span className="reading-kind">
               {url ? <Globe2 size={17} /> : <BookOpen size={17} />}

@@ -125,3 +125,43 @@
   .quiz-actions { flex-wrap: wrap; }
   .quiz-actions button, .quiz-result button { flex: 1 0 auto; }
 }
+
+.reading-lesson header > div { grid-column: 1; grid-row: 1; }
+.reading-lesson header > img { grid-column: 2; grid-row: 1; }
+.reading-lesson header.reading-hero {
+  position: relative;
+  isolation: isolate;
+  background: #101013;
+  min-height: clamp(360px, 31vw, 510px);
+  color: white;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.reading-hero > img, .reading-hero::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  grid-column: auto !important;
+  grid-row: auto !important;
+  z-index: -2;
+  object-fit: cover;
+  border-radius: 0;
+}
+.reading-hero::before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(90deg, #08090bea 0%, #08090bba 35%, transparent 73%),
+    linear-gradient(0deg, #08090b99, transparent 45%);
+}
+.reading-hero .reading-kind, .reading-lesson .reading-hero small { color: #ffffffd9; }
+.reading-hero h1 { font-size: clamp(30px, 2.8vw, 48px); text-wrap: balance; }
+@media (max-width: 720px) {
+  .reading-lesson header > img { grid-column: 1; grid-row: 2; }
+  .reading-lesson header.reading-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: clamp(150px, 48vw, 260px);
+  }
+  .reading-hero::before { background: linear-gradient(0deg, #101013 3%, #101013df 43%, transparent 88%); }
+  .reading-hero > img { height: 78%; }
+  .reading-lesson .reading-hero a { width: auto; }
+}

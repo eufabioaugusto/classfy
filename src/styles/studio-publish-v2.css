@@ -2589,3 +2589,40 @@
 .studio-editor-handoff strong { display: block; font-size: 14px; }
 .studio-editor-handoff p { margin: 4px 0 0; color: var(--cf2-text-secondary, #71717a); font-size: 13px; }
 @media (max-width: 760px) { .studio-editor-handoff { flex-wrap: wrap; } .studio-editor-handoff > div { flex-basis: calc(100% - 40px); } }
+
+.course-covers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+.course-covers h3 { font-weight: 650; font-size: .95rem; }
+.course-covers small { color: var(--cf2-ink-muted); font-weight: 450; margin-left: .35rem; }
+.course-covers p { color: var(--cf2-ink-muted); font-size: .8rem; line-height: 1.5; min-height: 3em; margin: .4rem 0 .75rem; }
+.course-covers .studio-cover-upload { aspect-ratio: 16/9; min-height: 0; }
+.course-covers .studio-cover-upload:focus-within { outline: 2px solid var(--cf2-accent); }
+.course-hero-controls, .course-hero-controls label { display: flex; align-items: center; gap: .75rem; }
+.course-hero-controls { margin-top: .8rem; font-size: .8rem; justify-content: space-between; flex-wrap: wrap; }
+.course-hero-controls label { flex: 1; }
+.course-hero-controls input { accent-color: var(--cf2-accent); min-width: 0; flex: 1; }
+.course-hero-controls button { color: var(--cf2-accent); }
+.course-experience__hero[data-hero="false"] { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+.course-experience__hero[data-hero="false"] .course-experience__veil { display: none; }
+.course-experience__hero > img.course-experience__card {
+  position: static;
+  height: auto;
+  object-fit: contain;
+  padding: 1.5rem;
+  grid-column: 2;
+  grid-row: 1;
+  z-index: 0;
+}
+.course-experience__hero[data-hero="false"] .course-experience__content { grid-column: 1; grid-row: 1; }
+.course-experience__hero[data-hero="true"] .course-experience__content > div:nth-child(2) { max-width: 52%; }
+.course-experience__content h2 { font-size: clamp(1.8rem, 3.6vw, 3.5rem); overflow-wrap: anywhere; }
+.course-experience__description { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 720px) {
+  .course-covers, .course-experience__hero[data-hero="false"] { grid-template-columns: minmax(0, 1fr); }
+  .course-experience__hero > img.course-experience__card { grid-column: 1; grid-row: 2; }
+  .course-experience__hero[data-hero="true"] .course-experience__content > div:nth-child(2) { max-width: none; }
+  .course-experience__hero[data-hero="true"] .course-experience__veil { background: linear-gradient(0deg, #090a0c 5%, #090a0cbd 52%, transparent); }
+}
