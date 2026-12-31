@@ -374,7 +374,7 @@ textarea.cf2-input { min-height: 7rem; padding-top: var(--cf2-space-3); resize: 
 
 /* Modal/sheet surfaces are visual primitives; behavior stays with Radix. */
 .cf2-dialog-surface { border: 1px solid var(--cf2-border-strong); border-radius: var(--cf2-radius-panel); color: var(--cf2-ink); background: var(--cf2-surface); box-shadow: var(--cf2-shadow-panel); }
-.cf2-confirm-dialog { max-height: calc(100dvh - 2rem); overflow-y: auto; width: min(32rem, calc(100vw - 2rem)); max-width: 32rem; padding: 0; gap: 0; overflow-x: hidden; border: 1px solid var(--cf2-border-strong); border-radius: var(--cf2-radius-panel); color: var(--cf2-ink); background: var(--cf2-surface); box-shadow: var(--cf2-shadow-panel); }
+.cf2-confirm-dialog { max-height: calc(100dvh - 2rem); overflow-y: auto; width: calc(100% - 2rem); max-width: 32rem; padding: 0; gap: 0; overflow-x: hidden; border: 1px solid var(--cf2-border-strong); border-radius: var(--cf2-radius-panel); color: var(--cf2-ink); background: var(--cf2-surface); box-shadow: var(--cf2-shadow-panel); }
 .cf2-confirm-dialog__top { display: grid; padding: var(--cf2-space-6); grid-template-columns: auto minmax(0, 1fr); align-items: flex-start; gap: var(--cf2-space-4); }
 .cf2-confirm-dialog__icon { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border-radius: 50%; color: var(--cf2-accent); background: var(--cf2-accent-soft); }
 .cf2-confirm-dialog[data-tone="danger"] .cf2-confirm-dialog__icon { color: var(--cf2-danger); background: var(--cf2-danger-soft); }
