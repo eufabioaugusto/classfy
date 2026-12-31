@@ -59,6 +59,7 @@ import { AppShell, PageHeader } from "@/components/layout";
 import { CreatorTemplate } from "@/components/templates";
 import {
   V2Button,
+  V2ConfirmDialog,
   V2Card,
   V2CardContent,
   V2CardHeader,
@@ -316,6 +317,7 @@ function StudioUploadCurso() {
   const [courseStep, setCourseStep] = useState(0);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [discardOpen, setDiscardOpen] = useState(false);
+  const [discarding, setDiscarding] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [thumbnailUploading, setThumbnailUploading] = useState(false);
   const [materialUploading, setMaterialUploading] = useState<string | null>(
@@ -1067,17 +1069,25 @@ function StudioUploadCurso() {
     }
   };
   const discardCourseDraft = async () => {
-    modules
-      .flatMap((module) => module.lessons)
-      .forEach((lesson) => abandonAsset(lesson.mediaAssetId));
-    await Promise.all(
+    if (discarding) return;
+    setDiscarding(true);
+    try {
       modules
-        .flatMap((module) => module.materials)
-        .map((material) => removeStoredCourseFile(material.fileUrl)),
-    );
-    await draft.discard();
-    setDiscardOpen(false);
-    navigate("/studio/contents");
+        .flatMap((module) => module.lessons)
+        .forEach((lesson) => abandonAsset(lesson.mediaAssetId));
+      await Promise.all(
+        modules
+          .flatMap((module) => module.materials)
+          .map((material) => removeStoredCourseFile(material.fileUrl)),
+      );
+      await draft.discard();
+      setDiscardOpen(false);
+      navigate("/studio/contents");
+    } catch {
+      toast.error("Não foi possível descartar o rascunho. Tente novamente.");
+    } finally {
+      setDiscarding(false);
+    }
   };
   const closeCourseWizard = async () => {
     if (
@@ -1835,31 +1845,18 @@ function StudioUploadCurso() {
           <CourseExperiencePreview course={payload} mode="dialog" />
         </DialogContent>
       </Dialog>
-      <Dialog open={discardOpen} onOpenChange={setDiscardOpen}>
-        <DialogContent
-          className="studio-preview-dialog studio-discard-dialog"
-          overlayClassName="studio-preview-overlay"
-        >
-          <DialogHeader>
-            <DialogTitle>Descartar este curso?</DialogTitle>
-            <DialogDescription>
-              A estrutura que ainda não foi enviada e os arquivos vinculados ao
-              rascunho serão removidos.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="studio-dialog-actions">
-            <V2Button variant="secondary" onClick={() => setDiscardOpen(false)}>
-              Continuar editando
-            </V2Button>
-            <V2Button
-              leadingIcon={<Trash2 />}
-              onClick={() => void discardCourseDraft()}
-            >
-              Descartar rascunho
-            </V2Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <V2ConfirmDialog
+        open={discardOpen}
+        onOpenChange={setDiscardOpen}
+        title="Descartar este curso?"
+        description="O rascunho e os arquivos vinculados a ele serão removidos."
+        cancelLabel="Continuar editando"
+        confirmLabel="Descartar rascunho"
+        workingLabel="Descartando…"
+        isWorking={discarding}
+        layer="nested"
+        onConfirm={discardCourseDraft}
+      />
     </AppShell>
   );
 }

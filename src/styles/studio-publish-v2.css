@@ -1550,15 +1550,6 @@
 .studio-preview-overlay {
   z-index: 90;
 }
-.studio-discard-dialog {
-  max-width: 30rem;
-}
-.studio-dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.625rem;
-  margin-top: 0.5rem;
-}
 .studio-preview-card {
   overflow: hidden;
   border: 1px solid var(--cf2-border);
@@ -2443,12 +2434,6 @@
   }
   .studio-wizard-footer__actions .cf2-button {
     min-width: 0;
-  }
-  .studio-dialog-actions {
-    flex-direction: column-reverse;
-  }
-  .studio-dialog-actions .cf2-button {
-    width: 100%;
   }
   .studio-publish-card > .cf2-card__header {
     align-items: flex-start;
