@@ -132,7 +132,8 @@
   position: relative;
   isolation: isolate;
   background: #101013;
-  min-height: clamp(360px, 31vw, 510px);
+  aspect-ratio: 2 / 1;
+  min-height: min-content;
   color: white;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
@@ -146,6 +147,12 @@
   z-index: -2;
   object-fit: cover;
   border-radius: 0;
+}
+.reading-hero > img.reading-card-art {
+  left: auto;
+  width: 66%;
+  object-position: right center;
+  mask-image: linear-gradient(90deg, transparent, black 45%);
 }
 .reading-hero::before {
   content: "";
@@ -163,5 +170,6 @@
   }
   .reading-hero::before { background: linear-gradient(0deg, #101013 3%, #101013df 43%, transparent 88%); }
   .reading-hero > img { height: 78%; }
+  .reading-hero > img.reading-card-art { width: 100%; mask-image: none; }
   .reading-lesson .reading-hero a { width: auto; }
 }

@@ -54,14 +54,15 @@ export function ReadingLesson({ lesson, cover, hero, position = 70, canReadModul
   const url = sourceUrl(source);
   const [failedHero, setFailedHero] = useState(false);
   const showHero = hero && !failedHero;
+  const banner = showHero || (url && cover);
   return (
     <div className="reading-content">
       <article className="reading-lesson">
-        <header className={showHero ? "reading-hero" : undefined}>
+        <header className={banner ? "reading-hero" : undefined}>
           {showHero ? (
             <img src={hero} alt="" style={{ objectPosition: `${position}% 25%` }}
               onError={() => setFailedHero(true)} />
-          ) : cover && <img src={cover} alt="" />}
+          ) : cover && <img src={cover} alt="" className={banner ? "reading-card-art" : undefined} />}
           <div>
             <span className="reading-kind">
               {url ? <Globe2 size={17} /> : <BookOpen size={17} />}
