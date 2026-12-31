@@ -1,3 +1,5 @@
+import { minimumPlan, officialPlans, planTitle } from "@/config/officialPlans";
+import { PlanCrown } from "@/components/plans/PlanCrown";
 import { changePromotionInvitation, promotionInvitations, type StudioPromotionSource } from "@/lib/studio/editor/promotionInvitation";
 import { getProject } from "@/lib/studio/editor/storage";
 import type { StudioProject } from "../../shared/studio";
@@ -46,7 +48,6 @@ import {
 import {
   publicationDraftService,
   type PublicationKind,
-  type PublicationVisibility,
   type StandalonePublicationDraft,
 } from "@/lib/studio/publication";
 import { AppShell, PageHeader } from "@/components/layout";
@@ -96,6 +97,7 @@ interface Content {
   created_at: string;
   views_count: number | null;
   visibility: string | null;
+  minimum_tier?: string | null;
   updated_at: string;
   record_type: "content" | "course" | "draft";
   draft_key?: string;
@@ -241,12 +243,18 @@ function DraftMediaProgress({ media }: { media: DraftMediaPresentation }) {
   );
 }
 
-const visibilityLabels: Record<string, string> = {
-  free: "Público",
-  pro: "Pro",
-  premium: "Premium",
-  paid: "Pago",
-};
+const accessOptions = [
+  { id: "free", title: "Público" },
+  ...officialPlans,
+] as const;
+
+type AccessOption = (typeof accessOptions)[number];
+
+function accessLabel(content: Content) {
+  if (content.visibility === "paid") return "Pago";
+  if (!content.visibility || content.visibility === "free") return "Público";
+  return planTitle(minimumPlan(content.visibility, content.minimum_tier));
+}
 
 const typeIcons = {
   aula: Video,
@@ -469,6 +477,7 @@ export default function StudioContents() {
         created_at: course.created_at,
         views_count: course.views_count,
         visibility: course.visibility,
+        minimum_tier: course.minimum_tier,
         updated_at: course.updated_at || course.created_at,
         record_type: "course" as const,
       }));
@@ -496,6 +505,7 @@ export default function StudioContents() {
             updated_at: record.updated_at,
             views_count: null,
             visibility: payload.visibility || "free",
+            minimum_tier: payload.minimumTier,
             record_type: "draft" as const,
             draft_key: record.draft_key,
             source_id: record.source_id,
@@ -710,8 +720,10 @@ export default function StudioContents() {
 
   const updateOneVisibility = async (
     content: Content,
-    visibility: PublicationVisibility,
+    option: AccessOption,
   ) => {
+    const visibility = option.id === "standard" || option.id === "plus" ? "pro" : option.id;
+    const minimumTier = option.id === "standard" || option.id === "plus" ? option.id : undefined;
     if (content.record_type === "draft") {
       if (!user || !content.draft_key)
         throw new Error("Rascunho sem identificação");
@@ -724,28 +736,29 @@ export default function StudioContents() {
             ? content.source_type
             : null,
         sourceId: content.source_id,
-        payload: { ...content.draft_payload, visibility },
+        payload: { ...content.draft_payload, visibility, minimumTier },
       });
       if (!result.remote) throw new Error("Alteração salva apenas localmente");
       return;
     }
+    const access = { visibility, minimum_tier: minimumTier ?? null };
     const request =
       content.record_type === "course"
-        ? supabase.from("courses").update({ visibility }).eq("id", content.id)
-        : supabase.from("contents").update({ visibility }).eq("id", content.id);
+        ? supabase.from("courses").update(access).eq("id", content.id)
+        : supabase.from("contents").update({ ...access, is_free: visibility === "free" }).eq("id", content.id);
     const { error } = await request;
     if (error) throw error;
   };
 
   const changeSelectedVisibility = async (
-    visibility: PublicationVisibility,
+    option: AccessOption,
   ) => {
     if (selectedContents.length === 0) return;
     setIsBulkWorking(true);
     const selectionSize = selectedContents.length;
     const results = await Promise.allSettled(
       selectedContents.map((content) =>
-        updateOneVisibility(content, visibility),
+        updateOneVisibility(content, option),
       ),
     );
     const failed = results.filter((result) => result.status === "rejected");
@@ -761,7 +774,7 @@ export default function StudioContents() {
     }
     toast({
       title: "Acesso atualizado",
-      description: `${selectionSize} ${selectionSize === 1 ? "item foi atualizado" : "itens foram atualizados"} para ${visibilityLabels[visibility]}.`,
+      description: `${selectionSize} ${selectionSize === 1 ? "item foi atualizado" : "itens foram atualizados"} para ${option.title}.`,
     });
   };
 
@@ -1013,18 +1026,20 @@ export default function StudioContents() {
                       </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start">
-                      {(["free", "pro", "premium"] as const).map(
-                        (visibility) => (
-                          <DropdownMenuItem
-                            key={visibility}
-                            onClick={() =>
-                              void changeSelectedVisibility(visibility)
-                            }
-                          >
-                            {visibilityLabels[visibility]}
-                          </DropdownMenuItem>
-                        ),
-                      )}
+                      {accessOptions.map((option) => (
+                        <DropdownMenuItem
+                          key={option.id}
+                          className="gap-2"
+                          onClick={() => void changeSelectedVisibility(option)}
+                        >
+                          {option.id !== "free" && (
+                            <span className="grid size-6 place-items-center rounded-full bg-gray-100">
+                              <PlanCrown plan={option.id} size={16} />
+                            </span>
+                          )}
+                          {option.title}
+                        </DropdownMenuItem>
+                      ))}
                     </DropdownMenuContent>
                   </DropdownMenu>
 
@@ -1191,8 +1206,7 @@ export default function StudioContents() {
                               </div>
                             </td>
                             <td>
-                              {visibilityLabels[content.visibility || "free"] ||
-                                "Público"}
+                              {accessLabel(content)}
                             </td>
                             <td>
                               {draftMedia ? (
