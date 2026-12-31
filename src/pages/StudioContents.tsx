@@ -759,15 +759,16 @@ export default function StudioContents() {
         payload: { ...content.draft_payload, visibility, minimumTier },
       });
       if (!result.remote) throw new Error("Alteração salva apenas localmente");
-      return;
+      return { ...content, visibility, minimum_tier: minimumTier,
+        draft_payload: { ...content.draft_payload, visibility, minimumTier } };
     }
-    const access = { visibility, minimum_tier: minimumTier ?? null };
-    const request =
-      content.record_type === "course"
-        ? supabase.from("courses").update(access).eq("id", content.id)
-        : supabase.from("contents").update({ ...access, is_free: visibility === "free" }).eq("id", content.id);
-    const { error } = await request;
-    if (error) throw error;
+    const { data, error } = await supabase.rpc("studio_set_access", {
+      p_id: content.id,
+      p_kind: content.record_type,
+      p_access: option.id,
+    });
+    if (error || !data) throw error ?? new Error("Acesso não confirmado");
+    return { ...content, visibility, minimum_tier: minimumTier ?? null, updated_at: data };
   };
 
   const changeSelectedVisibility = async (
@@ -781,12 +782,17 @@ export default function StudioContents() {
         updateOneVisibility(content, option),
       ),
     );
+    const saved = new Map<string, Content>();
+    for (const result of results) {
+      if (result.status === "fulfilled") saved.set(selectionKey(result.value), result.value);
+    }
+    setContents(current => current.map(item => saved.get(selectionKey(item)) ?? item));
     const failed = results.filter((result) => result.status === "rejected");
     setIsBulkWorking(false);
     await fetchContents();
     if (failed.length > 0) {
       toast({
-        title: "Parte da alteração não foi concluída",
+        title: saved.size ? "Parte da alteração não foi concluída" : "Não foi possível alterar o acesso",
         description: `${selectionSize - failed.length} de ${selectionSize} itens foram atualizados.`,
         variant: "destructive",
       });

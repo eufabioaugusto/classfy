@@ -4723,6 +4723,10 @@ export type Database = {
       }
     }
     Functions: {
+      studio_set_access: {
+        Args: { p_id: string; p_kind: string; p_access: string }
+        Returns: string
+      }
       classfy_valid_referral: { Args: { p_code: string }; Returns: boolean }
       classfy_creator_plan_report: {
         Args: Record<PropertyKey, never>
