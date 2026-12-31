@@ -32,6 +32,7 @@ import {
   Video,
   X,
   Zap,
+  Crown,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { GlobalLoader } from "@/components/GlobalLoader";
@@ -253,19 +254,24 @@ type AccessOption = (typeof accessOptions)[number];
 function StudioPlanCrown({ plan }: { plan: string }) {
   return (
     <span className="grid size-6 shrink-0 place-items-center rounded-full bg-gray-100 [--standard-crown:#18191d]">
-      <PlanCrown plan={plan} size={16} />
+      {plan === "free" ? (
+        <Crown aria-hidden="true" size={16} fill="currentColor" strokeWidth={1.8} color="#16865a" />
+      ) : (
+        <PlanCrown plan={plan} size={16} />
+      )}
     </span>
   );
 }
 
 function ContentVisibility({ content }: { content: Content }) {
   if (content.visibility === "paid") return "Pago";
-  if (!content.visibility || content.visibility === "free") return "Público";
-  const plan = minimumPlan(content.visibility, content.minimum_tier);
+  const plan = !content.visibility || content.visibility === "free"
+    ? "free"
+    : minimumPlan(content.visibility, content.minimum_tier);
   return (
     <span className="inline-flex items-center gap-2 align-middle">
       <StudioPlanCrown plan={plan} />
-      {planTitle(plan)}
+      {plan === "free" ? "Público" : planTitle(plan)}
     </span>
   );
 }
@@ -1046,9 +1052,7 @@ export default function StudioContents() {
                           className="gap-2"
                           onClick={() => void changeSelectedVisibility(option)}
                         >
-                          {option.id !== "free" && (
-                            <StudioPlanCrown plan={option.id} />
-                          )}
+                          <StudioPlanCrown plan={option.id} />
                           {option.title}
                         </DropdownMenuItem>
                       ))}
