@@ -84,12 +84,12 @@ export function ReadingLesson({ lesson, cover, hero, titleArt, position = 70, ca
               : lesson.title}</h1>
             {!external && sourceLink}
           </div>
-          {external && <div className="reading-source">
-            <div>{sourceLink}</div>
+          {external && <>
+            <div className="reading-source">{sourceLink}</div>
             <span className="reading-kind">
               <Globe2 size={17} /> Material externo
             </span>
-          </div>}
+          </>}
         </header>
         <ReadingCopy description={lesson.description} text={text} />
       </article>

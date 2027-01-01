@@ -186,22 +186,20 @@
 
 .reading-lesson header.reading-hero[data-external="true"] {
   --source-padding: clamp(20px, 1.6vw, 28px);
-  --source-height: calc(76px + 2 * var(--source-padding));
   aspect-ratio: auto;
   padding: 0;
   gap: 0;
   grid-template-columns: minmax(0, 1fr);
   background: #101013;
 }
-.reading-hero[data-external="true"] > img,
-.reading-hero[data-external="true"]::before {
-  height: calc(100% - var(--source-height));
-}
 .reading-hero[data-external="true"] > div:first-of-type {
   display: flex;
   align-items: center;
   aspect-ratio: 2 / 1;
   min-height: min-content;
+}
+.reading-hero[data-external="true"][data-artwork="false"] > div:first-of-type {
+  padding-bottom: calc(76px + var(--source-padding));
 }
 .reading-hero[data-external="true"] h1 {
   width: 50%;
@@ -218,17 +216,20 @@
   max-height: none;
 }
 .reading-hero .reading-source {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  grid-area: 1 / 1;
+  align-self: end;
   padding: var(--source-padding) var(--reading-pad);
-  min-height: var(--source-height);
-  grid-row: 2;
-  background: linear-gradient(90deg, #101013, #18181b);
+  background: linear-gradient(0deg, #08090bd9, transparent);
 }
 .reading-hero .reading-source small { margin-top: 8px; }
-.reading-hero .reading-source .reading-kind { font-size: 13px; }
+.reading-hero[data-external="true"] > .reading-kind {
+  grid-area: 1 / 1;
+  align-self: start;
+  justify-self: end;
+  margin: var(--source-padding) var(--reading-pad);
+  font-size: 13px;
+  text-shadow: 0 1px 5px #000;
+}
 @media (max-width: 720px) {
   .reading-hero[data-external="true"] > div:first-of-type {
     aspect-ratio: auto;
@@ -237,9 +238,10 @@
   }
   .reading-hero[data-external="true"] h1 { width: 100%; }
   .reading-hero[data-artwork="true"] h1 { height: min(70vw, 360px); }
-  .reading-hero .reading-source { flex-wrap: wrap; }
   .reading-hero[data-external="true"] > img,
   .reading-hero[data-external="true"]::before { height: 65%; }
-  .reading-hero .reading-source .reading-kind { font-size: 12px; }
+  .reading-hero[data-external="true"] > .reading-kind { font-size: 12px; }
   .reading-hero .reading-source a { padding: 10px 14px; font-size: 14px; }
+  .reading-hero[data-artwork="true"] .reading-source { padding-block: 10px; }
+  .reading-hero[data-artwork="true"] .reading-source small { margin-top: 4px; }
 }
