@@ -185,7 +185,8 @@
 }
 
 .reading-lesson header.reading-hero[data-external="true"] {
-  --source-height: 96px;
+  --source-padding: clamp(20px, 1.6vw, 28px);
+  --source-height: calc(76px + 2 * var(--source-padding));
   aspect-ratio: auto;
   padding: 0;
   gap: 0;
@@ -221,13 +222,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px var(--reading-pad);
+  padding: var(--source-padding) var(--reading-pad);
   min-height: var(--source-height);
   grid-row: 2;
   background: linear-gradient(90deg, #101013, #18181b);
 }
-.reading-hero .reading-source small { margin-top: 4px; }
-.reading-hero .reading-source .reading-kind { align-self: flex-end; font-size: 13px; }
+.reading-hero .reading-source small { margin-top: 8px; }
+.reading-hero .reading-source .reading-kind { font-size: 13px; }
 @media (max-width: 720px) {
   .reading-hero[data-external="true"] > div:first-of-type {
     aspect-ratio: auto;
@@ -236,7 +237,6 @@
   }
   .reading-hero[data-external="true"] h1 { width: 100%; }
   .reading-hero[data-artwork="true"] h1 { height: min(70vw, 360px); }
-  .reading-hero[data-artwork="true"] .reading-title-art { object-position: center; }
   .reading-hero .reading-source { flex-wrap: wrap; }
   .reading-hero[data-external="true"] > img,
   .reading-hero[data-external="true"]::before { height: 65%; }
