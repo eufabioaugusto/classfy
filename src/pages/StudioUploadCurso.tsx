@@ -1,3 +1,4 @@
+import { composeCourseCard } from "@/lib/studio/courseCard";
 import { readingParts } from "@/lib/studio/reading";
 import { MinimumPlanPicker } from "@/components/studio/MinimumPlanPicker";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -174,10 +175,10 @@ function CourseExperiencePreview({
 
   return (
     <section className="course-experience" data-mode={mode}>
-      <div className="course-experience__hero" data-hero={Boolean(course.heroUrl)}>
-        {course.heroUrl ? (
+      <div className="course-experience__hero" data-hero={Boolean(course.heroUrl || course.titleArtUrl)}>
+        {course.heroUrl || course.titleArtUrl ? (
           <img
-            src={course.heroUrl}
+            src={course.heroUrl || course.thumbnailUrl}
             style={{ objectPosition: `${course.heroPosition ?? 70}% 25%` }}
             alt=""
           />
@@ -186,7 +187,7 @@ function CourseExperiencePreview({
             <GraduationCap />
           </div>
         )}
-        {course.thumbnailUrl && !course.heroUrl && <img className="course-experience__card" src={course.thumbnailUrl} alt="Capa do card" />}
+        {course.thumbnailUrl && !course.heroUrl && !course.titleArtUrl && <img className="course-experience__card" src={course.thumbnailUrl} alt="Capa do card" />}
         <div className="course-experience__veil" />
         <div className="course-experience__content">
           <div className="course-experience__context">
@@ -195,7 +196,9 @@ function CourseExperiencePreview({
           </div>
           <div>
             <p className="course-experience__type">Curso Classfy</p>
-            <h2>{course.title || "Seu curso começa a ganhar forma aqui"}</h2>
+            <h2>{course.titleArtUrl
+              ? <img className="course-title-image" src={course.titleArtUrl} alt={course.title} />
+              : course.title || "Seu curso começa a ganhar forma aqui"}</h2>
             <p className="course-experience__description">
               {course.description ||
                 "Adicione uma descrição para apresentar a transformação e convidar o aluno a começar."}
@@ -327,6 +330,7 @@ function StudioUploadCurso() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [thumbnailUrl, setThumbnailUrl] = useState("");
+  const [titleArtUrl, setTitleArtUrl] = useState("");
   const [heroUrl, setHeroUrl] = useState("");
   const [heroPosition, setHeroPosition] = useState(70);
   const [thumbnailPreview, setThumbnailPreview] = useState("");
@@ -370,6 +374,7 @@ function StudioUploadCurso() {
       title,
       description,
       thumbnailUrl,
+      titleArtUrl,
       heroUrl,
       heroPosition,
       visibility,
@@ -406,6 +411,7 @@ function StudioUploadCurso() {
       requirements,
       tags,
       thumbnailUrl,
+      titleArtUrl,
       heroUrl,
       heroPosition,
       title,
@@ -417,10 +423,11 @@ function StudioUploadCurso() {
   const restoreDraft = useCallback((saved: CoursePublicationDraft) => {
     setTitle(saved.title ?? "");
     setDescription(saved.description ?? "");
-    setThumbnailUrl(saved.thumbnailUrl ?? "");
+    setThumbnailUrl(saved.cardSourceUrl ?? saved.thumbnailUrl ?? "");
+    setTitleArtUrl(saved.titleArtUrl ?? "");
     setHeroUrl(saved.heroUrl ?? "");
     setHeroPosition(saved.heroPosition ?? 70);
-    setThumbnailPreview(saved.thumbnailUrl ?? "");
+    setThumbnailPreview(saved.cardSourceUrl ?? saved.thumbnailUrl ?? "");
     setVisibility(saved.visibility ?? "pro");
     setMinimumTier(saved.minimumTier === "fundador" ? "standard" : saved.minimumTier ?? "standard");
     setPrice(saved.price ?? "0");
@@ -566,7 +573,8 @@ function StudioUploadCurso() {
       const restored: CoursePublicationDraft = {
         title: course.title,
         description: course.description ?? "",
-        thumbnailUrl: course.thumbnail_url ?? "",
+        thumbnailUrl: course.card_source_url ?? course.thumbnail_url ?? "",
+        titleArtUrl: course.title_art_url ?? "",
         heroUrl: course.hero_url ?? "",
         heroPosition: course.hero_position ?? 70,
         visibility: course.visibility ?? "free",
@@ -805,32 +813,42 @@ function StudioUploadCurso() {
       }));
     };
 
-  const uploadCover = async (file: File, kind: "card" | "hero") => {
+  const uploadCover = async (file: File, kind: "card" | "hero" | "title") => {
     if (!user || thumbnailUploading) return;
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
       toast.error("Escolha uma imagem JPG, PNG ou WebP.");
+      return;
+    }
+    if (kind === "title" && file.type !== "image/png") {
+      toast.error("Envie o título em PNG.");
       return;
     }
     setThumbnailUploading(true);
     const previewUrl = URL.createObjectURL(file);
     if (kind === "card") setThumbnailPreview(previewUrl);
     try {
-      const compressed = await compressImage(file, kind === "hero" ? 2400 : 1600, 1350, 0.88);
-      const extension = compressed.name.split(".").pop() || "jpg";
+      if (kind === "title") {
+        const image = new Image();
+        image.src = previewUrl;
+        await image.decode();
+      }
+      const compressed = kind === "title" ? file : await compressImage(file, kind === "hero" ? 2400 : 1600, 1350, 0.88);
+      const extension = kind === "title" ? "png" : "jpg";
       const path = `${user.id}/covers/${crypto.randomUUID()}.${extension}`;
       const { error } = await supabase.storage
         .from("courses")
         .upload(path, compressed, { cacheControl: "31536000" });
       if (error) throw error;
       const { data } = supabase.storage.from("courses").getPublicUrl(path);
-      if (kind === "hero") {
+      if (kind === "title") setTitleArtUrl(data.publicUrl);
+      else if (kind === "hero") {
         setHeroUrl(data.publicUrl);
         setHeroPosition(70);
       } else {
         setThumbnailUrl(data.publicUrl);
         setThumbnailPreview(data.publicUrl);
       }
-      toast.success(kind === "hero" ? "Imagem de destaque pronta." : "Capa pronta.");
+      toast.success(kind === "title" ? "Título em PNG pronto." : kind === "hero" ? "Imagem de destaque pronta." : "Capa pronta.");
     } catch (error) {
       setThumbnailPreview(thumbnailUrl);
       toast.error(
@@ -1059,7 +1077,16 @@ function StudioUploadCurso() {
     }
     setSubmitting(true);
     try {
-      const saved = await draft.saveNow();
+      let submission = payload;
+      if (payload.titleArtUrl && user) {
+        const card = await composeCourseCard(payload.thumbnailUrl, payload.titleArtUrl);
+        const path = `${user.id}/covers/${crypto.randomUUID()}.jpg`;
+        const bucket = supabase.storage.from("courses");
+        const { error } = await bucket.upload(path, card, { cacheControl: "31536000" });
+        if (error) throw error;
+        submission = { ...payload, cardSourceUrl: payload.thumbnailUrl, thumbnailUrl: bucket.getPublicUrl(path).data.publicUrl };
+      }
+      const saved = await draft.savePayload(submission);
       const activeId = isPersistedPublicationDraft(saved) ? saved!.id : null;
       if (!activeId)
         throw new Error(
@@ -1445,6 +1472,7 @@ function StudioUploadCurso() {
                 thumbnailPreview={thumbnailPreview}
                 thumbnailUploading={thumbnailUploading}
                 uploadCover={uploadCover}
+                removeTitleArt={() => setTitleArtUrl("")}
                 setHeroPosition={setHeroPosition}
                 removeHero={() => { setHeroUrl(""); setHeroPosition(70); }}
                 setIssueCertificate={setIssueCertificate}
@@ -1903,9 +1931,10 @@ function CourseInfoEditor(props: {
   generatingTags: boolean;
   thumbnailPreview: string;
   thumbnailUploading: boolean;
-  uploadCover: (file: File, kind: "card" | "hero") => void;
+  uploadCover: (file: File, kind: "card" | "hero" | "title") => void;
   setHeroPosition: (position: number) => void;
   removeHero: () => void;
+  removeTitleArt: () => void;
   setIssueCertificate: (value: boolean) => void;
   setAccessType: (value: CoursePublicationDraft["accessType"]) => void;
   setAccessDays: (value: string) => void;
@@ -1935,6 +1964,23 @@ function CourseInfoEditor(props: {
             value={payload.title}
             onChange={(event) => props.setTitle(event.target.value)}
           />
+          <div className="course-title-art">
+            <label>
+              <ImagePlus size={18} />
+              {payload.titleArtUrl ? "Trocar PNG" : "Adicionar título em PNG"}
+              <input type="file" accept="image/png" disabled={props.thumbnailUploading}
+                onChange={event => {
+                  const file = event.target.files?.[0];
+                  if (file) props.uploadCover(file, "title");
+                  event.target.value = "";
+                }} />
+            </label>
+            <span>Opcional. Use fundo transparente. O texto continua na busca.</span>
+            {payload.titleArtUrl && <>
+              <img src={payload.titleArtUrl} alt={payload.title} />
+              <button type="button" onClick={props.removeTitleArt} disabled={props.thumbnailUploading}>Remover PNG</button>
+            </>}
+          </div>
           <V2Textarea
             label="Descrição"
             value={payload.description}
@@ -2000,11 +2046,14 @@ function CourseInfoEditor(props: {
               return (
                 <div key={kind}>
                   <h3>{title} {hero && <small>Opcional</small>}</h3>
-                  <p>{hero ? "Sem texto, com o assunto à direita. Use 16:9 ou mais largo." : "Arte com título para o catálogo e a busca. Use 16:9."}</p>
+                  <p>{hero ? "Sem texto, com o assunto à direita. Use 16:9 ou mais largo." : "Foto com o assunto à direita. Com PNG, use uma foto sem texto."}</p>
                   <label className={`studio-cover-upload ${image ? "has-image" : ""}`}>
                     {image ? <img src={image} alt="" style={hero ? { objectPosition: `${payload.heroPosition ?? 70}% 25%` } : undefined} /> : (
                       <><ImagePlus /><strong>Adicionar imagem</strong></>
                     )}
+                    {!hero && image && payload.titleArtUrl && <span className="course-card-composition">
+                      <img src={payload.titleArtUrl} alt={payload.title} />
+                    </span>}
                     <input type="file" aria-label={title} disabled={props.thumbnailUploading}
                       accept="image/jpeg,image/png,image/webp"
                       onChange={event => {

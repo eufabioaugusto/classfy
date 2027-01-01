@@ -2626,3 +2626,23 @@
   .course-experience__hero[data-hero="true"] .course-experience__content > div:nth-child(2) { max-width: none; }
   .course-experience__hero[data-hero="true"] .course-experience__veil { background: linear-gradient(0deg, #090a0c 5%, #090a0cbd 52%, transparent); }
 }
+
+.course-title-art { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem; font-size: .83rem; }
+.course-title-art label, .course-title-art button {
+  position: relative; display: inline-flex; align-items: center; gap: .5rem;
+  padding: .7rem 1rem; border: 1px solid var(--cf2-border-strong); border-radius: .7rem;
+  cursor: pointer; font-weight: 600;
+}
+.course-title-art input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.course-title-art label:focus-within { outline: 2px solid var(--cf2-accent); }
+.course-title-art span { color: var(--cf2-ink-muted); }
+.course-title-art > img { width: 100%; height: 110px; object-fit: contain; object-position: left; background: #101013; padding: 12px; border-radius: 12px; }
+.course-title-image { max-height: 9rem; width: 100%; object-fit: contain; object-position: left; }
+.course-covers .studio-cover-upload.has-image > img { position: absolute; inset: 0; object-position: right 25%; }
+.course-card-composition {
+  position: absolute; inset: 0; display: flex; align-items: center; padding-left: 5%;
+  background: linear-gradient(90deg, #08090be6, #08090ba6 40%, transparent 70%);
+}
+.course-covers .studio-cover-upload.has-image .course-card-composition img {
+  width: 45%; height: 59%; object-fit: contain; object-position: left;
+}

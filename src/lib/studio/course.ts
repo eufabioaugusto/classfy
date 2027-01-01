@@ -61,6 +61,8 @@ export interface CoursePublicationDraft {
   title: string;
   description: string;
   thumbnailUrl: string;
+  titleArtUrl?: string;
+  cardSourceUrl?: string;
   heroUrl?: string;
   heroPosition?: number;
   visibility: PublicationVisibility;

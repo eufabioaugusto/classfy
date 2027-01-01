@@ -1169,6 +1169,8 @@ export type Database = {
           description: string | null
           discount: number | null
           id: string
+          title_art_url: string | null
+          card_source_url: string | null
           hero_url: string | null
           hero_position: number
           issue_certificate: boolean
@@ -1202,6 +1204,8 @@ export type Database = {
           description?: string | null
           discount?: number | null
           id?: string
+          title_art_url?: string | null
+          card_source_url?: string | null
           hero_url?: string | null
           hero_position?: number
           issue_certificate?: boolean
@@ -1235,6 +1239,8 @@ export type Database = {
           description?: string | null
           discount?: number | null
           id?: string
+          title_art_url?: string | null
+          card_source_url?: string | null
           hero_url?: string | null
           hero_position?: number
           issue_certificate?: boolean

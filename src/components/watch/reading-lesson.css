@@ -173,3 +173,12 @@
   .reading-hero > img.reading-card-art { width: 100%; mask-image: none; }
   .reading-lesson .reading-hero a { width: auto; }
 }
+
+.reading-lesson .reading-title-art {
+  width: 100%;
+  max-height: clamp(100px, 13vw, 200px);
+  aspect-ratio: auto;
+  object-fit: contain;
+  object-position: left center;
+  border-radius: 0;
+}

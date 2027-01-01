@@ -8,6 +8,7 @@ import "./reading-lesson.css";
 type ReadingProps = {
   lesson: { title: string; description?: string; body?: string; module_id: string };
   cover?: string | null;
+  titleArt?: string | null;
   hero?: string | null;
   position?: number;
   canReadModule: boolean;
@@ -49,10 +50,11 @@ function ReadingCopy({ description, text }: { description?: string; text: string
   );
 }
 
-export function ReadingLesson({ lesson, cover, hero, position = 70, canReadModule }: ReadingProps) {
+export function ReadingLesson({ lesson, cover, hero, titleArt, position = 70, canReadModule }: ReadingProps) {
   const { text, source } = readingParts(lesson.body ?? "");
   const url = sourceUrl(source);
   const [failedHero, setFailedHero] = useState(false);
+  const [failedTitle, setFailedTitle] = useState(false);
   const showHero = hero && !failedHero;
   const banner = showHero || (url && cover);
   return (
@@ -68,7 +70,9 @@ export function ReadingLesson({ lesson, cover, hero, position = 70, canReadModul
               {url ? <Globe2 size={17} /> : <BookOpen size={17} />}
               {url ? "Material externo" : "Aula em texto"}
             </span>
-            <h1>{lesson.title}</h1>
+            <h1>{titleArt && !failedTitle
+              ? <img className="reading-title-art" src={titleArt} alt={lesson.title} onError={() => setFailedTitle(true)} />
+              : lesson.title}</h1>
             {url && <a href={url.href} target="_blank" rel="noopener noreferrer">
               Abrir fonte oficial <ArrowUpRight size={20} />
             </a>}

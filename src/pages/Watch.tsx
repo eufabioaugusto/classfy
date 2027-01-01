@@ -73,6 +73,8 @@ interface Content {
   description: string | null;
   file_url: string;
   thumbnail_url: string;
+  title_art_url?: string | null;
+  card_source_url?: string | null;
   hero_url?: string | null;
   hero_position?: number;
   visibility: "free" | "pro" | "premium" | "paid";
@@ -363,7 +365,7 @@ function WatchContent() {
           .from("courses")
           .select(
             `
-            id, title, description, thumbnail_url, hero_url, hero_position, visibility, minimum_tier, price, allow_downloads,
+            id, title, description, thumbnail_url, title_art_url, card_source_url, hero_url, hero_position, visibility, minimum_tier, price, allow_downloads,
             total_duration_seconds, views_count, likes_count, status,
             creator_id, tags, total_lessons, level, what_you_learn,
             requirements, created_at,
@@ -1143,7 +1145,7 @@ function WatchContent() {
           <Header className="!border-border/10" />
           <main className="reading-layout">
             <ReadingLesson key={currentLesson.id} lesson={currentLesson}
-              cover={content.thumbnail_url} hero={content.hero_url} position={content.hero_position} canReadModule={hasAccess} />
+              cover={content.card_source_url ?? content.thumbnail_url} titleArt={content.title_art_url} hero={content.hero_url} position={content.hero_position} canReadModule={hasAccess} />
             <aside className="space-y-4">
               <CourseCurriculum modules={courseModules} currentLesson={currentLesson}
                 onLessonSelect={setCurrentLesson} hasAccess={hasAccess} />
