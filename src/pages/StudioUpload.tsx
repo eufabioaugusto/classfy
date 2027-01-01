@@ -998,7 +998,8 @@ function StudioUpload() {
         : "Aguardando arquivo"
       : mediaStatusCopy(mediaUpload.state, mediaUpload.progress);
   const closeWizard = async () => {
-    if (title || description || hasSelectedMedia) await draft.saveNow();
+    if (editId) await draft.saveIfChanged();
+    else if (title || description || hasSelectedMedia) await draft.saveNow();
     navigate("/studio/contents");
     if (
       ["preparing", "uploading"].includes(mediaUpload.state) ||

@@ -102,6 +102,7 @@ interface Content {
   minimum_tier?: string | null;
   updated_at: string;
   record_type: "content" | "course" | "draft";
+  hasRevision?: boolean;
   draft_key?: string;
   source_id?: string | null;
   source_type?: string | null;
@@ -502,9 +503,18 @@ export default function StudioContents() {
         updated_at: course.updated_at || course.created_at,
         record_type: "course" as const,
       }));
+      const catalog: Content[] = [...mappedContents, ...mappedCourses];
+      const originals = new Map(catalog.map((item) => [selectionKey(item), item]));
       const mappedDrafts = (draftsRes.data || []).flatMap((record) => {
         const payload = (record.payload ||
           {}) as unknown as Partial<StandalonePublicationDraft>;
+        if (record.source_id && record.source_type) {
+          const original = originals.get(`${record.source_type}:${record.source_id}`);
+          if (original) {
+            original.hasRevision = true;
+            return [];
+          }
+        }
         if (
           !payload.title &&
           !payload.mediaAssetId &&
@@ -537,7 +547,7 @@ export default function StudioContents() {
         ];
       });
       setContents(
-        [...mappedContents, ...mappedCourses, ...mappedDrafts].sort(
+        [...catalog, ...mappedDrafts].sort(
           (a, b) =>
             new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
         ) as Content[],
@@ -846,7 +856,9 @@ export default function StudioContents() {
         )}
         <DropdownMenuItem onClick={() => navigate(editRoute(content))}>
           <Edit className="mr-2 h-4 w-4" />
-          {content.record_type === "draft" ? "Continuar" : "Editar"}
+          {content.hasRevision
+            ? "Continuar revisão"
+            : content.record_type === "draft" ? "Continuar" : "Editar"}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
@@ -1216,11 +1228,9 @@ export default function StudioContents() {
                                   <span>
                                     {typeLabels[content.content_type] ||
                                       content.content_type}
-                                    {content.record_type === "draft"
-                                      ? content.source_id
-                                        ? " · revisão em rascunho"
-                                        : " · rascunho"
-                                      : ""}
+                                    {content.hasRevision || content.source_id
+                                      ? " · revisão em rascunho"
+                                      : content.record_type === "draft" ? " · rascunho" : ""}
                                   </span>
                                   {draftMedia && (
                                     <DraftMediaProgress media={draftMedia} />
@@ -1324,6 +1334,7 @@ export default function StudioContents() {
                             <span>
                               {typeLabels[content.content_type] ||
                                 content.content_type}
+                              {content.hasRevision && " · revisão em rascunho"}
                             </span>
                             {draftMedia ? (
                               <DraftMediaStatus media={draftMedia} />

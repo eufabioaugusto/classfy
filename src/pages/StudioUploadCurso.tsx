@@ -1158,7 +1158,8 @@ function StudioUploadCurso() {
           module.materials.length,
       ),
     );
-    if (hasCourseProgress) await draft.saveNow();
+    if (editId) await draft.saveIfChanged();
+    else if (hasCourseProgress) await draft.saveNow();
     navigate("/studio/contents");
   };
 

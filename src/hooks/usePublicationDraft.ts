@@ -32,6 +32,7 @@ export function usePublicationDraft<TPayload>({
   const [draftId, setDraftId] = useState<string | null>(null);
   const [state, setState] = useState<PublicationSaveState>("loading");
   const [savedAt, setSavedAt] = useState<Date | null>(null);
+  const [hydrated, setHydrated] = useState(false);
   const hydratedRef = useRef(false);
   const payloadRef = useRef(payload);
   const lastSavedPayloadRef = useRef<string | null>(null);
@@ -41,6 +42,9 @@ export function usePublicationDraft<TPayload>({
   restoreRef.current = onRestore;
 
   useEffect(() => {
+    setHydrated(false);
+    setDraftId(null);
+    setSavedAt(null);
     hydratedRef.current = false;
     lastSavedPayloadRef.current = null;
     if (!enabled || !userId) {
@@ -56,16 +60,13 @@ export function usePublicationDraft<TPayload>({
         if (record) {
           setDraftId(record.id);
           setSavedAt(new Date(record.updated_at));
-          lastSavedPayloadRef.current = JSON.stringify(record.payload);
           restoreRef.current(record.payload, record);
-        } else {
-          lastSavedPayloadRef.current = JSON.stringify(payloadRef.current);
         }
-        hydratedRef.current = true;
+        setHydrated(true);
         setState("saved");
       })
       .catch(() => {
-        hydratedRef.current = true;
+        setHydrated(true);
         setState("error");
       });
     return () => {
@@ -73,11 +74,20 @@ export function usePublicationDraft<TPayload>({
     };
   }, [draftKey, enabled, userId]);
 
+  // Compare against the form after restoration, including defaults for older drafts.
+  useEffect(() => {
+    if (!hydrated || !enabled || !userId || hydratedRef.current) return;
+    lastSavedPayloadRef.current = JSON.stringify(payloadRef.current);
+    hydratedRef.current = true;
+  }, [hydrated, enabled, userId]);
+
   const enqueueSave = useCallback(
-    (nextPayload: TPayload) => {
+    (nextPayload: TPayload, onlyChanged = false) => {
       if (!enabled || !userId || !hydratedRef.current)
         return Promise.resolve(null);
       const queued = saveQueueRef.current.then(async () => {
+        if (onlyChanged && JSON.stringify(nextPayload) === lastSavedPayloadRef.current)
+          return null;
         setState("saving");
         try {
           const result = await publicationDraftService.save({
@@ -112,6 +122,11 @@ export function usePublicationDraft<TPayload>({
     [enqueueSave],
   );
 
+  const saveIfChanged = useCallback(
+    () => enqueueSave(payloadRef.current, true),
+    [enqueueSave],
+  );
+
   const savePayload = useCallback(
     (nextPayload: TPayload) => {
       payloadRef.current = nextPayload;
@@ -124,10 +139,10 @@ export function usePublicationDraft<TPayload>({
     if (!enabled || !userId || !hydratedRef.current) return;
     if (JSON.stringify(payload) === lastSavedPayloadRef.current) return;
     const timer = window.setTimeout(() => {
-      void saveNow();
+      void saveIfChanged();
     }, 900);
     return () => window.clearTimeout(timer);
-  }, [enabled, payload, saveNow, userId]);
+  }, [enabled, payload, saveIfChanged, userId]);
 
   useEffect(() => {
     const syncWhenOnline = () => {
@@ -159,6 +174,7 @@ export function usePublicationDraft<TPayload>({
     savedAt,
     label,
     saveNow,
+    saveIfChanged,
     savePayload,
     discard,
     clearLocal,
