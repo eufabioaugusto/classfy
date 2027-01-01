@@ -3,6 +3,8 @@ import { Navigate } from "react-router-dom";
 import { AdminLayout } from "@/components/AdminLayout";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
@@ -36,7 +38,13 @@ export default function AdminContents() {
   const { user, role, loading } = useAuth();
   const [contents, setContents] = useState<Content[]>([]);
   const [loadingData, setLoadingData] = useState(true);
-  const [processingId, setProcessingId] = useState<string | null>(null);
+  const [decision, setDecision] = useState<{ approve: boolean; items: Content[] } | null>(null);
+  const [reason, setReason] = useState("");
+  const [kind, setKind] = useState("");
+  const [processing, setProcessing] = useState(false);
+  const [failure, setFailure] = useState("");
+  const staged = import.meta.env.MODE === "staging" && decision?.approve &&
+    decision.items.length === 1 && !decision.items[0].is_revision;
   const [selectedContents, setSelectedContents] = useState<Set<string>>(new Set());
   const [analysisModal, setAnalysisModal] = useState<{ open: boolean; contentId: string; contentTitle: string } | null>(null);
 
@@ -111,108 +119,46 @@ export default function AdminContents() {
     }
   };
 
-  const handleApprove = async (contentId: string) => {
-    const content = contents.find((c) => c.id === contentId);
-    if (!content) return;
-    if (import.meta.env.MODE === "staging" && !content.is_revision) {
-      const kind = window.prompt("Etapa da peça: episode (episódio-teste), probation (probação) ou long (peça longa).");
-      if (!kind) return;
-      const { error } = await supabase.rpc("classfy_approve_piece", { p_piece: content.source_id, p_kind: kind });
-      if (error) toast.error("Aprovação bloqueada. Confira a modalidade e a etapa do creator.");
-      else { toast.success("Peça aprovada."); await fetchPendingContents(); }
-      return;
-    }
-    const reason = window.prompt("Motivo da aprovação (obrigatório):");
-    if (!reason?.trim()) return;
-    setProcessingId(contentId);
-    try {
-      const { data, error } = await supabase.functions.invoke('approve-content', {
-        body: { 
-          contentId: content.source_id,
-          submissionId: content.submission_id,
-          itemType: content.item_type,
-          reason: reason.trim(),
-        },
-      });
-      if (error) throw error;
-      toast.success("Conteúdo aprovado! O criador foi notificado.");
-      setContents(prev => prev.filter(c => c.id !== contentId));
-    } catch (error: any) {
-      console.error('Error approving content:', error);
-      toast.error(await moderationErrorMessage(error, "Não foi possível aprovar o conteúdo."));
-    } finally {
-      setProcessingId(null);
-    }
+  const openDecision = (approve: boolean, id?: string) => {
+    const items = contents.filter(item => id ? item.id === id : selectedContents.has(item.id));
+    if (!items.length) return;
+    setReason("");
+    setKind("");
+    setFailure("");
+    setDecision({ approve, items });
   };
-  const handleReject = async (contentId: string) => {
-    const content = contents.find((c) => c.id === contentId);
-    if (!content) return;
-    const reason = window.prompt("Motivo da reprovação (obrigatório):");
-    if (!reason?.trim()) return;
-    setProcessingId(contentId);
+
+  const submitDecision = async () => {
+    if (!decision || processing || !(staged ? kind : reason.trim())) return;
+    setProcessing(true);
+    setFailure("");
+    const { approve, items } = decision;
+    const processed = new Set<string>();
     try {
-      const { data, error } = await supabase.functions.invoke('reject-content', {
-        body: { 
-          contentId: content.source_id,
-          submissionId: content.submission_id,
-          itemType: content.item_type,
-          reason: reason.trim(),
-        },
-      });
-      if (error) throw error;
-      toast.success("Conteúdo reprovado. O criador foi notificado.");
-      setContents(prev => prev.filter(c => c.id !== contentId));
-    } catch (error: any) {
-      console.error('Error rejecting content:', error);
-      toast.error(await moderationErrorMessage(error, "Não foi possível reprovar o conteúdo."));
-    } finally {
-      setProcessingId(null);
-    }
-  };
-  const handleBulkApprove = async () => {
-    if (selectedContents.size === 0) return;
-    const reason = window.prompt("Motivo da aprovação em lote (obrigatório):");
-    if (!reason?.trim()) return;
-    try {
-      for (const contentId of Array.from(selectedContents)) {
-        const content = contents.find(c => c.id === contentId);
-        if (!content) continue;
-        const { error } = await supabase.functions.invoke('approve-content', {
-          body: { 
-            contentId: content.source_id,
-            submissionId: content.submission_id,
-            itemType: content.item_type,
-            reason: reason.trim(),
-          },
-        });
+      for (const item of items) {
+        const { error } = staged
+          ? await supabase.rpc("classfy_approve_piece", { p_piece: item.source_id, p_kind: kind })
+          : await supabase.functions.invoke(approve ? "approve-content" : "reject-content", {
+              body: {
+                contentId: item.source_id,
+                submissionId: item.submission_id,
+                itemType: item.item_type,
+                reason: reason.trim(),
+              },
+            });
         if (error) throw error;
+        processed.add(item.id);
       }
-      toast.success(`${selectedContents.size} conteúdos aprovados!`);
-      setContents(prev => prev.filter(c => !selectedContents.has(c.id)));
-      setSelectedContents(new Set());
-    } catch (error: any) {
-      console.error('Error bulk approving:', error);
-      toast.error(await moderationErrorMessage(error, "Não foi possível aprovar o conteúdo."));
-    }
-  };
-  const handleBulkReject = async () => {
-    if (selectedContents.size === 0) return;
-    const reason = window.prompt("Motivo da reprovação em lote (obrigatório):");
-    if (!reason?.trim()) return;
-    try {
-      for (const contentId of Array.from(selectedContents)) {
-        const content = contents.find(c => c.id === contentId);
-        if (!content) continue;
-        const { error } = await supabase.functions.invoke('reject-content', {
-          body: { contentId: content.source_id, submissionId: content.submission_id, itemType: content.item_type, reason: reason.trim() },
-        });
-        if (error) throw error;
-      }
-      toast.success(`${selectedContents.size} conteúdos reprovados`);
-      setContents(prev => prev.filter(c => !selectedContents.has(c.id)));
-      setSelectedContents(new Set());
-    } catch (error: any) {
-      toast.error(await moderationErrorMessage(error, "Não foi possível reprovar o conteúdo."));
+      setDecision(null);
+      toast.success(approve ? "Aprovação concluída." : "Reprovação concluída.");
+    } catch (error) {
+      const message = await moderationErrorMessage(error, "Não foi possível concluir a análise.");
+      setFailure(processed.size ? `${processed.size} de ${items.length} concluídos. ${message}` : message);
+      setDecision({ approve, items: items.filter(item => !processed.has(item.id)) });
+    } finally {
+      setSelectedContents(previous => new Set([...previous].filter(id => !processed.has(id))));
+      await fetchPendingContents();
+      setProcessing(false);
     }
   };
 
@@ -246,11 +192,11 @@ export default function AdminContents() {
           </div>
           {selectedContents.size > 0 && (
             <div className="flex gap-2">
-              <Button variant="default" onClick={handleBulkApprove}>
+              <Button variant="default" onClick={() => openDecision(true)}>
                 <CheckCircle className="h-4 w-4 mr-2" />
                 Aprovar Selecionados ({selectedContents.size})
               </Button>
-              <Button variant="destructive" onClick={handleBulkReject}>
+              <Button variant="destructive" onClick={() => openDecision(false)}>
                 <XCircle className="h-4 w-4 mr-2" />
                 Reprovar Selecionados ({selectedContents.size})
               </Button>
@@ -334,11 +280,11 @@ export default function AdminContents() {
                             Analisar
                           </Button>
                         )}
-                        <Button variant="default" size="sm" onClick={() => handleApprove(content.id)} disabled={processingId === content.id}>
+                        <Button variant="default" size="sm" onClick={() => openDecision(true, content.id)} disabled={processing}>
                           <CheckCircle className="h-4 w-4 mr-1" />
                           Aprovar
                         </Button>
-                        <Button variant="destructive" size="sm" onClick={() => handleReject(content.id)} disabled={processingId === content.id}>
+                        <Button variant="destructive" size="sm" onClick={() => openDecision(false, content.id)} disabled={processing}>
                           <XCircle className="h-4 w-4 mr-1" />
                           Reprovar
                         </Button>
@@ -352,6 +298,40 @@ export default function AdminContents() {
         )}
       </div>
 
+      <Dialog open={Boolean(decision)} onOpenChange={open => { if (!open && !processing) setDecision(null); }}>
+        <DialogContent className="max-w-md rounded-2xl">
+          <DialogHeader>
+            <DialogTitle>{decision?.approve ? "Aprovar" : "Reprovar"} {decision?.items.length === 1 ? "este conteúdo?" : `${decision?.items.length} conteúdos?`}</DialogTitle>
+            <DialogDescription className="break-words">
+              {decision?.items.length === 1 ? decision.items[0].title : "A decisão vale para todos os itens selecionados."}
+            </DialogDescription>
+          </DialogHeader>
+          {staged ? (
+            <select aria-label="Etapa da peça" className="rounded-lg border bg-background p-3"
+              value={kind} onChange={event => setKind(event.target.value)} disabled={processing}>
+              <option value="">Selecione a etapa da peça</option>
+              <option value="episode">Episódio-teste</option>
+              <option value="probation">Probação</option>
+              <option value="long">Peça longa</option>
+            </select>
+          ) : (
+            <label className="grid gap-2 text-sm font-medium">
+              Motivo da {decision?.approve ? "aprovação" : "reprovação"}
+              <Textarea autoFocus required value={reason} disabled={processing}
+                onChange={event => setReason(event.target.value)} placeholder="Informe o motivo para a auditoria" />
+            </label>
+          )}
+          {failure && <p role="alert" className="text-sm text-destructive">{failure}</p>}
+          <DialogFooter>
+            <Button variant="outline" disabled={processing} onClick={() => setDecision(null)}>Cancelar</Button>
+            <Button variant={decision?.approve ? "default" : "destructive"}
+              disabled={processing || !(staged ? kind : reason.trim())} onClick={submitDecision}>
+              {processing ? "Processando…" : decision?.approve ? "Confirmar aprovação" : "Confirmar reprovação"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Analysis Modal */}
       {analysisModal && (
         <ContentAnalysisModal
@@ -359,8 +339,8 @@ export default function AdminContents() {
           onOpenChange={(open) => !open && setAnalysisModal(null)}
           contentId={analysisModal.contentId}
           contentTitle={analysisModal.contentTitle}
-          onApprove={() => handleApprove(analysisModal.contentId)}
-          onReject={() => handleReject(analysisModal.contentId)}
+          onApprove={() => openDecision(true, analysisModal.contentId)}
+          onReject={() => openDecision(false, analysisModal.contentId)}
         />
       )}
     </AdminLayout>
