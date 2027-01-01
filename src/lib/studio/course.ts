@@ -61,7 +61,7 @@ export interface CoursePublicationDraft {
   title: string;
   description: string;
   thumbnailUrl: string;
-  titleArtUrl?: string;
+  titleArtUrl?: string | null;
   cardSourceUrl?: string;
   heroUrl?: string;
   heroPosition?: number;
@@ -129,4 +129,20 @@ export function getCourseDraftIssues(draft: CoursePublicationDraft) {
   if (draft.visibility === "paid" && (!Number.isFinite(Number(draft.price)) || Number(draft.price) <= 0)) issues.push("Informe um preço válido");
   if (draft.accessType === "limited" && (!Number.isFinite(Number(draft.accessDays)) || Number(draft.accessDays) < 1)) issues.push("Informe o prazo de acesso");
   return Array.from(new Set(issues));
+}
+
+export function restoreCourseArtwork(
+  draft: CoursePublicationDraft,
+  published: { thumbnail: string; source: string; titleArt: string } | null,
+) {
+  const original = published?.source && draft.thumbnailUrl === published.thumbnail
+    ? published
+    : null;
+  // Older revisions stored the composed JPEG as the source and an empty PNG.
+  // A null title explicitly records a removal in the editor.
+  const thumbnailUrl = draft.cardSourceUrl || original?.source || draft.thumbnailUrl;
+  const titleArtUrl = draft.titleArtUrl === null
+    ? null
+    : draft.titleArtUrl || original?.titleArt || "";
+  return { thumbnailUrl, titleArtUrl };
 }

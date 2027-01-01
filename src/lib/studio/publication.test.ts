@@ -10,6 +10,7 @@ import {
   emptyCourseLesson,
   emptyCourseModule,
   getCourseDraftIssues,
+  restoreCourseArtwork,
   type CoursePublicationDraft,
 } from "@/lib/studio/course";
 
@@ -201,5 +202,36 @@ describe("validação do construtor de curso", () => {
     expect(
       getCourseDraftIssues(course({ accessType: "limited", accessDays: "0" })),
     ).toContain("Informe o prazo de acesso");
+  });
+});
+
+describe("Capa na edição do curso", () => {
+  const published = { thumbnail: "card.jpg", source: "foto.jpg", titleArt: "titulo.png" };
+
+  it("recupera a foto e o PNG da revisão antiga com a capa já montada", () => {
+    const draft = course({ thumbnailUrl: published.thumbnail, titleArtUrl: "" });
+    expect(restoreCourseArtwork(draft, published)).toEqual({
+      thumbnailUrl: published.source,
+      titleArtUrl: published.titleArt,
+    });
+  });
+
+  it("respeita a troca e a remoção do PNG sem reaplicar a capa montada", () => {
+    for (const titleArtUrl of ["novo.png", null]) {
+      const draft = course({ thumbnailUrl: published.thumbnail, titleArtUrl });
+      expect(restoreCourseArtwork(draft, published)).toEqual({
+        thumbnailUrl: published.source,
+        titleArtUrl,
+      });
+    }
+  });
+
+  it("preserva uma foto nova e recupera a original após falha no envio", () => {
+    const draft = course({ thumbnailUrl: "nova.jpg", titleArtUrl: "novo.png" });
+    const expected = { thumbnailUrl: "nova.jpg", titleArtUrl: "novo.png" };
+    expect(restoreCourseArtwork(draft, published)).toEqual(expected);
+    expect(restoreCourseArtwork({
+      ...draft, cardSourceUrl: "nova.jpg", thumbnailUrl: "gerada.jpg",
+    }, published)).toEqual(expected);
   });
 });

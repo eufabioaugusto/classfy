@@ -94,6 +94,7 @@ import {
   emptyCourseModule,
   emptyCourseQuiz,
   getCourseDraftIssues,
+  restoreCourseArtwork,
   type CourseLessonDraft,
   type CourseModuleDraft,
   type CoursePublicationDraft,
@@ -330,7 +331,8 @@ function StudioUploadCurso() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [thumbnailUrl, setThumbnailUrl] = useState("");
-  const [titleArtUrl, setTitleArtUrl] = useState("");
+  const [titleArtUrl, setTitleArtUrl] = useState<string | null>("");
+  const publishedArtwork = useRef<Parameters<typeof restoreCourseArtwork>[1]>(null);
   const [heroUrl, setHeroUrl] = useState("");
   const [heroPosition, setHeroPosition] = useState(70);
   const [thumbnailPreview, setThumbnailPreview] = useState("");
@@ -423,11 +425,12 @@ function StudioUploadCurso() {
   const restoreDraft = useCallback((saved: CoursePublicationDraft) => {
     setTitle(saved.title ?? "");
     setDescription(saved.description ?? "");
-    setThumbnailUrl(saved.cardSourceUrl ?? saved.thumbnailUrl ?? "");
-    setTitleArtUrl(saved.titleArtUrl ?? "");
+    const artwork = restoreCourseArtwork(saved, publishedArtwork.current);
+    setThumbnailUrl(artwork.thumbnailUrl);
+    setTitleArtUrl(artwork.titleArtUrl);
     setHeroUrl(saved.heroUrl ?? "");
     setHeroPosition(saved.heroPosition ?? 70);
-    setThumbnailPreview(saved.cardSourceUrl ?? saved.thumbnailUrl ?? "");
+    setThumbnailPreview(artwork.thumbnailUrl);
     setVisibility(saved.visibility ?? "pro");
     setMinimumTier(saved.minimumTier === "fundador" ? "standard" : saved.minimumTier ?? "standard");
     setPrice(saved.price ?? "0");
@@ -593,6 +596,11 @@ function StudioUploadCurso() {
         allowReviews: course.allow_reviews ?? true,
         allowDownloads: course.allow_downloads ?? true,
         modules: mapped.length ? mapped : [emptyCourseModule()],
+      };
+      publishedArtwork.current = {
+        thumbnail: course.thumbnail_url ?? "",
+        source: course.card_source_url ?? "",
+        titleArt: course.title_art_url ?? "",
       };
       setOriginalStatus(course.status);
       restoreDraft(restored);
@@ -1139,7 +1147,7 @@ function StudioUploadCurso() {
     if (
       ["preparing", "uploading"].includes(mediaUpload.state) ||
       compression.isCompressing ||
-      materialUploading
+      materialUploading || thumbnailUploading || submitting
     ) {
       toast.info("Aguarde o envio terminar antes de fechar esta janela.");
       return;
@@ -1473,7 +1481,7 @@ function StudioUploadCurso() {
                 thumbnailPreview={thumbnailPreview}
                 thumbnailUploading={thumbnailUploading}
                 uploadCover={uploadCover}
-                removeTitleArt={() => setTitleArtUrl("")}
+                removeTitleArt={() => setTitleArtUrl(null)}
                 setHeroPosition={setHeroPosition}
                 removeHero={() => { setHeroUrl(""); setHeroPosition(70); }}
                 setIssueCertificate={setIssueCertificate}
