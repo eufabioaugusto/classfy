@@ -2644,7 +2644,7 @@
   background: linear-gradient(90deg, #08090be6, #08090ba6 40%, transparent 70%);
 }
 .course-covers .studio-cover-upload.has-image .course-card-composition img {
-  width: 50%; height: 100%; object-fit: contain; object-position: left;
+  margin-left: 5%; width: 45%; height: 100%; object-fit: contain; object-position: left;
 }
 
 .course-experience__hero[data-artwork="true"] {

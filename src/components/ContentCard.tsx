@@ -254,15 +254,6 @@ export const ContentCard = ({
           </div>
         )}
 
-        {/* NEW badge - Top Left (below boost if both present) */}
-        {isNew && !isBoosted && (
-          <div className="absolute top-2 left-2">
-            <span className="bg-black/50 text-white font-bold text-[10px] px-2 py-0.5 rounded shadow-md transition-colors duration-300 group-hover:bg-black/75">
-              NOVO
-            </span>
-          </div>
-        )}
-
         {/* Tier badge - Top Right */}
         {visibility === "premium" && !isPurchased && (
           <div className="absolute top-2 right-2">
@@ -321,6 +312,11 @@ export const ContentCard = ({
           {/* Title row with optional buy button */}
           <div className="flex items-start gap-2">
             <h3 className="flex-1 font-medium text-sm sm:text-base leading-snug line-clamp-2 text-foreground group-hover:text-primary transition-colors">
+              {isNew && !isBoosted && (
+                <small className="mr-1.5 inline-block rounded bg-[#ef4963] px-1.5 py-0.5 align-middle text-[10px] font-medium leading-3 tracking-wide text-white">
+                  NOVO
+                </small>
+              )}
               {title}
             </h3>
             
