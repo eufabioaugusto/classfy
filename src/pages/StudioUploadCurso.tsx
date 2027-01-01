@@ -174,9 +174,39 @@ function CourseExperiencePreview({
     visibilityOptions.find((item) => item.id === course.visibility)?.label ??
     "Gratuito";
 
+  const details = (
+    <div className={course.titleArtUrl ? "course-experience__details" : "course-experience__content"}>
+      <div className="course-experience__context">
+        <span>Como o aluno verá</span>
+        <span className="course-experience__access">{access}</span>
+      </div>
+      <div>
+        {!course.titleArtUrl && <>
+          <p className="course-experience__type">Curso Classfy</p>
+          <h2>{course.title || "Seu curso começa a ganhar forma aqui"}</h2>
+        </>}
+        <p className="course-experience__description">
+          {course.description ||
+            "Adicione uma descrição para apresentar a transformação e convidar o aluno a começar."}
+        </p>
+      </div>
+      <div className="course-experience__metrics">
+        <span>
+          <Layers3 /> {course.modules.length}{" "}
+          {course.modules.length === 1 ? "módulo" : "módulos"}
+        </span>
+        <span>
+          <BookOpen /> {lessons.length}{" "}
+          {lessons.length === 1 ? "aula" : "aulas"}
+        </span>
+        {totalDuration > 0 && <span><Clock3 /> {formatDuration(totalDuration)}</span>}
+      </div>
+  </div>
+  );
+
   return (
     <section className="course-experience" data-mode={mode}>
-      <div className="course-experience__hero" data-hero={Boolean(course.heroUrl || course.titleArtUrl)}>
+      <div className="course-experience__hero" data-hero={Boolean(course.heroUrl || course.titleArtUrl)} data-artwork={Boolean(course.titleArtUrl)}>
         {course.heroUrl || course.titleArtUrl ? (
           <img
             src={course.heroUrl || course.thumbnailUrl}
@@ -190,34 +220,12 @@ function CourseExperiencePreview({
         )}
         {course.thumbnailUrl && !course.heroUrl && !course.titleArtUrl && <img className="course-experience__card" src={course.thumbnailUrl} alt="Capa do card" />}
         <div className="course-experience__veil" />
-        <div className="course-experience__content">
-          <div className="course-experience__context">
-            <span>Como o aluno verá</span>
-            <span className="course-experience__access">{access}</span>
-          </div>
-          <div>
-            <p className="course-experience__type">Curso Classfy</p>
-            <h2>{course.titleArtUrl
-              ? <img className="course-title-image" src={course.titleArtUrl} alt={course.title} />
-              : course.title || "Seu curso começa a ganhar forma aqui"}</h2>
-            <p className="course-experience__description">
-              {course.description ||
-                "Adicione uma descrição para apresentar a transformação e convidar o aluno a começar."}
-            </p>
-          </div>
-          <div className="course-experience__metrics">
-            <span>
-              <Layers3 /> {course.modules.length}{" "}
-              {course.modules.length === 1 ? "módulo" : "módulos"}
-            </span>
-            <span>
-              <BookOpen /> {lessons.length}{" "}
-              {lessons.length === 1 ? "aula" : "aulas"}
-            </span>
-            {totalDuration > 0 && <span><Clock3 /> {formatDuration(totalDuration)}</span>}
-          </div>
-        </div>
+        {course.titleArtUrl && <div className="course-experience__content">
+          <h2><img className="course-title-image" src={course.titleArtUrl} alt={course.title} /></h2>
+        </div>}
+        {!course.titleArtUrl && details}
       </div>
+      {course.titleArtUrl && details}
 
       <div className="course-experience__curriculum">
         <header>

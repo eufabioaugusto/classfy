@@ -23,8 +23,8 @@ export async function composeCourseCard(photoUrl: string, titleUrl: string) {
   shade.addColorStop(.7, "rgba(8,9,11,0)");
   ctx.fillStyle = shade;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  const fit = Math.min(680 / title.width, 530 / title.height);
-  ctx.drawImage(title, 80, (canvas.height - title.height * fit) / 2, title.width * fit, title.height * fit);
+  const fit = Math.min(canvas.width / 2 / title.width, canvas.height / title.height);
+  ctx.drawImage(title, 0, (canvas.height - title.height * fit) / 2, title.width * fit, title.height * fit);
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Não foi possível gerar a capa.")), "image/jpeg", .92);
   });

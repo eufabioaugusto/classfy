@@ -57,27 +57,39 @@ export function ReadingLesson({ lesson, cover, hero, titleArt, position = 70, ca
   const [failedTitle, setFailedTitle] = useState(false);
   const showHero = hero && !failedHero;
   const banner = showHero || (url && cover);
+  const external = Boolean(banner && url);
+  const hasArtwork = Boolean(titleArt && !failedTitle);
+  const sourceLink = url && <>
+    <a href={url.href} target="_blank" rel="noopener noreferrer">
+      Abrir fonte oficial <ArrowUpRight size={20} />
+    </a>
+    <small>Fonte: {url.hostname}</small>
+  </>;
   return (
     <div className="reading-content">
       <article className="reading-lesson">
-        <header className={banner ? "reading-hero" : undefined}>
+        <header className={banner ? "reading-hero" : undefined}
+          data-external={external} data-artwork={external && hasArtwork}>
           {showHero ? (
             <img src={hero} alt="" style={{ objectPosition: `${position}% 25%` }}
               onError={() => setFailedHero(true)} />
           ) : cover && <img src={cover} alt="" className={banner ? "reading-card-art" : undefined} />}
           <div>
-            <span className="reading-kind">
+            {!external && <span className="reading-kind">
               {url ? <Globe2 size={17} /> : <BookOpen size={17} />}
               {url ? "Material externo" : "Aula em texto"}
-            </span>
+            </span>}
             <h1>{titleArt && !failedTitle
               ? <img className="reading-title-art" src={titleArt} alt={lesson.title} onError={() => setFailedTitle(true)} />
               : lesson.title}</h1>
-            {url && <a href={url.href} target="_blank" rel="noopener noreferrer">
-              Abrir fonte oficial <ArrowUpRight size={20} />
-            </a>}
-            {url && <small>Fonte: {url.hostname}</small>}
+            {!external && sourceLink}
           </div>
+          {external && <div className="reading-source">
+            <div>{sourceLink}</div>
+            <span className="reading-kind">
+              <Globe2 size={17} /> Material externo
+            </span>
+          </div>}
         </header>
         <ReadingCopy description={lesson.description} text={text} />
       </article>

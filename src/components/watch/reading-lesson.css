@@ -127,6 +127,7 @@
 }
 
 .reading-lesson header > div { grid-column: 1; grid-row: 1; }
+
 .reading-lesson header > img { grid-column: 2; grid-row: 1; }
 .reading-lesson header.reading-hero {
   position: relative;
@@ -181,4 +182,64 @@
   object-fit: contain;
   object-position: left center;
   border-radius: 0;
+}
+
+.reading-lesson header.reading-hero[data-external="true"] {
+  --source-height: 96px;
+  aspect-ratio: auto;
+  padding: 0;
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+  background: #101013;
+}
+.reading-hero[data-external="true"] > img,
+.reading-hero[data-external="true"]::before {
+  height: calc(100% - var(--source-height));
+}
+.reading-hero[data-external="true"] > div:first-of-type {
+  display: flex;
+  align-items: center;
+  aspect-ratio: 2 / 1;
+  min-height: min-content;
+}
+.reading-hero[data-external="true"] h1 {
+  width: 50%;
+  margin: 0;
+  padding: var(--reading-pad);
+}
+.reading-hero[data-artwork="true"] h1 {
+  height: 100%;
+  padding: 0;
+}
+.reading-hero[data-artwork="true"] .reading-title-art {
+  display: block;
+  height: 100%;
+  max-height: none;
+}
+.reading-hero .reading-source {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px var(--reading-pad);
+  min-height: var(--source-height);
+  grid-row: 2;
+  background: linear-gradient(90deg, #101013, #18181b);
+}
+.reading-hero .reading-source small { margin-top: 4px; }
+.reading-hero .reading-source .reading-kind { align-self: flex-end; font-size: 13px; }
+@media (max-width: 720px) {
+  .reading-hero[data-external="true"] > div:first-of-type {
+    aspect-ratio: auto;
+    min-height: 0;
+    padding-top: 48vw;
+  }
+  .reading-hero[data-external="true"] h1 { width: 100%; }
+  .reading-hero[data-artwork="true"] h1 { height: min(70vw, 360px); }
+  .reading-hero[data-artwork="true"] .reading-title-art { object-position: center; }
+  .reading-hero .reading-source { flex-wrap: wrap; }
+  .reading-hero[data-external="true"] > img,
+  .reading-hero[data-external="true"]::before { height: 65%; }
+  .reading-hero .reading-source .reading-kind { font-size: 12px; }
+  .reading-hero .reading-source a { padding: 10px 14px; font-size: 14px; }
 }
