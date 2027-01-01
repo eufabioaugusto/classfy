@@ -208,7 +208,7 @@
 }
 .reading-hero[data-artwork="true"] h1 {
   height: 100%;
-  padding: 0;
+  padding: 0 0 0 var(--reading-pad);
 }
 .reading-hero[data-artwork="true"] .reading-title-art {
   display: block;
@@ -237,10 +237,17 @@
     padding-top: 48vw;
   }
   .reading-hero[data-external="true"] h1 { width: 100%; }
-  .reading-hero[data-artwork="true"] h1 { height: min(70vw, 360px); }
+  .reading-hero[data-artwork="true"] h1 {
+    height: min(78vw, 400px);
+    padding-right: var(--reading-pad);
+  }
+  .reading-hero[data-artwork="true"] > div:first-of-type { padding-bottom: 14px; }
   .reading-hero[data-external="true"] > img,
   .reading-hero[data-external="true"]::before { height: 65%; }
-  .reading-hero[data-external="true"] > .reading-kind { font-size: 12px; }
+  .reading-hero[data-external="true"] > .reading-kind {
+    justify-self: start;
+    font-size: 12px;
+  }
   .reading-hero .reading-source a { padding: 10px 14px; font-size: 14px; }
   .reading-hero[data-artwork="true"] .reading-source { padding-block: 10px; }
   .reading-hero[data-artwork="true"] .reading-source small { margin-top: 4px; }
